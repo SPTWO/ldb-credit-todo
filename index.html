@@ -2028,7 +2028,7 @@ const LDSV={d:'',file:'',by:''};
 const LDCOL=['ລາຍຊື່ລູກຄ້າ','ບັນຊີ LD','ສະກຸນເງິນ','ວົງເງິນອະນຸມັດ','ຍອດໜີ້ຄ້າງຕົວຈິງ','ປະເພດເງິນກູ້','ດອກເບ້ຍ','ວັນທີເຊັນສັນຍາ','ໝົດກຳນົດສັນຍາ','ຜູ້ຮັບຜິດຊອບຫຼັກ','ຄະນະຂະແໜງ','ຄະນະ ຝ່າຍ','ຄະນະ ຜູ້ຊີ້ນຳ','ວົງເງິນອະນຸມັດທັງໝົດທຽບເທົ່າກີບ','ລາຍຊື່ລູກຄ້າແບບກຸ່ມ','ໄລຍະເວລາ'];
 const hN=s=>String(s??'').replace(/\s+/g,'').replace(/ໍາ/g,'ຳ');
 let LDNEW=null,LDFILE='';
-function ldsParse(sh){for(const [name,rows] of Object.entries(sh))for(let h=0;h<Math.min(6,rows.length);h++){const H=rows[h].map(hN),ix=LDCOL.map(c=>H.indexOf(hN(c)));
+function ldsParse(sh){const ent=Object.entries(sh).sort((a,b)=>(/corporate/i.test(b[0])?1:0)-(/corporate/i.test(a[0])?1:0));for(const [name,rows] of ent)for(let h=0;h<Math.min(6,rows.length);h++){const H=rows[h].map(hN),ix=LDCOL.map(c=>H.indexOf(hN(c)));
   if(ix[1]<0||ix[0]<0)continue;const miss=[0,1,4,9].filter(k=>ix[k]<0).map(k=>LDCOL[k]);if(miss.length)return {err:'ໄຟລ໌ຂາດຖັນ: '+miss.join(', ')};
   const iso=v=>v instanceof Date?`${v.getFullYear()}-${String(v.getMonth()+1).padStart(2,'0')}-${String(v.getDate()).padStart(2,'0')}`:(v||null),num=v=>v===''||v==null||isNaN(+v)?null:+v;
   const out=rows.slice(h+1).filter(r=>String(r[ix[1]]||'').trim()).map(r=>{const g=k=>ix[k]<0?null:r[ix[k]];return [String(g(0)).trim(),String(g(1)).trim(),g(2)||'LAK',num(g(3))!=null?Math.round(num(g(3))):null,num(g(4))!=null?Math.round(num(g(4))):null,g(5)||'',num(g(6)),iso(g(7)),iso(g(8)),String(g(9)||'').trim(),g(10)||'',g(11)||'',g(12)||'',num(g(13)),g(14)||'',num(g(15))??g(15)]});
@@ -2051,8 +2051,8 @@ function ldsDiff(nw){const oldX={},newX={},ko=ldKeys(LDS),kn=ldKeys(nw);LDS.forE
   nw.forEach((r,x)=>{const o=oldX[kn[x]];if(!o)return;if((o[4]||0)!==(r[4]||0))bal.push([o,r]);if((o[3]||0)!==(r[3]||0))lim.push([o,r])});
   const top=rs=>{const c={};rs.forEach(r=>c[r[9]]=(c[r[9]]||0)+1);return Object.entries(c).sort((a,b)=>b[1]-a[1])[0][0]};
   const byO={},byN={};LDS.forEach(r=>(byO[nnC(r[0])]??=[]).push(r));nw.forEach(r=>(byN[nnC(r[0])]??=[]).push(r));
-  const newC=Object.keys(byN).filter(k=>!byO[k]).map(k=>byN[k][0][0]),goneC=Object.keys(byO).filter(k=>!byN[k]).map(k=>byO[k][0][0]);
-  const rm=[];Object.keys(byN).forEach(k=>{if(!byO[k])return;const c=CUST.find(x=>nnC(x.n)===k),nr=top(byN[k]);if(c&&SN(c.rm)!==nr)rm.push({c,from:c.rm,to:nr,n:ITEMS.filter(i=>i.cust===c.id&&open(i)&&!i.asg).length})});
+  const newC=Object.keys(byN).filter(k=>!byO[k]&&!CUST.some(x=>nnC(x.n)===k)).map(k=>byN[k][0][0]),goneC=Object.keys(byO).filter(k=>!byN[k]).map(k=>byO[k][0][0]);
+  const rm=[];Object.keys(byN).forEach(k=>{const c=CUST.find(x=>nnC(x.n)===k),nr=top(byN[k]);if(c&&SN(c.rm)!==nr)rm.push({c,from:c.rm,to:nr,n:ITEMS.filter(i=>i.cust===c.id&&open(i)&&!i.asg).length})});
   const newRM=[...new Set(nw.map(r=>r[9]))].filter(n=>n&&!STAFF.some(s=>s.n===n));
   const tot=a=>a.reduce((s,r)=>s+(r[4]||0)*(FX[r[2]]||1),0);
   return {addLD,goneLD,bal,lim,newC,goneC,rm,newRM,totO:tot(LDS),totN:tot(nw)}}
@@ -2073,13 +2073,14 @@ function ldsPreview(nw,file){LDNEW=nw;LDFILE=file;const D=ldsDiff(nw),cap=50,mor
     <div class="note">ນຳເຂົ້າສະເພາະຖັນທີ່ລະບົບໃຊ້ (ຊື່, LD, ສະກຸນເງິນ, ວົງເງິນ, ຍອດໜີ້, ສັນຍາ, ຜູ້ຮັບຜິດຊອບ, ຄະນະ). ເບີໂທ ແລະ ຜູ້ຕາງໜ້າ ບໍ່ນຳເຂົ້າ.</div></div>
    <div class="mf"><button class="btn" data-close>ຍົກເລີກ</button><button class="btn pri" data-ldsgo="1">{{i:check}}ຢືນຢັນອັບເດດ</button></div></div>`)}
 function ldsApply(){const nw=LDNEW;if(!nw)return;const D=ldsDiff(nw);
-  D.newRM.forEach(n=>STAFF.push({id:'r'+(STAFF.length+100),n,team:TEAMS[0]}));
+  D.newRM.forEach(n=>{let k=STAFF.length+100;while(STAFF.some(s=>s.id==='r'+k))k++;STAFF.push({id:'r'+k,n,team:TEAMS[0]})});
   const sid=n=>(STAFF.find(s=>s.n===n)||{}).id;
   D.rm.forEach(x=>{const to=sid(x.to);MOVES.unshift({d:TODAY,by:me,c:x.c.n,from:x.from,to,n:x.n});x.c.rm=to});
-  LDS.length=0;nw.forEach(r=>LDS.push(r));Object.keys(LDX).forEach(k=>delete LDX[k]);LDS.forEach(r=>LDX[r[1]]=r);
+  const og=new Set(LDS.map(r=>nnC(r[0])));LDS.length=0;nw.forEach(r=>LDS.push(r));Object.keys(LDX).forEach(k=>delete LDX[k]);LDS.forEach(r=>LDX[r[1]]=r);
   const g={};LDS.forEach(r=>(g[nnC(r[0])]??=[]).push(r));
-  CUST.forEach(c=>{const rs=g[nnC(c.n)];c.gone=!rs;if(rs){c.ld=rs.length;c.lim=rs.reduce((a,r)=>a+(r[13]??(r[3]||0)*(FX[r[2]]||1)),0)}});
-  D.newC.forEach(n=>{const rs=g[nnC(n)],c={};rs.forEach(r=>c[r[9]]=(c[r[9]]||0)+1);CUST.push({id:'C-'+String(CUST.length+1).padStart(3,'0'),n,rm:sid(Object.entries(c).sort((a,b)=>b[1]-a[1])[0][0]),ld:rs.length,lim:rs.reduce((a,r)=>a+(r[13]??(r[3]||0)*(FX[r[2]]||1)),0)})});
+  CUST.forEach(c=>{const rs=g[nnC(c.n)];if(!rs&&og.has(nnC(c.n)))c.gone=true;else if(c.gone)delete c.gone;if(rs){c.ld=rs.length;c.lim=rs.reduce((a,r)=>a+(r[13]??(r[3]||0)*(FX[r[2]]||1)),0)}});
+  let cn=CUST.length;const nextId=()=>{let id;do id='C-'+String(++cn).padStart(3,'0');while(CUST.some(x=>x.id===id));return id};
+  D.newC.forEach(n=>{if(CUST.some(x=>nnC(x.n)===nnC(n)))return;const rs=g[nnC(n)],c={};rs.forEach(r=>c[r[9]]=(c[r[9]]||0)+1);CUST.push({id:nextId(),n,rm:sid(Object.entries(c).sort((a,b)=>b[1]-a[1])[0][0]),ld:rs.length,lim:rs.reduce((a,r)=>a+(r[13]??(r[3]||0)*(FX[r[2]]||1)),0)})});
   Object.assign(LDSV,{d:TODAY,file:LDFILE,by:me});
   audit('ອັບເດດຖານຂໍ້ມູນ LDS',LDFILE,`LD ${LDS.length} · ໃໝ່ ${D.addLD.length} · ບໍ່ມີ ${D.goneLD.length} · ປ່ຽນ RM ${D.rm.length}`);
   LDNEW=null;closeM();render();toast(`ອັບເດດຖານຂໍ້ມູນແລ້ວ · ${LDS.length} ບັນຊີ LD`)}
