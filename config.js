@@ -3,5 +3,7 @@
 window.APP_CFG = {
   env: 'test',
   url: 'https://ttrvvcylwfsdifsqodgp.supabase.co',
-  key: 'sb_publishable_ruiSIg9L7MoLqyKf9fTtrA_AtvO5FrP'
+  key: 'sb_publishable_ruiSIg9L7MoLqyKf9fTtrA_AtvO5FrP',
+  // public half of the Web Push key pair (the private half is a Supabase function secret)
+  vapid: 'BL5RD-f8FlvBa7G4PHpLsoSkj3OiPN53UQuN7XHRuvkpi6vMVWZWqTUQJR6OybCsSH2vKldjfp0VE_BOVBg8r6w'
 };

@@ -224,10 +224,65 @@
   }
 
   // ---------- live updates from other people ----------
-  const notifyOS = () => { // no customer names or amounts in pop-ups
-    try { if (PUSH.st === 'on' && 'Notification' in window && Notification.permission === 'granted' && document.hidden)
+  // pop-up while the tab is open but hidden, only on devices without a background push subscription
+  // (with one, the push itself shows the pop-up). No customer names or amounts in pop-ups.
+  const notifyOS = () => {
+    try { if (PUSH.st === 'on' && !pushOn && 'Notification' in window && Notification.permission === 'granted' && document.hidden)
       new Notification('ລະບົບ To-Do-List', { body: 'ທ່ານມີແຈ້ງເຕືອນໃໝ່ 1 ລາຍການ', tag: 'todo-ldb' }) } catch (e) {}
   };
+
+  // ---------- background push (Web Push, works when the app is closed) ----------
+  const VAPID = CFG.vapid;
+  const b64u = x => { const b = atob((x + '='.repeat((4 - x.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)) };
+  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const pushOK = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && !!VAPID;
+  let swReg = null, pushOn = false;
+  async function sw() { if (!swReg) swReg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; return swReg }
+  if ('serviceWorker' in navigator) sw().catch(e => console.warn('service worker', e));
+  async function saveSub(sub) {
+    const j = sub.toJSON();
+    const { error } = await sb.from('push_subs').upsert({ endpoint: j.endpoint, staff_id: me, sub: j, prefs: PUSH.t, ua: navigator.userAgent.slice(0, 200) });
+    if (error) throw error;
+  }
+  async function currentSub() { if (!pushOK()) return null; return (await sw()).pushManager.getSubscription() }
+  async function pushSync() { // show the real state of this device in the profile settings
+    if (!pushOK()) return;
+    try {
+      const sub = await currentSub();
+      if (Notification.permission === 'denied') PUSH.st = 'off';
+      else if (sub && Notification.permission === 'granted') { await saveSub(sub); PUSH.st = 'on'; pushOn = true }
+      else if (PUSH.st === 'on') PUSH.st = 'ask';
+      pushSave();
+    } catch (e) { console.warn('push sync', e) }
+  }
+  async function pushEnable() {
+    if (!pushOK()) return toast(isIOS && !standalone
+      ? 'ໃນ iPhone/iPad: ເປີດລະບົບໃນ Safari → ກົດປຸ່ມ Share → "Add to Home Screen" ແລ້ວເປີດລະບົບຈາກໄອຄອນນັ້ນ ຈຶ່ງເປີດແຈ້ງເຕືອນໄດ້'
+      : 'Browser ນີ້ບໍ່ຮອງຮັບແຈ້ງເຕືອນ ກະລຸນາໃຊ້ Chrome, Edge ຫຼື Safari ລຸ້ນໃໝ່');
+    const p = await Notification.requestPermission();
+    if (p !== 'granted') { PUSH.st = p === 'denied' ? 'off' : 'ask'; pushSave(); pushRefresh(); return toast(p === 'denied' ? 'ທ່ານກົດ Block ໄວ້ · ເປີດຄືນໄດ້ໃນການຕັ້ງຄ່າ browser' : 'ຍັງບໍ່ໄດ້ອະນຸຍາດ') }
+    try {
+      const r = await sw();
+      const sub = (await r.pushManager.getSubscription()) || await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID) });
+      await saveSub(sub); pushOn = true; PUSH.st = 'on'; PUSH.hide = false; pushSave(); pushRefresh(); toast('ເປີດແຈ້ງເຕືອນແລ້ວ · ກົດ "ທົດລອງສົ່ງ" ເພື່ອກວດ');
+    } catch (e) { console.error(e); toast('ເປີດແຈ້ງເຕືອນບໍ່ສຳເລັດ ກະລຸນາລອງໃໝ່') }
+  }
+  async function pushDisable(quiet) {
+    try { const sub = await currentSub(); if (sub) { await sb.from('push_subs').delete().eq('endpoint', sub.endpoint); await sub.unsubscribe() } } catch (e) { console.warn(e) }
+    pushOn = false; if (quiet) return; PUSH.st = 'ask'; PUSH.hide = true; pushSave(); pushRefresh(); toast('ປິດແຈ້ງເຕືອນໃນເຄື່ອງນີ້ແລ້ວ');
+  }
+  async function pushPrefs() { try { const sub = await currentSub(); if (sub) await sb.from('push_subs').update({ prefs: PUSH.t }).eq('endpoint', sub.endpoint) } catch (e) { console.warn(e) } }
+  async function pushTest() {
+    try {
+      const { data: { session } } = await sb.auth.getSession();
+      const res = await fetch(CFG.url + '/functions/v1/push', { method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: CFG.key, Authorization: 'Bearer ' + session.access_token }, body: '{"type":"test"}' });
+      const j = await res.json().catch(() => ({}));
+      toast(j.sent ? 'ສົ່ງແລ້ວ · ກວດເບິ່ງແຈ້ງເຕືອນໃນເຄື່ອງ' : 'ສົ່ງບໍ່ສຳເລັດ ກະລຸນາປິດ ແລ້ວເປີດແຈ້ງເຕືອນໃໝ່');
+    } catch (e) { toast('ສົ່ງບໍ່ສຳເລັດ') }
+  }
+
   let rt = null; const soon = () => { clearTimeout(rt); rt = setTimeout(() => { if (!document.querySelector('#modalRoot .modal')) render(); renderBell() }, 300) };
   function live() {
     chan = sb.channel('todo')
@@ -273,10 +328,12 @@
       await load();
       started = true;
       if (!chan) live();
+      await pushSync();
       renderMe(); renderBell(); go({ v: 'dash' });
     },
-    async signOut() { started = false; if (chan) { await sb.removeChannel(chan); chan = null } await sb.auth.signOut(); me0 = null },
+    async signOut() { await pushDisable(true); started = false; if (chan) { await sb.removeChannel(chan); chan = null } await sb.auth.signOut(); me0 = null },
     persist,
+    pushEnable, pushDisable: () => pushDisable(false), pushPrefs, pushTest,
     pending: () => ITEMS.some(i => SNAP.items.get(i.id) !== J(i)),
   };
 
