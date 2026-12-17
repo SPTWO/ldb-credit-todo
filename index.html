@@ -167,7 +167,10 @@ th.sortable{cursor:pointer;user-select:none}th.sortable:hover{color:var(--ink)}t
 .chk{display:flex;gap:8px;align-items:center;font-size:13.5px;margin:4px 0 10px}#xfWs .chip{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
 #netbar{position:sticky;top:0;z-index:60;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px 14px;background:var(--bad);color:#fff;font-size:13.5px;border-radius:10px;margin-bottom:10px}#netbar .ic{stroke:#fff}
 #sessov{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:rgba(10,18,40,.55);backdrop-filter:blur(3px);padding:16px}.sesscard{background:var(--surface);border-radius:16px;padding:22px;width:min(380px,100%);display:grid;gap:10px;box-shadow:0 20px 60px rgba(0,0,0,.3)}.sesscard h2{display:flex;gap:8px;align-items:center;font-size:18px;margin:0}
-.pgmore{text-align:center}.pgmore .btn{margin-left:6px}.drnote{color:var(--ok);margin-top:-4px}.cfbox{border-color:color-mix(in srgb,var(--bad) 45%,transparent);background:color-mix(in srgb,var(--bad) 8%,transparent)}
+.pgmore{text-align:center}
+.pgmore .pgbar{justify-content:flex-start;position:sticky;left:12px;width:max-content;max-width:calc(100vw - 320px);gap:16px}
+.pgbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:6px 4px}.pgbtns{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.pgn{min-width:36px;justify-content:center;padding-left:8px;padding-right:8px;font-variant-numeric:tabular-nums}.pgn.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}.pgn:disabled{opacity:.4}.pgdots{color:var(--muted);padding:0 2px}
+.drnote{color:var(--ok);margin-top:-4px}.cfbox{border-color:color-mix(in srgb,var(--bad) 45%,transparent);background:color-mix(in srgb,var(--bad) 8%,transparent)}
 .cklist{display:grid;gap:8px;padding:0 16px 16px}.ckrow{display:grid;grid-template-columns:auto 28px 1fr;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer}.ckrow>span:last-child{display:grid;gap:2px}.ckn{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--line);font-size:12.5px;font-weight:600}.ckrow.on{border-color:color-mix(in srgb,var(--ok) 50%,transparent);background:color-mix(in srgb,var(--ok) 7%,transparent)}.ckrow.on .ckn{background:var(--ok);color:#fff}.ckrow.on b{text-decoration:line-through;opacity:.7}
 .cl2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;line-height:1.45}
 .sbar{display:grid;grid-template-columns:118px repeat(5,minmax(0,128px));margin-top:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden;width:max-content;max-width:100%}
@@ -1421,7 +1424,7 @@ function itemRow(i,{showSubj=false,showOwner=false,check=false,n=''}={}){
    ${showSubj?`<td class="subj">${i.cust?`<a style="color:var(--link);cursor:pointer" data-go='{"v":"cust","id":"${i.cust}"}'>${subjOf(i)}</a>`:`<span class="note cl2">${subjOf(i)}</span>`}</td>`:''}
    ${showOwner?`<td style="white-space:nowrap">${SN(ownerOf(i))}</td>`:''}
    ${w.ft?ftCells(i,w):w.fm?fmCells(i,w):w.doc?docCells(i,w):w.adv?advCells(i):w.loan?loanCells(i,w):w.stg?stgCells(i):w.fl.filter(x=>!x.det).map(x=>`<td class="${x.mo?'num':''}" style="${x.long?'min-width:240px;max-width:380px':'white-space:nowrap'}">${fval(w,i,x.k)}</td>`).join('')}
-   <td>${stPill(i.st,WSid(i.ws))}${dirBadge(i)}${xBadge(i)}${i.close&&i.close!=='ສຳເລັດຕາມປົກກະຕິ'?` <span class="pill p-n">${i.close}</span>`:''}</td>${w.adv?`<td style="white-space:nowrap">${advLastPay(i)}</td>`:`<td style="white-space:nowrap" class="${overdue(i)?'late':''}">${w.stg?fdy(i.due):fd(i.due)}${overdue(i)?' {{i:clock}}':''}${xCount(i)}</td><td class="num">${daysLeft(i)}</td>
+   <td>${stPill(i.st,WSid(i.ws))}${dirBadge(i)}${xBadge(i)}${i.close&&i.close!=='ສຳເລັດຕາມປົກກະຕິ'&&i.close!==i.st&&i.close!==stL(WSid(i.ws),i.st)?` <span class="pill p-n">${i.close}</span>`:''}</td>${w.adv?`<td style="white-space:nowrap">${advLastPay(i)}</td>`:`<td style="white-space:nowrap" class="${overdue(i)?'late':''}">${w.stg?fdy(i.due):fd(i.due)}${overdue(i)?' {{i:clock}}':''}${xCount(i)}</td><td class="num">${daysLeft(i)}</td>
    <td style="white-space:nowrap">${dot(i)} <span class="note">${fd(i.last)}</span></td>`}
    <td class="note" style="min-width:180px;max-width:280px"><div class="cl2" title="${String(lastNote(i)||'').replace(/"/g,'&quot;')}">${lastNote(i)}</div></td>
    <td><button class="btn ${mine&&open(i)?'pri':''}" data-upd="${i.id}">${mine&&open(i)?(w.adv?'ບັນທຶກຊຳລະ':'ອັບເດດ'):'ເບິ່ງ'}</button></td></tr>`;
@@ -2348,13 +2351,20 @@ const nowT=()=>{const d=new Date();return `${TODAY} ${String(d.getHours()).padSt
 const pageName=()=>({dash:'ພາບລວມ',custs:'ລາຍຊື່ລູກຄ້າ',cust:'ລູກຄ້າ',cfg:'ຕັ້ງຄ່າ',staff:'ພະນັກງານ',staffD:'ພະນັກງານ',ann:'ແຈ້ງການ'})[S.v]||(S.v==='ws'?(WSid(S.id)||{}).s:S.v);
 // 1. paging: long lists show 50 rows at a time
 const PGN={},PG=50;
+// page numbers instead of an endless list: PGN[key] = current page (0-based)
+const PGL={},pgSync=(key,len)=>{if(PGL[key]!==len){PGL[key]=len;PGN[key]=0}};// a different list (filter/sort change) starts again at page 1
+const pgCur=(key,len)=>{const last=Math.max(0,Math.ceil(len/PG)-1);return Math.min(Math.max(0,PGN[key]|0),last)};
+function pgBar(key,len){const n=Math.ceil(len/PG);if(n<=1)return '';const p=pgCur(key,len),a=p*PG+1,b=Math.min(len,(p+1)*PG);
+  const set=new Set([0,n-1,p-1,p,p+1].filter(k=>k>=0&&k<n)),ks=[...set].sort((x,y)=>x-y);let prev=-1,btns='';
+  ks.forEach(k=>{if(k-prev>1)btns+='<span class="pgdots">…</span>';btns+=`<button class="btn pgn${k===p?' on':''}" data-pg="${key}:${k}" ${k===p?'aria-current="page"':''} aria-label="ໜ້າ ${k+1}">${k+1}</button>`;prev=k});
+  return `<div class="pgbar" data-pgbar="${key}"><span class="note">${a}–${b} ຈາກ ${len} ລາຍການ</span><div class="pgbtns"><button class="btn pgn" data-pg="${key}:${p-1}" ${p?'':'disabled'} aria-label="ໜ້າກ່ອນ">‹</button>${btns}<button class="btn pgn" data-pg="${key}:${p+1}" ${p<n-1?'':'disabled'} aria-label="ໜ້າຖັດໄປ">›</button></div></div>`}
 // phones get one card per work item instead of a wide table; the same tap opens the item
 const MOBQ=matchMedia('(max-width:760px)');let MOB=MOBQ.matches;MOBQ.addEventListener('change',e=>{MOB=e.matches;if(typeof me!=='undefined'&&me)render()});
 function itemList(w,l,o,pk){l=sortItems(l);
   if(!MOB){const fn=(i,x)=>itemRow(i,{...o,n:x+1});return `<div class="tw"><table><thead>${itemHead(w,o)}</thead><tbody>${pk?pgRows(l,fn,pk)||empty(9):l.map(fn).join('')}</tbody></table></div>`}
   if(!l.length)return '<div class="empty">ບໍ່ມີລາຍການ</div>';
-  const n=pk?(PGN[pk]||PG):l.length,more=l.length>n?`<div class="icmore"><span class="note">ສະແດງ ${n} ຈາກ ${l.length}</span><button class="btn" data-pgmore="${pk}">ສະແດງເພີ່ມ</button><button class="btn ghost" data-pgall="${pk}">ທັງໝົດ</button></div>`:'';
-  return `<div class="icards">${l.slice(0,n).map(i=>itemCard(i,w,o)).join('')}</div>${more}`}
+  if(pk)pgSync(pk,l.length);const p=pk?pgCur(pk,l.length):0,sl=pk?l.slice(p*PG,(p+1)*PG):l;
+  return `<div class="icards">${sl.map(i=>itemCard(i,w,o)).join('')}</div>${pk?pgBar(pk,l.length):''}`}
 function itemCard(i,w,o){const op=open(i),late=overdue(i),f=i.f||{};
   const key=w.adv?`<span class="icv">${advMonths(i)}</span><span class="icv num">ເຫຼືອ <b class="${f.remT>0.004?'c-bad':''}">${fm2(f.remT)}</b> ${f.cur||''}</span>`
     :w.stg?`<span class="icv">${op?curStage(i.stg,w):(i.close||'ສຳເລັດ')}</span><span class="icv">${prog(pctS(i.stg,w))}</span>`
@@ -2369,8 +2379,8 @@ function itemCard(i,w,o){const op=open(i),late=overdue(i),f=i.f||{};
    <span class="ick">${key}</span>
    <span class="icf">${when}${!w.adv&&op?`<span class="icd">${dot(i)}${fd(i.last)}</span>`:''}</span>
    ${note?`<span class="icn">${note}</span>`:''}</button>`}
-function pgRows(l,fn,key){const n=PGN[key]||PG,h=l.slice(0,n).map(fn).join('');if(l.length<=n)return h;
-  return h+`<tr><td colspan="99" class="more pgmore">ສະແດງ ${n} ຈາກ ${l.length} ລາຍການ <button class="btn" data-pgmore="${key}">ສະແດງເພີ່ມ ${Math.min(PG,l.length-n)}</button> <button class="btn" data-pgall="${key}">ສະແດງທັງໝົດ</button></td></tr>`}
+function pgRows(l,fn,key){pgSync(key,l.length);const p=pgCur(key,l.length),h=l.slice(p*PG,(p+1)*PG).map((i,x)=>fn(i,p*PG+x)).join('');if(l.length<=PG)return h;
+  return h+`<tr><td colspan="99" class="more pgmore">${pgBar(key,l.length)}</td></tr>`}
 // 3. drafts: the update note being typed survives a closed tab, a dropped connection or a forced logout
 const DR={};const dKey=id=>'tt-dr-'+me+'-'+id;
 const dSet=(id,v)=>{DR[dKey(id)]=v;try{v?localStorage.setItem(dKey(id),v):localStorage.removeItem(dKey(id))}catch(e){}};
@@ -2493,9 +2503,9 @@ function stabView(){const off=NET.off||NET.sim,lb=BKH.find(b=>b.k==='ສ້າ�
     <div class="tw"><table><thead><tr><th>ເວລາ</th><th>ຜູ້ໃຊ້</th><th>ໜ້າ</th><th class="subj">ຂໍ້ຄວາມ</th><th>ຕຳແໜ່ງ</th></tr></thead><tbody>${ERRLOG.slice(0,50).map(e=>`<tr><td class="note" style="white-space:nowrap">${e.t}</td><td style="white-space:nowrap">${SN(e.by)}</td><td>${esc(e.page)}</td><td class="subj">${esc(e.msg)}</td><td class="note">${esc(e.src)}</td></tr>`).join('')||'<tr><td colspan="5"><div class="empty">ບໍ່ມີ Error</div></td></tr>'}</tbody></table></div></section>
    <section class="panel"><div class="ph"><div><h2>ລາຍການກວດກ່ອນເປີດໃຊ້ລະບົບແທ້</h2><div class="note">ສຳເລັດ ${ck}/${CKL.length} · ໝາຍໄວ້ໃນ Browser ນີ້</div></div></div><div class="cklist">
     ${CKL.map(([k,t,d],x)=>`<label class="ckrow ${CK[k]?'on':''}"><input type="checkbox" data-ck="${k}" ${CK[k]?'checked':''}><span class="ckn">${x+1}</span><span><b>${t}</b><span class="note">${d}</span></span></label>`).join('')}</div></section>`}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pgmore],[data-pgall],[data-cfreload],[data-sessok],[data-simnet],[data-simsess],[data-simerr],[data-runtest],[data-bkmake],[data-bkfile],[data-bklast],[data-bkgo],[data-errclr]');if(!t)return;const d=t.dataset;
-  if(d.pgmore){PGN[d.pgmore]=(PGN[d.pgmore]||PG)+PG;render()}
-  else if(d.pgall){PGN[d.pgall]=1e9;render()}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pg],[data-cfreload],[data-sessok],[data-simnet],[data-simsess],[data-simerr],[data-runtest],[data-bkmake],[data-bkfile],[data-bklast],[data-bkgo],[data-errclr]');if(!t)return;const d=t.dataset;
+  if(d.pg){const [k,v]=[d.pg.slice(0,d.pg.lastIndexOf(':')),+d.pg.slice(d.pg.lastIndexOf(':')+1)];PGN[k]=v;render();
+    const bar=document.querySelector(`[data-pgbar="${CSS.escape(k)}"]`),box=bar&&(bar.closest('.panel,section,.tw')||bar);if(box){const y=box.getBoundingClientRect().top+scrollY-90;if(y<scrollY)scrollTo({top:Math.max(0,y),behavior:'smooth'})}}
   else if(d.cfreload){openItem(d.cfreload);toast('ໂຫຼດຂໍ້ມູນລ່າສຸດແລ້ວ · ຂໍ້ຄວາມຂອງທ່ານຍັງຢູ່')}
   else if(d.sessok){const pw=document.getElementById('sesspw');if(!pw.value){document.getElementById('sesserr').hidden=false;return}document.getElementById('sessov').remove();toast('ເຂົ້າສູ່ລະບົບຄືນແລ້ວ')}
   else if(d.simnet){NET.sim=!NET.sim;netBack();render()}
