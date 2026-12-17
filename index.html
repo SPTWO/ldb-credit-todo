@@ -603,6 +603,11 @@ tr.saved>td{animation:saved 1.2s var(--ease) both}
 
 .cmk{margin:0;grid-template-columns:repeat(3,minmax(0,.75fr)) repeat(2,minmax(0,1.45fr))}.cmk .kv{font-size:clamp(14px,1.3vw,19px);white-space:nowrap}
 @media (max-width:900px){.cmk{grid-template-columns:repeat(2,minmax(0,1fr))}.cmk .kcard:nth-child(n+4){grid-column:1/-1}}
+.ccode{display:inline-block;font:700 11px/1 var(--f-num,inherit);letter-spacing:.04em;padding:4px 6px;border-radius:6px;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);margin-right:4px}
+.cled{display:grid;grid-template-columns:170px repeat(4,minmax(0,1fr));margin:0 16px 16px;border:1px solid var(--line);border-radius:14px;overflow:hidden}.cled>div{padding:12px 14px;border-top:1px solid var(--line);border-left:1px solid var(--line)}.cled>div:nth-child(5n+1){border-left:0}.cled>div:nth-child(-n+5){border-top:0}.clh{background:var(--surface-2);font-size:13px;font-weight:600;display:flex;align-items:center;gap:4px;flex-wrap:wrap}.clh small{color:var(--muted);font-weight:400;margin-left:auto}.cll{color:var(--muted);font-size:13px;display:flex;align-items:center;gap:6px}.clv{text-align:right;font:700 18px/1.3 var(--f-num,inherit);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.cledm{display:none}.cz{opacity:.55}
+@media (max-width:760px){.cled{display:none!important}.cledm{display:grid;gap:10px;padding:0 14px 14px}.clm{border:1px solid var(--line);border-radius:14px;padding:12px 14px}.clmh{display:flex;align-items:center;gap:4px;font-weight:600;margin-bottom:6px}.clmh small{margin-left:auto;color:var(--muted);font-weight:400}.clmr{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:3px 0}.clmr span{color:var(--muted);font-size:13px}.clmr b{font:700 17px/1.3 var(--f-num,inherit);font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere}}
+@media (max-width:900px){.cled{grid-template-columns:110px repeat(4,minmax(120px,1fr));overflow-x:auto}}
 .cqw{position:relative;display:inline-flex;align-items:center}.cqw .ic{position:absolute;left:11px;margin:0;color:var(--muted);pointer-events:none}.cqw .inp{padding-left:34px;min-width:260px}
 .tw td .nm,.sump td{white-space:nowrap}.tw td .nm .av{flex:none}
 .ldt td{white-space:nowrap}.ldt td.subj{white-space:normal;min-width:240px}
@@ -1611,6 +1616,15 @@ let cfgTab='staff';
 function feeLine(l,w){const c=k=>l.filter(i=>i.stg[w.fee]===k).length,due=l.filter(i=>i.stg[w.fee]!=='ສຳເລັດ'&&i.stg[w.fee]!=='ຍົກເວັ້ນ'&&nDone(i.stg,w)===cntN(w)).length;
   const pend=l.length-c('ສຳເລັດ')-c('ຍົກເວັ້ນ');return `<div class="ksec">ຄ່າທຳນຽມ</div><div class="kgrid kmini k4">${KC('--ok','coins','ເກັບແລ້ວ',c('ສຳເລັດ'),'ລາຍການ')}${KC('--warn','clock','ຍັງບໍ່ເກັບ',`<span class="${pend?'c-warn':''}">${pend}</span>`,'ລາຍການ')}${KC('--s0','minus','ຍົກເວັ້ນ',c('ຍົກເວັ້ນ'),'ບໍ່ຕ້ອງເກັບ')}${KC('--bad','alert','ທົບທວນແລ້ວ ລໍຖ້າເກັບ',`<span class="${due?'c-bad':''}">${due}</span>`,'ຂັ້ນຕອນຄົບ ແຕ່ຍັງບໍ່ເກັບ')}</div>`}
 function custs(){return cfg('cust')}
+// approved limit and outstanding balance per currency; follows the search box under it
+const CURS=['LAK','USD','THB','CNY'],CURN={LAK:'ກີບ',USD:'ໂດລາ',THB:'ບາດ',CNY:'ຢວນ'};
+function curAgg(rows){const a={};CURS.forEach(c=>a[c]={n:0,ap:0,bal:0});rows.forEach(r=>{const x=a[r[2]];if(x){x.n++;x.ap+=r[3]||0;x.bal+=r[4]||0}});return a}
+function curInner(rows,q){const a=curAgg(rows),v=(n,x)=>x.n?fm(Math.round(n)):'<span class="note">ບໍ່ມີຂໍ້ມູນ</span>';
+  const note=`<span class="note">${q?`ຕາມຜົນຄົ້ນຫາ · ${rows.length} LD`:`ທັງໝົດ ${rows.length} LD`}</span>`;
+  return `<div class="ph"><h2>ແຍກຕາມສະກຸນເງິນ</h2>${note}</div><div class="cled"><div class="clh"></div>${CURS.map(c=>`<div class="clh"><span class="ccode">${c}</span> ${CURN[c]}<small>${a[c].n?a[c].n+' LD':''}</small></div>`).join('')}
+    <div class="cll">${ic('banknote',15)}ວົງເງິນອະນຸມັດ</div>${CURS.map(c=>`<div class="clv">${v(a[c].ap,a[c])}</div>`).join('')}
+    <div class="cll">${ic('coins',15)}ຍອດເຫຼືອໜີ້</div>${CURS.map(c=>`<div class="clv c-warn">${v(a[c].bal,a[c])}</div>`).join('')}</div>
+    <div class="cledm">${CURS.map(c=>`<div class="clm${a[c].n?'':' cz'}"><div class="clmh"><span class="ccode">${c}</span> ${CURN[c]}<small>${a[c].n?a[c].n+' LD':''}</small></div><div class="clmr"><span>ວົງເງິນອະນຸມັດ</span><b>${v(a[c].ap,a[c])}</b></div><div class="clmr"><span>ຍອດເຫຼືອໜີ້</span><b class="c-warn">${v(a[c].bal,a[c])}</b></div></div>`).join('')}</div>`}
 function cfg(only){if((cfgTab==='log'||cfgTab==='stab')&&!isAdmin())cfgTab='staff'; // change log: admin only
   const ad=isAdmin(),dis=ad?'':'disabled',tab=only||cfgTab;
   const tabs=`<div class="seg" role="tablist">${[['staff','ພະນັກງານ'],...(isAdmin()?[['log','ບັນທຶກການປ່ຽນແປງ'],['stab','ສະຖຽນລະພາບ']]:[]),['bin',`ຖັງຂີ້ເຫຍື້ອ${BIN.length?' ('+BIN.length+')':''}`]].map(([k,l])=>`<button class="${cfgTab===k?'on':''}" data-ctab="${k}">${l}</button>`).join('')}</div>`;
@@ -1619,6 +1633,7 @@ function cfg(only){if((cfgTab==='log'||cfgTab==='stab')&&!isAdmin())cfgTab='staf
   if(tab==='cust'){
     const nc=new Set(LDS.map(r=>r[0])).size,ng=new Set(LDS.map(r=>r[14]||r[0])).size,lk=k=>LDS.reduce((a,r)=>a+(r[k]||0)*(FX[r[2]]||1),0),cid={};CUST.forEach(c=>cid[c.n]=c.id);const dd=v=>v?fdy(v):'—';
     body=`<div class="kgrid kmini cmk">${KC('--s1','users','ກຸ່ມລູກຄ້າ',ng,'ກຸ່ມ')}${KC('--navy','bld','ລູກຄ້າ',nc,'ລູກຄ້າ')}${KC('--s3','file','ບັນຊີ LD',LDS.length,'ບັນຊີ')}${KC('--ok','banknote','ວົງເງິນອະນຸມັດ',fm(Math.round(lk(3))),'ທຽບເທົ່າກີບ')}${KC('--warn','coins','ຍອດເຫຼືອໜີ້',fm(Math.round(lk(4))),'ທຽບເທົ່າກີບ')}</div>
+      <section class="panel cursum" id="cursum">${curInner(LDS,'')}</section>
       <section class="panel"><div class="ph"><div class="row"><label class="cqw">${ic('search',15)}<input class="inp" id="cq" placeholder="ຄົ້ນຫາ" aria-label="ຄົ້ນຫາລູກຄ້າ ຫຼື LD"></label></div>
       <div class="row"><button class="btn gold" ${dis} data-ldsup="1">{{i:upload}}ອັບເດດຖານຂໍ້ມູນ (LDS)</button><input type="file" id="ldsfile" accept=".xlsx,.xls" hidden></div></div>
       <div class="tw"><table class="ldt"><thead><tr><th class="num">ລ/ດ</th><th class="subj">ລາຍຊື່ລູກຄ້າແບບກຸ່ມ</th><th class="subj">ລາຍຊື່ລູກຄ້າ</th><th>ບັນຊີ LD</th><th>ສະກຸນເງິນ</th><th class="num">ວົງເງິນອະນຸມັດ</th><th class="num">ຍອດເຫຼືອໜີ້</th><th>ປະເພດເງິນກູ້</th><th class="num">ດອກເບ້ຍ</th><th class="num">ໄລຍະເວລາ</th><th>ວັນທີເຊັນສັນຍາ</th><th>ໝົດກຳນົດສັນຍາ</th><th>ຜູ້ຮັບຜິດຊອບຫຼັກ</th><th>ຄະນະຂະແໜງ</th><th>ຄະນະຝ່າຍ</th><th>ຄະນະຜູ້ຊີ້ນຳ</th></tr></thead><tbody>
@@ -2148,7 +2163,7 @@ document.addEventListener('input',e=>{
   // money fields: keep 1,000,000 format while typing, caret stays after the same digit
   if(e.target.classList.contains('money')){const el=e.target,pos=el.selectionStart,before=el.value.slice(0,pos).replace(/\D/g,'').length;
     const d=el.value.replace(/\D/g,'').replace(/^0+(?=\d)/,'');el.value=d?Number(d).toLocaleString('en-US'):'';
-    let k=0,i=0;while(i<el.value.length&&k<before){if(/\d/.test(el.value[i]))k++;i++}el.setSelectionRange(i,i);return}if(e.target.id==='wsq'){const el=e.target;clearTimeout(window.__wsqT);window.__wsqT=setTimeout(()=>{WSQ[el.dataset.wsq]=el.value.trim();render();const n=document.getElementById('wsq');if(n){n.focus();const L2=n.value.length;n.setSelectionRange(L2,L2)}},220);return}if(e.target.id==='cq'){const sq=s=>L(s).toLowerCase().replace(/\s+/g,''),v=sq(e.target.value);document.querySelectorAll('[data-crow]').forEach(r=>{r.hidden=!!v&&!sq(r.dataset.crow).includes(v)})}});
+    let k=0,i=0;while(i<el.value.length&&k<before){if(/\d/.test(el.value[i]))k++;i++}el.setSelectionRange(i,i);return}if(e.target.id==='wsq'){const el=e.target;clearTimeout(window.__wsqT);window.__wsqT=setTimeout(()=>{WSQ[el.dataset.wsq]=el.value.trim();render();const n=document.getElementById('wsq');if(n){n.focus();const L2=n.value.length;n.setSelectionRange(L2,L2)}},220);return}if(e.target.id==='cq'){const sq=s=>L(s).toLowerCase().replace(/\s+/g,''),v=sq(e.target.value);const vis=[];document.querySelectorAll('[data-crow]').forEach((r,x)=>{r.hidden=!!v&&!sq(r.dataset.crow).includes(v);if(!r.hidden&&LDS[x])vis.push(LDS[x])});const cs=document.getElementById('cursum');if(cs)cs.innerHTML=ICN(curInner(vis,v))}});
 const q=document.getElementById('q'),sr=document.getElementById('sres');
 q.addEventListener('input',()=>{const v=q.value.trim();if(!v){sr.hidden=true;return}
   const r=CUST.filter(c=>nn(c.n).includes(nn(v))).slice(0,8);
