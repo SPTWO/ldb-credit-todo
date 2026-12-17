@@ -2302,7 +2302,7 @@ function openProfile(id=me){const u=USER(id),own=id===me,can=own||isAdmin();PF={
   const f=(k,l,type='text',ph='')=>`<label class="fld">${l}<input class="inp" id="pf_${k}" type="${type}" value="${(u[k]||'').replace(/"/g,'&quot;')}" placeholder="${ph}" ${can?'':'disabled'}></label>`;
   modal(`<div class="modal" role="dialog" aria-modal="true" aria-label="ໂປຣໄຟລ໌"><div class="mh"><div><h2>${own?'ໂປຣໄຟລ໌ຂອງຂ້ອຍ':'ໂປຣໄຟລ໌ພະນັກງານ'}</h2><div class="note">${mA([null,u.role==='admin'?'Admin':'ພະນັກງານ'],u.team&&['users',u.team])}</div></div><button class="x" data-close aria-label="ປິດ">×</button></div>
    <div class="mb"><div class="pfhead"><span id="pfav">${avatar({...u,photo:PF.photo},96)}</span><div class="row">${can?`<label class="btn pri" for="pfile">{{i:upload}}ອັບໂຫຼດຮູບ</label><input type="file" id="pfile" accept="image/png,image/jpeg,image/webp" hidden><button class="btn" id="pfDel" ${PF.photo?'':'disabled'}>{{i:trash}}ລຶບຮູບ</button>`:''}</div><div class="note" style="flex-basis:100%">ຮູບ JPG, PNG ຫຼື WEBP ບໍ່ເກີນ 5 MB</div></div>
-    <div class="fg">${f('n','ຊື່ ແລະ ນາມສະກຸນ *')}${f('pos','ຕຳແໜ່ງ','text','ເຊັ່ນ: ພະນັກງານສິນເຊື່ອ')}${f('unit','ຂະແໜງ / ຫ້ອງການ','text','ເຊັ່ນ: ຂະແໜງສິນເຊື່ອວິສາຫະກິດ')}${f('phone','ເບີໂທ','tel','020 xxxx xxxx')}${f('email','Email','email','name@ldblao.la')}${f('ext','ເບີພາຍໃນ','text','')}</div>
+    <div class="fg">${f('n','ຊື່ ແລະ ນາມສະກຸນ *')}${f('pos','ຕຳແໜ່ງ','text','ເຊັ່ນ: ພະນັກງານສິນເຊື່ອ')}${f('unit','ຂະແໜງ','text','ເຊັ່ນ: ຂະແໜງສິນເຊື່ອວິສາຫະກິດ')}${f('phone','ເບີໂທ','tel','020 xxxx xxxx')}${f('email','Email','email','name@ldblao.la')}${f('pemail','Email ສ່ວນຕົວ','email','name@gmail.com')}</div>
     ${own?pushSec():''}<div class="err" id="pferr" hidden></div></div>
    <div class="mf">${own?'<button class="btn" data-logout style="margin-right:auto">{{i:logout}}ອອກຈາກລະບົບ</button>':''}<button class="btn" data-close>ຍົກເລີກ</button>${can?'<button class="btn pri" id="pfSave">{{i:save}}ບັນທຶກ</button>':''}</div></div>`)}
 function pfPhoto(file){const err=document.getElementById('pferr');err.hidden=true;
@@ -2333,11 +2333,12 @@ function pfCrop(im){document.getElementById('pfcrop')?.remove();const B=240,base
     box.remove();const f=document.getElementById('pfile');if(f)f.value=''});
   draw()}
 function pfSave(){const u=USER(PF.id),v=k=>document.getElementById('pf_'+k).value.trim(),err=document.getElementById('pferr');
-  const n=v('n'),email=v('email'),phone=v('phone');
+  const n=v('n'),email=v('email'),pemail=v('pemail'),phone=v('phone');
   if(!/^ທ່ານ\s+\S/.test(n)){err.textContent='ຊື່ຕ້ອງເລີ່ມດ້ວຍ "ທ່ານ" ຫຼື "ທ່ານ ນ."';err.hidden=false;return}
   if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){err.textContent='ຮູບແບບ Email ບໍ່ຖືກຕ້ອງ';err.hidden=false;return}
+  if(pemail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(pemail)){err.textContent='ຮູບແບບ Email ສ່ວນຕົວ ບໍ່ຖືກຕ້ອງ';err.hidden=false;return}
   if(phone&&!/^[0-9+\s-]{6,}$/.test(phone)){err.textContent='ເບີໂທໃສ່ໄດ້ສະເພາະຕົວເລກ';err.hidden=false;return}
-  Object.assign(u,{n,pos:v('pos'),unit:v('unit'),phone,email,ext:v('ext'),photo:PF.photo});if(PF.id!==me)audit('ແກ້ໄຂໂປຣໄຟລ໌',n);
+  Object.assign(u,{n,pos:v('pos'),unit:v('unit'),phone,email,pemail,photo:PF.photo});if(PF.id!==me)audit('ແກ້ໄຂໂປຣໄຟລ໌',n);
   document.getElementById('me').innerHTML=STAFF.map(s=>`<option value="${s.id}" ${s.id===me?'selected':''}>${s.n}</option>`).join('')+`<option value="${ADMIN.id}" ${me===ADMIN.id?'selected':''}>Admin</option>`;
   closeM();renderMe();render();toast('ບັນທຶກໂປຣໄຟລ໌ແລ້ວ')}
 // ================= stability: paging, edit conflicts, drafts, offline, session, error log, self-test, backup =================
