@@ -263,7 +263,7 @@ td .ic{vertical-align:-2px}
 /* side panel (drawer) for item and edit forms; confirmations stay centred */
 .ov{display:flex;justify-content:flex-end;align-items:stretch;padding:0;background:rgba(10,20,40,.36);animation:fadeIn .18s ease-out}
 .ov .modal{height:100%;max-height:none;border-radius:16px 0 0 16px;display:flex;flex-direction:column;box-shadow:-16px 0 40px rgba(10,20,40,.2);animation:slideIn .26s cubic-bezier(.16,1,.3,1)}
-.ov .modal>.mb{flex:1;overflow:auto;align-content:start}.modal{width:min(660px,100%)}.modal.wide{width:min(940px,100%)}
+.ov .modal>.mb{flex:1;overflow:auto;align-content:start;grid-auto-rows:max-content}.modal{width:min(660px,100%)}.modal.wide{width:min(940px,100%)}
 .ov.center{justify-content:center;align-items:center;padding:16px}.ov.center .modal{height:auto;border-radius:14px;animation:popIn .18s cubic-bezier(.16,1,.3,1)}
 .mh h2{font-size:16px}.mh{background:var(--surface)}.mf{background:var(--surface-2)}
 @keyframes slideIn{from{transform:translateX(36px);opacity:.35}to{transform:none;opacity:1}}
@@ -1470,7 +1470,7 @@ function advMonths(i){const o=(i.adv||[]).filter(m=>!m[7]);if(!o.length)return '
   // list the unpaid months themselves when few; a range only when they run on without a gap
   const ms=o.map(m=>my(m[1]||m[0]+'-01')),ym=m=>{const [y,mo]=(m[1]||m[0]).split('-').map(Number);return y*12+mo},run=o.every((m,k)=>!k||ym(m)-ym(o[k-1])===1);
   const t=ms.length<=3?ms.join(', '):run?ms[0]+' – '+ms[ms.length-1]:ms[0]+' … '+ms[ms.length-1];
-  return `<span class="c-bad">${t}</span><div class="note" style="font-size:11px">ຍັງຄ້າງ ${o.length} ເດືອນ${!run&&ms.length>3?' (ບໍ່ຕໍ່ເນື່ອງ)':''}</div>`}
+  return `<span class="c-bad" style="white-space:nowrap" title="ຍັງຄ້າງ ${o.length} ເດືອນ${!run&&ms.length>3?' (ບໍ່ຕໍ່ເນື່ອງ)':''}">${t}</span>`}
 function advLastPay(i){const p=(i.pay||[]).slice().sort((a,b)=>a.d.localeCompare(b.d)).pop();
   if(!p)return '<span class="note">ຍັງບໍ່ມີ</span>';return `${fdy(p.d)}<div class="note" style="font-size:11px">${fm2(p.amt)} ${i.f.cur||''}</div>`}
 // re-apply every repayment, oldest first, to the oldest unpaid months of the imported schedule
@@ -1495,7 +1495,7 @@ function payBlock(i,mine){const l=(i.pay||[]).slice().sort((a,b)=>b.d.localeComp
    ${l.length?`<div class="tw"><table><thead><tr><th class="num">ງວດ</th><th>ວັນທີຊຳລະ</th><th class="num">ຈຳນວນເງິນ (${cur})</th><th>ຜູ້ບັນທຶກ</th><th>ໝາຍເຫດ</th><th></th></tr></thead><tbody>${l.map((p,k)=>`<tr><td class="num">${p2(l.length-k)}</td><td style="white-space:nowrap">${fdy(p.d)}</td><td class="num" style="white-space:nowrap"><b>${fm2(p.amt)}</b></td><td style="white-space:nowrap">${SN(p.by)}</td><td class="note">${esc(p.note||'')}</td><td>${(p.by===me&&mine)||isAdmin()?`<button class="btn ghost" data-paydel="${i.id}:${p.id}" aria-label="ລຶບງວດນີ້" title="ລຶບ (ບັນທຶກຜິດ)">{{i:trash}}</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<div class="note" style="padding:6px 0 10px">ຍັງບໍ່ມີການຊຳລະຄືນ</div>'}`;
   return form+hist}
 function openAdv(i,w,mine){const f=i.f,cur=f.cur||'';
-  modal(`<div class="modal wide" role="dialog" aria-modal="true" aria-label="ອອກລ່ວງໜ້າ">
+  modal(`<div class="modal xwide" role="dialog" aria-modal="true" aria-label="ອອກລ່ວງໜ້າ">
    <div class="mh"><div><h2>${w.n}</h2><div class="mhm">${mB(['bld',subjOf(i)],['user',SN(ownerOf(i))],['banknote',(f.ld||'')+' · '+cur])}</div></div><button class="x" data-close aria-label="ປິດ">×</button></div>
    <div class="mb">${mine?'':`<div class="ro">{{i:lock}}ລາຍການນີ້ເປັນຂອງ ${SN(ownerOf(i))}. ທ່ານເບິ່ງໄດ້ ແຕ່ບັນທຶກການຊຳລະບໍ່ໄດ້.</div>`}
     <div class="advk"><div><small>ດອກເບ້ຍອອກລ່ວງໜ້າ</small><b>${fm2(f.intT)}</b></div><div><small>ຊຳລະແລ້ວ</small><b class="c-ok">${fm2(f.paidT)}</b></div><div><small>ຍັງເຫຼືອ</small><b class="${f.remT>0.004?'c-bad':''}">${fm2(f.remT)}</b></div><div><small>ເດືອນຄ້າງ</small><b>${advMonths(i)}</b></div></div>
