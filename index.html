@@ -1679,7 +1679,7 @@ function exportModal(keep){
   const per={nw:base.filter(i=>inR(i.as,R.a,R.b)).length,dn:base.filter(i=>inR(i.done,R.a,R.b)).length,pnw:base.filter(i=>inR(i.as,R.pa,R.pb)).length,pdn:base.filter(i=>inR(i.done,R.pa,R.pb)).length,
     op:base.filter(open).length,od:base.filter(overdue).length,stale:base.filter(i=>open(i)&&fresh(i)==='bad').length};
   const dl=(v,p,good)=>{const d=v-p;if(!d)return '<small class="xd">= ໄລຍະກ່ອນ</small>';const up=d>0;return `<small class="xd ${(up===good)?'g':'b'}">${up?'▲':'▼'} ${Math.abs(d)} ທຽບໄລຍະກ່ອນ</small>`};
-  const F={pdf:['file','PDF','A4 ແນວນອນ, ສະແດງທຸກລາຍການ'],xlsx:['sheet','Excel','ກັ່ນຕອງ ແລະ ແກ້ຕໍ່ໄດ້, ໃຊ້ຕິດຕາມ'],gs:['cloud','Google Sheet','ເປີດຮ່ວມກັນອອນລາຍ']};
+  const F={pdf:['file','PDF','A4 ແນວນອນ, ສັ່ງພິມ ຫຼື ບັນທຶກເປັນ PDF'],xlsx:['sheet','Excel','ກັ່ນຕອງ ແລະ ແກ້ຕໍ່ໄດ້, ໃຊ້ຕິດຕາມ']};if(!F[EXP.fmt])EXP.fmt='xlsx';
   const T=XTYPES[EXP.type],wsN=EXP.ws!=='all'?WSid(+EXP.ws).s:'',ttl=EXP.type==='ws'&&wsN?'ລາຍງານວຽກ'+(/^[A-Za-z]/.test(wsN)?' ':'')+wsN:T[1],lim=EXP.fmt==='pdf'?1e9:8,perTxt=`${PERN[EXP.per]} · ${fdy(R.a)} – ${fdy(R.b)}`;
   const fl=[EXP.team!=='all'&&EXP.team,EXP.staff!=='all'&&SN(EXP.staff),EXP.ws!=='all'&&WSid(+EXP.ws).s].filter(Boolean).join(' · ')||'ທຸກທີມ, ທຸກໜ້າວຽກ';
   const kv=(l,v,s='',c='')=>`<div class="xk ${c}"><span>${l}</span><b>${v}</b>${s}</div>`;
@@ -1758,7 +1758,7 @@ function exportModal(keep){
     </aside>
     <div class="xprev"><div class="xh">ຕົວຢ່າງ ${F[EXP.fmt][1]}</div><div class="paper">${head}${body}${foot}</div></div>
    </div></div>
-   <div class="mf"><button class="btn" data-close>ຍົກເລີກ</button><button class="btn pri" data-mock="ໃນລະບົບແທ້ຈະດາວໂຫຼດ/ສ້າງໄຟລ໌ ${F[EXP.fmt][1]}">{{i:upload}}Export ${F[EXP.fmt][1]}</button></div></div>`,keep);
+   <div class="mf"><button class="btn" data-close>ຍົກເລີກ</button><button class="btn pri" data-xgo="1">{{i:upload}}Export ${F[EXP.fmt][1]}</button></div></div>`,keep);
 }
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-etype],[data-eper]');if(!t)return;
   if(t.dataset.etype){EXP.type=t.dataset.etype;EXP.fmt=XTYPES[EXP.type][3];exportModal(true)}else{EXP.per=t.dataset.eper;exportModal(true)}});
@@ -2418,6 +2418,20 @@ function showLogin(){let host=document.getElementById('login');if(host)host.remo
     setTimeout(()=>{card().classList.add('out');host.style.transition='opacity .32s cubic-bezier(.3,0,1,1) .12s';host.style.opacity='0'},520);setTimeout(()=>host.remove(),1000);try{audit('login',me,'ເຂົ້າສູ່ລະບົບ')}catch(x){}toast((msg?msg+' · ':'')+'ຍິນດີຕ້ອນຮັບ '+SN(me))}
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-logout]')){closeM();APP.signOut().then(showLogin)}});
+
+// ---------- export: real files (Excel download, PDF through the browser's print) ----------
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-xgo]');if(!t||!isAdmin())return;
+  const rows=expBase(),cols=expCols(),stamp=TODAY.replace(/-/g,'');
+  if(EXP.fmt==='xlsx'){if(!window.XLSX)return toast('ໂຫຼດຕົວສ້າງ Excel ບໍ່ໄດ້ ກະລຸນາໂຫຼດໜ້າໃໝ່');
+    const aoa=[cols.map(c=>c[1]),...rows.map(i=>cols.map(c=>{const v=expVal(i,c[0]);return typeof v==='string'?v.replace(/<[^>]*>/g,''):v}))];
+    const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=cols.map(c=>({wch:c[0]==='subj'||c[0]==='note'?40:16}));
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'ລາຍງານ');XLSX.writeFile(wb,`todo-report-${stamp}.xlsx`);
+    audit('Export Excel',`${rows.length} ລາຍການ`);closeM();toast(`ດາວໂຫຼດ Excel ${rows.length} ລາຍການແລ້ວ`)}
+  else{const paper=document.querySelector('#modalRoot .paper');if(!paper)return;
+    const css=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n');
+    const w=window.open('','_blank');if(!w)return toast('Browser ບລັອກໜ້າຕ່າງໃໝ່ ກະລຸນາອະນຸຍາດ pop-up');
+    w.document.write(`<!doctype html><html lang="lo"><meta charset="utf-8"><title>todo-report-${stamp}</title><style>${css}@page{size:A4 landscape;margin:10mm}body{background:#fff}.paper{box-shadow:none;max-height:none;overflow:visible}</style><body>${paper.outerHTML}</body></html>`);
+    w.document.close();w.focus();setTimeout(()=>w.print(),400);audit('Export PDF',`${rows.length} ລາຍການ`)}});
 
 setZoom(ZOOM);
 </script>

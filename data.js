@@ -118,9 +118,11 @@
     busy = true;
     try {
       // work items
-      const now = new Set();
-      for (const i of ITEMS) { now.add(i.id); if (SNAP.items.get(i.id) !== J(i)) await saveItem(i) }
-      for (const id of [...SNAP.items.keys()]) if (!now.has(id)) {
+      const list = ITEMS.slice(), now = new Set(list.map(i => i.id));
+      for (const i of list) if (SNAP.items.get(i.id) !== J(i)) await saveItem(i);
+      const gone = [...SNAP.items.keys()].filter(id => !now.has(id));
+      if (gone.length > 60) { fail('ລະງັບການລຶບ', new Error(`ລຶບ ${gone.length} ລາຍການພ້ອມກັນ ເກີນຂອບເຂດ`)); gone.length = 0 }
+      for (const id of gone) {
         const { error } = await sb.from('items').delete().eq('id', id);
         if (error) fail('ລຶບບໍ່ສຳເລັດ', error); else { SNAP.items.delete(id); SNAP.ver.delete(id) }
       }
