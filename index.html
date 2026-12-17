@@ -426,7 +426,7 @@ th{letter-spacing:.01em}td{transition:background .12s}
 
 .glassk .ks .kspark{width:100%;height:24px;display:block}
 .kseg{display:flex;gap:3px;width:100%;height:7px}.kseg i{border-radius:4px;min-width:4px}
-.kpips{display:flex;gap:4px;width:100%;flex-wrap:wrap}.kpips i{flex:1;max-width:22px;min-width:5px;height:7px;border-radius:4px;background:color-mix(in srgb,var(--ink) 12%,transparent)}.kpips i.on{background:var(--accent)}
+.kpips{display:flex;gap:4px;width:100%;flex-wrap:wrap}.kpips i{flex:1;max-width:22px;min-width:5px;height:7px;border-radius:4px;background:color-mix(in srgb,var(--ink) 12%,transparent)}.kpips i.on{background:var(--accent)}.kpips i.bad{background:var(--bad)}
 /* liquid glass KPI stage */
 .gstage{position:relative;isolation:isolate;overflow:hidden;border-radius:18px;padding:16px;background:var(--bg)}
 .gstage .blob{position:absolute;border-radius:50%;filter:blur(50px);z-index:0;opacity:.7;pointer-events:none}
@@ -1378,6 +1378,8 @@ function dash0(yS){
   const fbar=`<span class="kseg" title="ອັບເດດແລ້ວ ${fr.ok} · ໃກ້ຮອດ ${fr.warn} · ເລີຍຮອບ ${fr.bad}">${['ok','warn','bad'].map(k=>fr[k]?`<i style="flex:${fr[k]};background:var(--${k})"></i>`:'').join('')}</span>`;
   const upIds=new Set(ITEMS.filter(i=>i.last===TODAY).map(ownerOf));
   const pips=`<span class="kpips">${STAFF.map((s,k)=>`<i style="--k:${Math.round(k*Math.min(30,300/STAFF.length))}" class="${upIds.has(s.id)?'on':''}" title="${s.n}"></i>`).join('')}</span>`;
+  const stN=new Map();ITEMS.forEach(i=>{if(open(i)&&fresh(i)==='bad'){const o=ownerOf(i);stN.set(o,(stN.get(o)||0)+1)}});const stS=STAFF.filter(s=>stN.get(s.id));
+  const stPips=`<span class="kpips">${STAFF.map((s,k)=>`<i style="--k:${Math.round(k*Math.min(30,300/STAFF.length))}" class="${stN.get(s.id)?'bad':''}" title="${esc(s.n)}${stN.get(s.id)?` · ຄ້າງອັບເດດ ${stN.get(s.id)} ລາຍການ`:''}"></i>`).join('')}</span>`;
   const kc=(c,icn,label,val,sub,chip='',go='')=>`<${go?`button data-go='${go}'`:'div'} class="kcard" style="--kc:var(${c})"><div class="kl">${label}${chip}</div><div class="kv">${p2(val)}</div><div class="ks">${sub}</div><span class="kic">${ic(icn,30)}</span></${go?'button':'div'}>`;
   const cnt=(w,s)=>ITEMS.filter(i=>i.ws===w.id&&ownerOf(i)===s.id&&open(i));
   const max=Math.max(1,...WS.flatMap(w=>STAFF.map(s=>cnt(w,s).length)));
@@ -1396,7 +1398,7 @@ function dash0(yS){
     ${kc('--ok','check','ສຳເລັດ',all.done,`<span class="kbar"><i style="width:${all.pct}%"></i></span>${all.pct}% ຂອງທັງໝົດ`)}
     ${kc('--c-open','folder','ວຽກຄ້າງ',all.open,kspark(T.map(p=>p.o),'--c-open'),`<span class="kchip ${e.o-f.o>0?'bad':e.o-f.o<0?'good':''}" title="ທຽບກັບ 30 ວັນກ່ອນ">${e.o-f.o>0?'+':''}${e.o-f.o}</span>`)}
     ${kc('--bad','alert','ເກີນກຳນົດ',all.od,kspark(T.map(p=>p.od),'--bad'),`<span class="kchip ${dOd>0?'bad':dOd<0?'good':''}" title="ທຽບກັບ 30 ວັນກ່ອນ">${dOd>0?'+':''}${dOd}</span>`)}
-    ${kc('--warn','clock','ຄ້າງອັບເດດ',all.stale,fbar,'',`{"v":"staff"}`)}</div></div>
+    ${kc('--warn','clock','ຄ້າງອັບເດດ',`${p2(stS.length)}<em> / ${STAFF.length} ຄົນ</em>`,stPips,'',`{"v":"staff"}`)}</div></div>
    <div class="row2t">${trendChart()}${teamChart()}</div>
    <div class="row2b">${donutChart()}${weeklyChart()}</div>
    <section class="panel"><div class="ph"><div class="row"><h2>ວຽກຄ້າງ: ພະນັກງານ × ໜ້າວຽກ <span class="cnt">${p2(tm.open)}</span></h2>${mxTabs}</div><span class="heatlegend">ໜ້ອຍ<span class="ramp"></span>ຫຼາຍ</span></div>
