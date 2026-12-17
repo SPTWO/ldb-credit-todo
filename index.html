@@ -737,6 +737,12 @@ tr.saved>td{animation:saved 1.2s var(--ease) both}
 
 /* ================= phone: app shell (bottom tabs, sheets, cards) ================= */
 .tabbar{display:none}
+.crop{display:grid;justify-items:center;gap:12px;padding:6px 0 14px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.cbox{position:relative;width:240px;height:240px;border-radius:50%;overflow:hidden;touch-action:none;cursor:grab;background:var(--line);box-shadow:0 0 0 4px var(--surface),0 0 0 5px var(--line)}
+.cbox.drag{cursor:grabbing}
+.cbox img{position:absolute;left:50%;top:50%;max-width:none;user-select:none;-webkit-user-select:none;pointer-events:none}
+.crow{display:flex;align-items:center;gap:10px;width:min(280px,100%);color:var(--muted);font-weight:700}
+.crow input{flex:1;accent-color:var(--ink)}
 /* loading skeleton shown while the data arrives after sign-in */
 .sk{position:relative;overflow:hidden;background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:10px}
 .sk::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,color-mix(in srgb,#fff 55%,transparent),transparent);animation:skShine 1.25s var(--ease,ease) infinite}
@@ -2302,9 +2308,30 @@ function openProfile(id=me){const u=USER(id),own=id===me,can=own||isAdmin();PF={
 function pfPhoto(file){const err=document.getElementById('pferr');err.hidden=true;
   if(!/^image\/(png|jpeg|webp)$/.test(file.type)){err.textContent='ກະລຸນາເລືອກຮູບ JPG, PNG ຫຼື WEBP';err.hidden=false;return}
   if(file.size>5*1024*1024){err.textContent='ຮູບໃຫຍ່ເກີນ 5 MB';err.hidden=false;return}
-  const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),S=192,m=Math.min(im.width,im.height);c.width=c.height=S;
-    c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S,S);PF.photo=c.toDataURL('image/jpeg',.85);
-    document.getElementById('pfav').innerHTML=avatar({...USER(PF.id),photo:PF.photo},96);document.getElementById('pfDel').disabled=false};im.src=fr.result};fr.readAsDataURL(file)}
+  const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>pfCrop(im);im.src=fr.result};fr.readAsDataURL(file)}
+// crop step: drag to move (up/down/left/right), slider / pinch / wheel to zoom, then save a 256px square
+function pfCrop(im){document.getElementById('pfcrop')?.remove();const B=240,base=B/Math.min(im.width,im.height),C={z:1,x:0,y:0};
+  const box=document.createElement('div');box.id='pfcrop';box.className='crop';
+  box.innerHTML=`<div class="note">ລາກຮູບເພື່ອຍັບ ຂຶ້ນ-ລົງ / ຊ້າຍ-ຂວາ · ເລື່ອນແຖບເພື່ອຂະຫຍາຍ</div><div class="cbox" role="img" aria-label="ຕົວຢ່າງຮູບໂປຣໄຟລ໌"><img alt="" draggable="false"></div>
+   <div class="crow"><span aria-hidden="true">−</span><input type="range" min="1" max="4" step="0.01" value="1" aria-label="ຂະຫຍາຍຮູບ"><span aria-hidden="true">+</span></div>
+   <div class="row"><button class="btn" type="button" data-cr="no">ຍົກເລີກ</button><button class="btn pri" type="button" data-cr="ok">{{i:check}}ໃຊ້ຮູບນີ້</button></div>`.replace('{{i:check}}',ic('check',16));
+  document.querySelector('.pfhead').after(box);const cb=box.querySelector('.cbox'),img=cb.querySelector('img'),rg=box.querySelector('input');img.src=im.src;
+  const clamp=()=>{const k=base*C.z,mx=(im.width*k-B)/2,my=(im.height*k-B)/2;C.x=Math.max(-mx,Math.min(mx,C.x));C.y=Math.max(-my,Math.min(my,C.y))};
+  const draw=()=>{clamp();const k=base*C.z;img.style.width=im.width*k+'px';img.style.height=im.height*k+'px';img.style.transform=`translate(calc(-50% + ${C.x}px),calc(-50% + ${C.y}px))`;rg.value=C.z};
+  const zoom=z=>{const z2=Math.max(1,Math.min(4,z)),f=z2/C.z;C.x*=f;C.y*=f;C.z=z2;draw()};
+  const P=new Map();let d0=0,z0=1;
+  cb.addEventListener('pointerdown',e=>{cb.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size===2){const[a,b]=[...P.values()];d0=Math.hypot(a.x-b.x,a.y-b.y);z0=C.z}cb.classList.add('drag')});
+  cb.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;if(P.size===1){C.x+=e.clientX-p.x;C.y+=e.clientY-p.y}P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(P.size===2){const[a,b]=[...P.values()];if(d0)zoom(z0*Math.hypot(a.x-b.x,a.y-b.y)/d0)}else draw()});
+  const up=e=>{P.delete(e.pointerId);d0=0;if(!P.size)cb.classList.remove('drag')};cb.addEventListener('pointerup',up);cb.addEventListener('pointercancel',up);
+  cb.addEventListener('wheel',e=>{e.preventDefault();zoom(C.z*(e.deltaY<0?1.08:1/1.08))},{passive:false});
+  rg.addEventListener('input',()=>zoom(+rg.value));
+  box.addEventListener('click',e=>{const t=e.target.closest('[data-cr]');if(!t)return;e.stopPropagation();
+    if(t.dataset.cr==='ok'){const k=base*C.z,side=B/k,cx=im.width/2-C.x/k,cy=im.height/2-C.y/k,c=document.createElement('canvas'),S=256;c.width=c.height=S;
+      c.getContext('2d').drawImage(im,cx-side/2,cy-side/2,side,side,0,0,S,S);PF.photo=c.toDataURL('image/jpeg',.88);
+      document.getElementById('pfav').innerHTML=avatar({...USER(PF.id),photo:PF.photo},96);document.getElementById('pfDel').disabled=false}
+    box.remove();const f=document.getElementById('pfile');if(f)f.value=''});
+  draw()}
 function pfSave(){const u=USER(PF.id),v=k=>document.getElementById('pf_'+k).value.trim(),err=document.getElementById('pferr');
   const n=v('n'),email=v('email'),phone=v('phone');
   if(!/^ທ່ານ\s+\S/.test(n)){err.textContent='ຊື່ຕ້ອງເລີ່ມດ້ວຍ "ທ່ານ" ຫຼື "ທ່ານ ນ."';err.hidden=false;return}
