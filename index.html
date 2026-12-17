@@ -779,7 +779,7 @@ tr.saved>td{animation:saved 1.2s var(--ease) both}
   .tb.on{color:var(--ink)}.tb.on .tbi{background:color-mix(in srgb,var(--accent,#f2b705) 28%,transparent)}
   .tb.on .tbl{font-weight:700}
   .tbl{font-size:11px;line-height:1.1;white-space:nowrap}
-  .tbb{position:absolute;top:-2px;right:8px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--bad);color:#fff;font:700 10px/16px var(--f-num,inherit);font-style:normal;box-shadow:0 0 0 2px var(--surface)}
+  .tbb{position:absolute;top:-5px;left:calc(50% + 5px);min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--bad);color:#fff;font:700 10px/16px var(--f-num,inherit);font-style:normal;box-shadow:0 0 0 2px var(--surface)}
   .tbi .av,.tbi img{width:24px!important;height:24px!important;font-size:11px}
   /* side menu = drawer over a scrim */
   .side{width:min(300px,84vw);padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));transition:transform .28s var(--ease)}
@@ -1259,8 +1259,8 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 
 function tabs(){let t=document.getElementById('tabbar');if(!t){t=document.createElement('nav');t.id='tabbar';t.className='tabbar';t.setAttribute('aria-label','ເມນູຫຼັກ');document.body.appendChild(t)}
   const v=S.v,on=k=>({dash:v==='dash',ws:v==='ws'||(v==='staffD'&&S.id!==me)||v==='staff',mine:v==='staffD'&&S.id===me,cust:v==='custs'||v==='cust',ann:v==='ann'})[k],un=annUnread().length;
-  const b=(k,icon,l,attr,badge)=>`<button class="tb${on(k)?' on':''}" ${attr} aria-label="${l}"${on(k)?' aria-current="page"':''}><span class="tbi">${ic(icon,22)}${badge?`<i class="tbb">${badge>9?'9+':badge}</i>`:''}</span><span class="tbl">${l}</span></button>`;
-  t.innerHTML=ICN(b('dash','dash','ພາບລວມ',`data-go='{"v":"dash"}'`)+b('ws','folder','ໜ້າວຽກ','data-tbmenu="1"')+(STAFF.some(s=>s.id===me)?b('mine','user','ວຽກຂອງຂ້ອຍ',`data-go='${JSON.stringify({v:'staffD',id:me})}'`):b('cust','users','ລູກຄ້າ',`data-go='{"v":"custs"}'`))+b('ann','mega','ແຈ້ງການ',`data-go='{"v":"ann"}'`,un)+`<button class="tb" data-tbme="1" aria-label="ໂປຣໄຟລ໌"><span class="tbi">${avatar(USER(me),24)}</span><span class="tbl">ຂ້ອຍ</span></button>`)}
+  const b=(k,icon,l,attr,badge)=>`<button class="tb${on(k)?' on':''}" ${attr} aria-label="${l}"${on(k)?' aria-current="page"':''}><span class="tbi">${ic(icon,22)}${badge?`<i class="tbb">${badge>99?'99+':badge}</i>`:''}</span><span class="tbl">${l}</span></button>`;
+  t.innerHTML=ICN(b('dash','dash','ພາບລວມ',`data-go='{"v":"dash"}'`)+b('ws','folder','ໜ້າວຽກ','data-tbmenu="1"')+(STAFF.some(s=>s.id===me)?b('mine','user','ວຽກຂອງຂ້ອຍ',`data-go='${JSON.stringify({v:'staffD',id:me})}'`,ITEMS.filter(i=>ownerOf(i)===me&&open(i)).length):b('cust','users','ລູກຄ້າ',`data-go='{"v":"custs"}'`))+b('ann','mega','ແຈ້ງການ',`data-go='{"v":"ann"}'`,un)+`<button class="tb" data-tbme="1" aria-label="ໂປຣໄຟລ໌"><span class="tbi">${avatar(USER(me),24)}</span><span class="tbl">ຂ້ອຍ</span></button>`)}
 function showSkeleton(){const sd=document.getElementById('side');
   sd.innerHTML=`<div class="brand"><img src="${APPLOGO}" alt="LDB"><div><b>ລະບົບ To-Do-List</b><small>ຝ່າຍສິນເຊື່ອ LDB</small></div></div>
    <div style="display:grid;gap:10px;padding:14px 6px">${[72,64,58,0,46,70,62,66,54,60,68,52].map(w=>w?`<div class="sk" style="height:16px;width:${w}%"></div>`:'<div style="height:10px"></div>').join('')}</div>`;
