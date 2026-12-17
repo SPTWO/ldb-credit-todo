@@ -737,6 +737,9 @@ tr.saved>td{animation:saved 1.2s var(--ease) both}
 
 /* ================= phone: app shell (bottom tabs, sheets, cards) ================= */
 .tabbar{display:none}
+.dhd{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ysel select{height:38px;padding:0 34px 0 14px;border-radius:12px;border:1px solid var(--line);background-color:var(--surface);color:var(--ink);font:600 14px/1 inherit;cursor:pointer}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:760px){
   html{-webkit-text-size-adjust:100%}
   body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
@@ -1043,7 +1046,7 @@ function motion(root,isNew){segThumbs(root);if(!isNew||RM()||!root.children)retu
   [...root.children].filter(c=>!c.classList.contains('gstage')).forEach((c,i)=>{c.style.setProperty('--i',Math.min(i,7));c.classList.add('rise');c.addEventListener('animationend',ev=>{if(ev.target===c)c.classList.remove('rise')},{once:false})});
   root.querySelectorAll('.glassk .kcard').forEach((c,i)=>c.style.setProperty('--j',i));playAnim(root);setTimeout(()=>countUp(root),150)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tmode]');if(!b||b.dataset.tmode===TMODE)return;TMODE=b.dataset.tmode;
-  const pn=document.querySelector('.trendp');if(!pn)return;const tmp=document.createElement('div');tmp.innerHTML=ICN(trendChart());const fresh=tmp.firstElementChild;
+  const pn=document.querySelector('.trendp');if(!pn)return;const tmp=document.createElement('div');tmp.innerHTML=ICN(S.v==='dash'?withYear(trendChart):trendChart());const fresh=tmp.firstElementChild;
   pn.querySelectorAll('[data-tmode]').forEach(x=>{const on=x.dataset.tmode===TMODE;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});segThumbs(pn);
   pn.querySelector('.tleg').replaceWith(fresh.querySelector('.tleg'));
   const tr=pn.querySelector('#trend'),old=tr.querySelector('svg'),nsvg=fresh.querySelector('#trend svg');
@@ -1327,7 +1330,15 @@ function trendHover(ev){const r=ev.target,k=+r.dataset.k,w=trendWeeks()[k],box=d
   tip.hidden=false;tip.style.left=Math.min(rb.left-box.left+rb.width/2+8,box.width-160)+'px';tip.style.top='10px';
   document.querySelectorAll('.wkh').forEach(h=>h.classList.toggle('on',h===r))}
 document.addEventListener('pointermove',e=>{if(e.target.classList&&e.target.classList.contains('wkh'))trendHover(e);else{const tp=document.getElementById('ttip');if(tp&&!tp.hidden&&!e.target.closest('#trend')){tp.hidden=true;document.querySelectorAll('.wkh.on').forEach(h=>h.classList.remove('on'))}}});
-function dash(){
+// overview by year: an item belongs to the year it was assigned (else its due / done date)
+let DY=(()=>{try{return localStorage.getItem('tt-dy')||'all'}catch(e){return 'all'}})();
+const itemYear=i=>(i.as||i.due||i.done||i.last||'').slice(0,4);
+function withYear(fn){if(DY==='all')return fn();const keep=ITEMS.slice(),f=keep.filter(i=>itemYear(i)===DY);ITEMS.length=0;f.forEach(x=>ITEMS.push(x));try{return fn()}finally{ITEMS.length=0;keep.forEach(x=>ITEMS.push(x))}}
+const yearSel=()=>{const ys=[...new Set(ITEMS.map(itemYear).filter(y=>/^\d{4}$/.test(y)))].sort().reverse();if(DY!=='all'&&!ys.includes(DY))ys.unshift(DY);
+  return `<label class="ysel"><span class="sr-only">ປີ</span><select id="dyear" aria-label="ເລືອກປີ"><option value="all" ${DY==='all'?'selected':''}>ທັງໝົດ</option>${ys.map(y=>`<option value="${y}" ${y===DY?'selected':''}>ປີ ${y}</option>`).join('')}</select></label>`};
+document.addEventListener('change',e=>{if(e.target.id!=='dyear')return;DY=e.target.value;try{localStorage.setItem('tt-dy',DY)}catch(x){}render()});
+const dash=()=>{const yS=yearSel();return withYear(()=>dash0(yS))};
+function dash0(yS){
   const all=sum(ITEMS),T=trendData(),f=T[0],e=T[T.length-1],dOd=e.od-f.od;
   const upToday=STAFF.filter(s=>ITEMS.some(i=>ownerOf(i)===s.id&&i.last===TODAY)).length;
   const kspark=(a,c)=>{const mn=Math.min(...a),mx=Math.max(...a),x=k=>(k*100/(a.length-1)).toFixed(1),y=v=>(22-(v-mn)/(mx-mn||1)*18).toFixed(1),d=a.map((v,k)=>`${k?'L':'M'}${x(k)},${y(v)}`).join('');
@@ -1348,7 +1359,7 @@ function dash(){
   const rows=tst.map(srow).join('');
   const foot=`<tr class="foot"><td colspan="2">ວຽກຄ້າງລວມ</td>${WS.map(w=>`<td>${p2(tIt.filter(i=>i.ws===w.id&&open(i)).length)}</td>`).join('')}<td class="num sep">${p2(tm.tot)}</td><td class="num">${p2(tm.done)}</td><td class="num">${p2(tm.open)}</td><td>${prog(tm.pct)}</td></tr>`;
   const mxTabs=`<div class="seg" role="tablist" aria-label="ເລືອກທີມ">${TEAMS.map(t=>`<button role="tab" aria-selected="${t===MXT}" class="${t===MXT?'on':''}" data-mxt="${esc(t)}">${t}</button>`).join('')}</div>`;
-  return `<div class="head"><div><h1>ພາບລວມວຽກທີມ</h1></div><div class="row"><button class="btn" data-act="1">{{i:clock}}ກິດຈະກຳລ່າສຸດ</button>${exportBtn()}</div></div>${extPanel()}
+  return `<div class="head"><div class="dhd"><h1>ພາບລວມວຽກ</h1>${yS}</div><div class="row"><button class="btn" data-act="1">{{i:clock}}ກິດຈະກຳລ່າສຸດ</button>${exportBtn()}</div></div>${extPanel()}
    ${pushStrip()}${annStrip()}
    <div class="gstage"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><div class="kgrid glassk">${kc('--navy','sheet','ວຽກທັງໝົດ',all.tot,`ຍັງຄ້າງ ${all.open} ລາຍການ`)}
     ${kc('--ok','check','ສຳເລັດ',all.done,`<span class="kbar"><i style="width:${all.pct}%"></i></span>${all.pct}% ຂອງທັງໝົດ`)}
