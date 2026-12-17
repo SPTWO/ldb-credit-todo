@@ -392,6 +392,9 @@ button.kcard{cursor:pointer;transition:border-color .15s}button.kcard:hover{bord
 .av img{width:100%;height:100%;object-fit:cover}
 .mechip{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;padding:3px 10px 3px 3px;border:1px solid var(--line);border-radius:22px;background:var(--surface);max-width:220px}.mechip:hover{border-color:var(--link)}.mechip:focus-visible{outline:2px solid var(--link)}
 .mechip span.mn{display:grid;line-height:1.2;min-width:0}.mechip b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mechip small{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pfcard{display:flex;gap:18px;align-items:center;padding:4px 0 6px}.pfcard .av{box-shadow:0 0 0 3px var(--surface),0 0 0 4px var(--line);flex:none}.pfn{font-size:20px;font-weight:700;line-height:1.3;margin-bottom:2px}
+.pfrows{border:1px solid var(--line);border-radius:14px;overflow:hidden}.pfr{display:grid;grid-template-columns:22px 120px minmax(0,1fr);gap:10px;align-items:center;padding:12px 14px;border-top:1px solid var(--line)}.pfr:first-child{border-top:0}.pfr-i{color:var(--muted);display:grid}.pfr-l{color:var(--muted);font-size:13px}.pfr-v{overflow-wrap:anywhere}.pfr-v a{color:var(--link)}
+@media (max-width:760px){.pfr{grid-template-columns:22px 1fr;row-gap:2px}.pfr-v{grid-column:2}}
 .pfhead{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.pfhead .av{box-shadow:0 0 0 3px var(--surface),0 0 0 4px var(--line)}
 .nm{display:inline-flex;align-items:center;gap:9px}
 @media (max-width:900px){.zoomw{display:none}.mechip span.mn{display:none}.mechip{padding:3px}}
@@ -929,6 +932,8 @@ ICONS.bld='<path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/>';ICONS.cal='<rect 
 ICONS.search='<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>';
 ICONS.mega='<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a3 3 0 0 1 0 6M18 6a7 7 0 0 1 0 12"/>';
 ICONS.flag='<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>';
+ICONS.phone='<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>';
+ICONS.mail='<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>';
 ICONS.bell='<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>';
 Object.assign(ICONS,{"menu": "<path d=\"M4 6h16M4 12h16M4 18h16\"/>", "moon": "<path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z\"/>", "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "undo": "<path d=\"M3 7v6h6\"/><path d=\"M21 17a9 9 0 0 0-15-6.7L3 13\"/>", "alert": "<path d=\"M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z\"/><path d=\"M12 9v4M12 17h.01\"/>", "upload": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m17 8-5-5-5 5M12 3v12\"/>", "download": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5M12 15V3\"/>", "msg": "<path d=\"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "trash": "<path d=\"M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6\"/>", "save": "<path d=\"M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z\"/><path d=\"M17 21v-8H7v8M7 3v5h8\"/>", "edit": "<path d=\"M12 20h9\"/><path d=\"M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z\"/>", "lock": "<rect x=\"3\" y=\"11\" width=\"18\" height=\"11\" rx=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>", "coins": "<circle cx=\"8\" cy=\"8\" r=\"6\"/><path d=\"M18.1 10.4A6 6 0 1 1 10.3 18M7 6h1v4M16.7 13.9l.7.7-2.8 2.8\"/>", "sheet": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18M3 15h18M9 3v18\"/>", "file": "<path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><path d=\"M14 2v6h6M8 13h8M8 17h5\"/>", "cloud": "<path d=\"M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9z\"/>", "arrowl": "<path d=\"M19 12H5M12 19l-7-7 7-7\"/>", "arrowr": "<path d=\"M5 12h14M12 5l7 7-7 7\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>", "trendup": "<path d=\"m3 17 6-6 4 4 8-8\"/><path d=\"M14 7h7v7\"/>", "trenddown": "<path d=\"m3 7 6 6 4-4 8 8\"/><path d=\"M14 17h7v-7\"/>", "minus": "<path d=\"M5 12h14\"/>"});
 const ic=(n,sz=18)=>`<svg class="ic" width="${sz}" height="${sz}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||''}</svg>`;
@@ -2303,13 +2308,22 @@ function setZoom(z){ZOOM=Math.max(70,Math.min(140,z));document.body.style.zoom=Z
 // ---------- profile chip + profile editor ----------
 function renderMe(){const u=USER(me);document.getElementById('mew').innerHTML=`<button class="avbtn" id="profBtn" aria-label="ໂປຣໄຟລ໌ຂອງຂ້ອຍ" title="ໂປຣໄຟລ໌ຂອງຂ້ອຍ">${avatar(u,30)}</button>`}
 let PF=null;
+// profile opens as a read-only card first; "ແກ້ໄຂ" switches to the form
 function openProfile(id=me){const u=USER(id),own=id===me,can=own||isAdmin();PF={id,photo:u.photo||null};
+  const row=(icn,l,v,href)=>`<div class="pfr"><span class="pfr-i">${ic(icn,17)}</span><span class="pfr-l">${l}</span><span class="pfr-v">${v?(href?`<a href="${href}">${esc(v)}</a>`:esc(v)):'<span class="note">—</span>'}</span></div>`;
+  modal(`<div class="modal" role="dialog" aria-modal="true" aria-label="ໂປຣໄຟລ໌"><div class="mh"><div><h2>${own?'ໂປຣໄຟລ໌ຂອງຂ້ອຍ':'ໂປຣໄຟລ໌ພະນັກງານ'}</h2></div><button class="x" data-close aria-label="ປິດ">×</button></div>
+   <div class="mb"><div class="pfcard">${avatar(u,104)}<div><div class="pfn">${esc(u.n||'')}</div><div class="note">${[u.pos,u.unit].filter(Boolean).map(esc).join(' · ')||(u.role==='admin'?'Admin':'ພະນັກງານ')}</div></div></div>
+    <div class="pfrows">${row('user','ຕຳແໜ່ງ',u.pos)}${row('bld','ຂະແໜງ',u.unit)}${row('users','ທີມ',u.team)}${row('phone','ເບີໂທ',u.phone,u.phone?'tel:'+String(u.phone).replace(/[^0-9+]/g,''):'')}${row('mail','Email',u.email,u.email?'mailto:'+u.email:'')}${row('mail','Email ສ່ວນຕົວ',u.pemail,u.pemail?'mailto:'+u.pemail:'')}</div>
+    ${own?pushSec():''}</div>
+   <div class="mf">${own?'<button class="btn" data-logout style="margin-right:auto">{{i:logout}}ອອກຈາກລະບົບ</button>':''}<button class="btn" data-close>ປິດ</button>${can?`<button class="btn pri" data-pfedit="${id}">{{i:edit}}ແກ້ໄຂ</button>`:''}</div></div>`)}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pfedit]');if(t){e.stopPropagation();pfEdit(t.dataset.pfedit)}},true);
+function pfEdit(id=me){const u=USER(id),own=id===me,can=own||isAdmin();PF={id,photo:u.photo||null};
   const f=(k,l,type='text',ph='')=>`<label class="fld">${l}<input class="inp" id="pf_${k}" type="${type}" value="${(u[k]||'').replace(/"/g,'&quot;')}" placeholder="${ph}" ${can?'':'disabled'}></label>`;
   modal(`<div class="modal" role="dialog" aria-modal="true" aria-label="ໂປຣໄຟລ໌"><div class="mh"><div><h2>${own?'ໂປຣໄຟລ໌ຂອງຂ້ອຍ':'ໂປຣໄຟລ໌ພະນັກງານ'}</h2><div class="note">${mA([null,u.role==='admin'?'Admin':'ພະນັກງານ'],u.team&&['users',u.team])}</div></div><button class="x" data-close aria-label="ປິດ">×</button></div>
    <div class="mb"><div class="pfhead"><span id="pfav">${avatar({...u,photo:PF.photo},96)}</span><div class="row">${can?`<label class="btn pri" for="pfile">{{i:upload}}ອັບໂຫຼດຮູບ</label><input type="file" id="pfile" accept="image/png,image/jpeg,image/webp" hidden><button class="btn" id="pfDel" ${PF.photo?'':'disabled'}>{{i:trash}}ລຶບຮູບ</button>`:''}</div><div class="note" style="flex-basis:100%">ຮູບ JPG, PNG ຫຼື WEBP ບໍ່ເກີນ 5 MB</div></div>
     <div class="fg">${f('n','ຊື່ ແລະ ນາມສະກຸນ *')}${f('pos','ຕຳແໜ່ງ','text','ເຊັ່ນ: ພະນັກງານສິນເຊື່ອ')}${f('unit','ຂະແໜງ','text','ເຊັ່ນ: ຂະແໜງສິນເຊື່ອວິສາຫະກິດ')}${f('phone','ເບີໂທ','tel','020 xxxx xxxx')}${f('email','Email','email','name@ldblao.la')}${f('pemail','Email ສ່ວນຕົວ','email','name@gmail.com')}</div>
     ${own?pushSec():''}<div class="err" id="pferr" hidden></div></div>
-   <div class="mf">${own?'<button class="btn" data-logout style="margin-right:auto">{{i:logout}}ອອກຈາກລະບົບ</button>':''}<button class="btn" data-close>ຍົກເລີກ</button>${can?'<button class="btn pri" id="pfSave">{{i:save}}ບັນທຶກ</button>':''}</div></div>`)}
+   <div class="mf">${own?'<button class="btn" data-logout style="margin-right:auto">{{i:logout}}ອອກຈາກລະບົບ</button>':''}<button class="btn" data-prof="${id}">ຍົກເລີກ</button>${can?'<button class="btn pri" id="pfSave">{{i:save}}ບັນທຶກ</button>':''}</div></div>`)}
 function pfPhoto(file){const err=document.getElementById('pferr');err.hidden=true;
   if(!/^image\/(png|jpeg|webp)$/.test(file.type)){err.textContent='ກະລຸນາເລືອກຮູບ JPG, PNG ຫຼື WEBP';err.hidden=false;return}
   if(file.size>5*1024*1024){err.textContent='ຮູບໃຫຍ່ເກີນ 5 MB';err.hidden=false;return}
@@ -2345,7 +2359,7 @@ function pfSave(){const u=USER(PF.id),v=k=>document.getElementById('pf_'+k).valu
   if(phone&&!/^[0-9+\s-]{6,}$/.test(phone)){err.textContent='ເບີໂທໃສ່ໄດ້ສະເພາະຕົວເລກ';err.hidden=false;return}
   Object.assign(u,{n,pos:v('pos'),unit:v('unit'),phone,email,pemail,photo:PF.photo});if(PF.id!==me)audit('ແກ້ໄຂໂປຣໄຟລ໌',n);
   document.getElementById('me').innerHTML=STAFF.map(s=>`<option value="${s.id}" ${s.id===me?'selected':''}>${s.n}</option>`).join('')+`<option value="${ADMIN.id}" ${me===ADMIN.id?'selected':''}>Admin</option>`;
-  closeM();renderMe();render();toast('ບັນທຶກໂປຣໄຟລ໌ແລ້ວ')}
+  renderMe();render();openProfile(PF.id);toast('ບັນທຶກໂປຣໄຟລ໌ແລ້ວ')}
 // ================= stability: paging, edit conflicts, drafts, offline, session, error log, self-test, backup =================
 const nowT=()=>{const d=new Date();return `${TODAY} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
 const pageName=()=>({dash:'ພາບລວມ',custs:'ລາຍຊື່ລູກຄ້າ',cust:'ລູກຄ້າ',cfg:'ຕັ້ງຄ່າ',staff:'ພະນັກງານ',staffD:'ພະນັກງານ',ann:'ແຈ້ງການ'})[S.v]||(S.v==='ws'?(WSid(S.id)||{}).s:S.v);
