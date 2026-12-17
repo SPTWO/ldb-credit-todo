@@ -333,6 +333,7 @@
     async start() {
       const s = me0 || await myStaff(); if (!s) throw new Error('ບໍ່ພົບບັນຊີພະນັກງານ');
       me = s.id;
+      if (typeof showSkeleton === 'function') try { showSkeleton() } catch (e) {}
       await load();
       started = true;
       if (!chan) live();

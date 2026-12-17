@@ -737,6 +737,19 @@ tr.saved>td{animation:saved 1.2s var(--ease) both}
 
 /* ================= phone: app shell (bottom tabs, sheets, cards) ================= */
 .tabbar{display:none}
+/* loading skeleton shown while the data arrives after sign-in */
+.sk{position:relative;overflow:hidden;background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:10px}
+.sk::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,color-mix(in srgb,#fff 55%,transparent),transparent);animation:skShine 1.25s var(--ease,ease) infinite}
+.side .sk{background:rgba(255,255,255,.1)}.side .sk::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.14),transparent)}
+:root[data-theme="dark"] .sk::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent)}
+@keyframes skShine{to{transform:translateX(100%)}}
+.skwrap{display:grid;gap:18px;animation:skIn .3s var(--ease,ease) both}@keyframes skIn{from{opacity:0}}
+.skk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}.skk .sk{height:118px;border-radius:18px}
+.skr{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}.skr .sk{height:340px;border-radius:18px}
+.skmsg{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13.5px}
+.skmsg .mvspin{width:16px;height:16px}
+@media (max-width:900px){.skk{grid-template-columns:repeat(2,minmax(0,1fr))}.skr{grid-template-columns:1fr}.skr .sk{height:220px}}
+@media (prefers-reduced-motion:reduce){.sk::after,.skwrap{animation:none}}
 .dhd{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .ysel select{height:38px;padding:0 34px 0 14px;border-radius:12px;border:1px solid var(--line);background-color:var(--surface);color:var(--ink);font:600 14px/1 inherit;cursor:pointer}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -1247,6 +1260,13 @@ function tabs(){let t=document.getElementById('tabbar');if(!t){t=document.create
   const v=S.v,on=k=>({dash:v==='dash',ws:v==='ws'||v==='staffD'||v==='staff',cust:v==='custs'||v==='cust',ann:v==='ann'})[k],un=annUnread().length;
   const b=(k,icon,l,attr,badge)=>`<button class="tb${on(k)?' on':''}" ${attr} aria-label="${l}"${on(k)?' aria-current="page"':''}><span class="tbi">${ic(icon,22)}${badge?`<i class="tbb">${badge>9?'9+':badge}</i>`:''}</span><span class="tbl">${l}</span></button>`;
   t.innerHTML=ICN(b('dash','dash','ພາບລວມ',`data-go='{"v":"dash"}'`)+b('ws','folder','ໜ້າວຽກ','data-tbmenu="1"')+b('cust','users','ລູກຄ້າ',`data-go='{"v":"custs"}'`)+b('ann','mega','ແຈ້ງການ',`data-go='{"v":"ann"}'`,un)+`<button class="tb" data-tbme="1" aria-label="ໂປຣໄຟລ໌"><span class="tbi">${avatar(USER(me),24)}</span><span class="tbl">ຂ້ອຍ</span></button>`)}
+function showSkeleton(){const sd=document.getElementById('side');
+  sd.innerHTML=`<div class="brand"><img src="${APPLOGO}" alt="LDB"><div><b>ລະບົບ To-Do-List</b><small>ຝ່າຍສິນເຊື່ອ LDB</small></div></div>
+   <div style="display:grid;gap:10px;padding:14px 6px">${[72,64,58,0,46,70,62,66,54,60,68,52].map(w=>w?`<div class="sk" style="height:16px;width:${w}%"></div>`:'<div style="height:10px"></div>').join('')}</div>`;
+  V.innerHTML=`<div class="skwrap" aria-busy="true" aria-live="polite"><div class="row" style="justify-content:space-between"><div class="sk" style="height:30px;width:220px"></div><div class="skmsg"><span class="mvspin"></span>ກຳລັງໂຫຼດຂໍ້ມູນ…</div></div>
+   <div class="skk">${'<div class="sk"></div>'.repeat(5)}</div><div class="skr"><div class="sk"></div><div class="sk"></div></div>
+   <div class="sk" style="height:220px;border-radius:18px"></div></div>`;
+  const b=document.getElementById('mvbar');if(b){b.classList.remove('go');void b.offsetWidth;b.classList.add('go')}}
 function render(){side();V.innerHTML=ICN(({dash,staff,staffD,cust,custs,ws,cfg,ann})[S.v]());const h=V.querySelector('.head');if(h){let at=h;V.querySelectorAll('.head .ksec,.head .kgrid').forEach(e=>{at.after(e);at=e});tabs()}
   const key=S.v+'|'+(S.id||'');motion(V,key!==LASTV);LASTV=key}
 const exportBtn=()=>isAdmin()?'<button class="btn" data-export>{{i:upload}}Export</button>':''; // export: admin only
@@ -2617,6 +2637,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
     w.document.close();w.focus();setTimeout(()=>w.print(),400);audit('Export PDF',`${rows.length} ລາຍການ`)}});
 
 setZoom(ZOOM);
+try{showSkeleton()}catch(e){}
 </script>
 <script src="vendor/supabase.js"></script>
 <script src="config.js"></script>
