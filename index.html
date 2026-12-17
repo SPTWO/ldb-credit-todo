@@ -61,7 +61,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 .nav.on{background:var(--navy-2);color:var(--on-navy);box-shadow:inset 3px 0 0 var(--accent)}
 .nav:focus-visible{outline:2px solid var(--accent)}
 .nav .n{margin-left:auto;font-size:11px;font-variant-numeric:tabular-nums;background:rgba(255,255,255,.08);padding:0 7px;border-radius:9px}
-.nav .n.bad{background:var(--bad);color:#fff}
+.nav .n.bad,.side .nav .n.bad,:root .side .nav:not(.on) .n.bad,:root .side .nav.on .n.bad{background:var(--bad)!important;color:#fff!important;box-shadow:none!important;font-weight:700}
 .sub{display:flex;flex-direction:column;gap:1px;margin:2px 0 6px 14px;border-left:1px solid rgba(255,255,255,.1);padding-left:6px}
 .sub .nav{font-size:12.5px;padding:5px 8px}
 .side .lbl{font-size:11px;letter-spacing:.06em;color:var(--on-navy-dim);padding:12px 10px 4px}
@@ -1046,7 +1046,7 @@ function side(){
    <div class="brand"><img src="${APPLOGO}" alt="LDB"><div><b>ລະບົບ To-Do-List</b><small>ຝ່າຍສິນເຊື່ອ LDB</small></div></div>
    ${nav({v:'dash'},`${ic('dash')}ພາບລວມ`,'',S.v==='dash')}
    ${nav({v:'custs'},`${ic('users')}ລາຍຊື່ລູກຄ້າທັງໝົດ`,'',S.v==='custs')}
-   ${!STAFF.some(s=>s.id===me)?'':nav({v:'staffD',id:me},`${ic('user')}ວຽກຂອງຂ້ອຍ`,mine.stale?`<span class="n bad">${p2(mine.stale)}</span>`:'',S.v==='staffD'&&S.id===me)}
+   ${!STAFF.some(s=>s.id===me)?'':nav({v:'staffD',id:me},`${ic('user')}ວຽກຂອງຂ້ອຍ`,mine.open?`<span class="n bad" title="ວຽກທີ່ຍັງບໍ່ສຳເລັດ">${p2(mine.open)}</span>`:'',S.v==='staffD'&&S.id===me)}
    ${nav({v:'ann'},`${ic('mega')}ແຈ້ງການ`,annUnread().length?`<span class="n bad">${p2(annUnread().length)}</span>`:'',S.v==='ann')}
    <div class="lbl">ໜ້າວຽກ</div>
    <div class="sub">${WS.filter(w=>w.id!==1).map(w=>w.id===15?nav({v:'ws',id:15},`${ic('calcheck',16)}ທົບທວນ`,`<span class="n">${p2(ITEMS.filter(i=>RVW.includes(i.ws)&&open(i)).length)}</span>`,S.v==='ws'&&RVW.includes(+S.id)):nav({v:'ws',id:w.id},`${ic(w.ic,16)}${w.s}`,`<span class="n">${p2(ITEMS.filter(i=>i.ws===w.id&&open(i)).length)}</span>`,S.v==='ws'&&S.id===w.id)).join('')}</div>
