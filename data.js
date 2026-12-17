@@ -61,6 +61,7 @@
     fill(NOTIFS, notifs.map(r => ({ ...r.data, id: r.id, read: r.read })));
     NOTIFS.sort((a, b) => b.id - a.id); NOTIFS.forEach(n => SNAP.notifs.set(n.id, J(n)));
     const mv = meta.find(m => m.k === 'ldsv'); if (mv) Object.assign(LDSV, mv.v); SNAP.ldsv = J(LDSV);
+    const gl = meta.find(m => m.k === 'golive'); GOLIVE.d = (gl && gl.v && gl.v.d) || '';
     AUDIT.length = 0; MOVES.length = 0; BIN.length = 0;
     if (['admin', 'mgmt', 'dir'].includes((USER(me) || {}).role)) {
       const { data } = await sb.from('audit').select('data').order('id', { ascending: false }).limit(500);
@@ -323,7 +324,7 @@
       if (error) return { err: LAO_ERR(error.message) };
       const s = await myStaff();
       if (!s || !s.active) { await sb.auth.signOut(); return { err: 'ບັນຊີນີ້ບໍ່ມີສິດເຂົ້າລະບົບ ກະລຸນາຕິດຕໍ່ Admin' } }
-      me0 = s; return { mustChange: s.must_change };
+      me0 = s; try { localStorage.setItem(ACT, Date.now()) } catch (e) {} return { mustChange: s.must_change };
     },
     async setPassword(pw) {
       const { error } = await sb.auth.updateUser({ password: pw });
@@ -352,11 +353,25 @@
   setInterval(persist, 4000);
   addEventListener('beforeunload', e => { if (started && APP.pending()) { persist(); e.preventDefault(); e.returnValue = '' } });
 
+  // auto sign-out after 30 min without use, on computers only (shared PCs); phones keep the session so Push keeps working
+  const IDLE = 30 * 60e3, ACT = 'tt-act', onPC = () => !matchMedia('(max-width:760px)').matches && !standalone;
+  const lastAct = () => { try { return +localStorage.getItem(ACT) || 0 } catch (e) { return 0 } };
+  let actT = 0; const touch = () => { const n = Date.now(); if (n - actT < 15e3) return; actT = n; try { localStorage.setItem(ACT, n) } catch (e) {} };
+  ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => addEventListener(ev, touch, { passive: true, capture: true }));
+  const idleOut = async () => {
+    if (!started || !onPC() || Date.now() - lastAct() < IDLE) return;
+    try { await persist() } catch (e) {}
+    try { if (typeof closeM === 'function') closeM() } catch (e) {}
+    await APP.signOut(); showLogin(); toast('ອອກຈາກລະບົບອັດຕະໂນມັດ ເພາະບໍ່ໄດ້ໃຊ້ງານ 30 ນາທີ');
+  };
+  setInterval(idleOut, 60e3); document.addEventListener('visibilitychange', () => { if (!document.hidden) idleOut() });
+
   // reopen where you left off if the browser still holds a valid sign-in
   (async () => {
     try {
       const { data: { session } } = await sb.auth.getSession();
-      if (session) { const s = await myStaff(); if (s && s.active && !s.must_change) { me0 = s; await APP.start(); return } }
+      if (session && onPC() && lastAct() && Date.now() - lastAct() >= IDLE) { await sb.auth.signOut(); toast('ອອກຈາກລະບົບອັດຕະໂນມັດ ເພາະບໍ່ໄດ້ໃຊ້ງານ 30 ນາທີ'); }
+      else if (session) { const s = await myStaff(); if (s && s.active && !s.must_change) { me0 = s; await APP.start(); return } }
     } catch (e) { console.error(e) }
     showLogin();
   })();

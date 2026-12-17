@@ -1,0 +1,21 @@
+name: keep-supabase-awake
+# Free Supabase projects pause after 7 days without activity; call a no-data ping every 3 days.
+on:
+  schedule:
+    - cron: '17 3 */3 * *'
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ping each project listed in config files
+        run: |
+          for f in config.js config.prod.js; do
+            [ -f "$f" ] || continue
+            url=$(grep -oE "url: *'[^']+'" "$f" | sed -E "s/url: *'//; s/'$//")
+            key=$(grep -oE "key: *'[^']+'" "$f" | sed -E "s/key: *'//; s/'$//")
+            [ -n "$url" ] && [ -n "$key" ] || continue
+            code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$url/rest/v1/rpc/ping" -H "apikey: $key" -H "Authorization: Bearer $key" -H 'Content-Type: application/json' -d '{}')
+            echo "$f -> $code"
+          done
