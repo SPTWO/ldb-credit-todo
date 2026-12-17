@@ -1420,8 +1420,10 @@ const grPill=g=>g?`<span class="pill ${g==='E'||g==='D'?'p-bad':g==='C'?'p-warn'
 // adv rows: [0 month, 1 due date, 2 interest, 3 advance date, 4 actual pay date, 5 paid, 6 remaining, 7 paid flag, 8 days overdue, 9 grade]
 const my=d=>d?d.slice(5,7)+'/'+d.slice(0,4):'-';
 function advMonths(i){const o=(i.adv||[]).filter(m=>!m[7]);if(!o.length)return '<span class="note">—</span>';
-  const a=my(o[0][1]||o[0][0]+'-01'),b=my(o[o.length-1][1]||o[o.length-1][0]+'-01');
-  return `<span class="c-bad">${a===b?a:a+' – '+b}</span><div class="note" style="font-size:11px">${o.length} ເດືອນ</div>`}
+  // list the unpaid months themselves when few; a range only when they run on without a gap
+  const ms=o.map(m=>my(m[1]||m[0]+'-01')),ym=m=>{const [y,mo]=(m[1]||m[0]).split('-').map(Number);return y*12+mo},run=o.every((m,k)=>!k||ym(m)-ym(o[k-1])===1);
+  const t=ms.length<=3?ms.join(', '):run?ms[0]+' – '+ms[ms.length-1]:ms[0]+' … '+ms[ms.length-1];
+  return `<span class="c-bad">${t}</span><div class="note" style="font-size:11px">ຍັງຄ້າງ ${o.length} ເດືອນ${!run&&ms.length>3?' (ບໍ່ຕໍ່ເນື່ອງ)':''}</div>`}
 function advLastPay(i){const p=(i.pay||[]).slice().sort((a,b)=>a.d.localeCompare(b.d)).pop();
   if(!p)return '<span class="note">ຍັງບໍ່ມີ</span>';return `${fdy(p.d)}<div class="note" style="font-size:11px">${fm2(p.amt)} ${i.f.cur||''}</div>`}
 // re-apply every repayment, oldest first, to the oldest unpaid months of the imported schedule
