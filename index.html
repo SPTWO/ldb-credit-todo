@@ -1616,6 +1616,9 @@ let cfgTab='staff';
 function feeLine(l,w){const c=k=>l.filter(i=>i.stg[w.fee]===k).length,due=l.filter(i=>i.stg[w.fee]!=='ສຳເລັດ'&&i.stg[w.fee]!=='ຍົກເວັ້ນ'&&nDone(i.stg,w)===cntN(w)).length;
   const pend=l.length-c('ສຳເລັດ')-c('ຍົກເວັ້ນ');return `<div class="ksec">ຄ່າທຳນຽມ</div><div class="kgrid kmini k4">${KC('--ok','coins','ເກັບແລ້ວ',c('ສຳເລັດ'),'ລາຍການ')}${KC('--warn','clock','ຍັງບໍ່ເກັບ',`<span class="${pend?'c-warn':''}">${pend}</span>`,'ລາຍການ')}${KC('--s0','minus','ຍົກເວັ້ນ',c('ຍົກເວັ້ນ'),'ບໍ່ຕ້ອງເກັບ')}${KC('--bad','alert','ທົບທວນແລ້ວ ລໍຖ້າເກັບ',`<span class="${due?'c-bad':''}">${due}</span>`,'ຂັ້ນຕອນຄົບ ແຕ່ຍັງບໍ່ເກັບ')}</div>`}
 function custs(){return cfg('cust')}
+// top KPI row of the customer list; recomputed from the rows the search leaves visible
+function custKpi(rows){const nc=new Set(rows.map(r=>r[0])).size,ng=new Set(rows.map(r=>r[14]||r[0])).size,lk=k=>rows.reduce((a,r)=>a+(r[k]||0)*(FX[r[2]]||1),0);
+  return `${KC('--s1','users','ກຸ່ມລູກຄ້າ',ng,'ກຸ່ມ')}${KC('--navy','bld','ລູກຄ້າ',nc,'ລູກຄ້າ')}${KC('--s3','file','ບັນຊີ LD',rows.length,'ບັນຊີ')}${KC('--ok','banknote','ວົງເງິນອະນຸມັດ',fm(Math.round(lk(3))),'ທຽບເທົ່າກີບ')}${KC('--warn','coins','ຍອດເຫຼືອໜີ້',fm(Math.round(lk(4))),'ທຽບເທົ່າກີບ')}`}
 // approved limit and outstanding balance per currency; follows the search box under it
 const CURS=['LAK','USD','THB','CNY'],CURN={LAK:'ກີບ',USD:'ໂດລາ',THB:'ບາດ',CNY:'ຢວນ'};
 function curAgg(rows){const a={};CURS.forEach(c=>a[c]={n:0,ap:0,bal:0});rows.forEach(r=>{const x=a[r[2]];if(x){x.n++;x.ap+=r[3]||0;x.bal+=r[4]||0}});return a}
@@ -1632,7 +1635,7 @@ function cfg(only){if((cfgTab==='log'||cfgTab==='stab')&&!isAdmin())cfgTab='staf
   let body='';
   if(tab==='cust'){
     const nc=new Set(LDS.map(r=>r[0])).size,ng=new Set(LDS.map(r=>r[14]||r[0])).size,lk=k=>LDS.reduce((a,r)=>a+(r[k]||0)*(FX[r[2]]||1),0),cid={};CUST.forEach(c=>cid[c.n]=c.id);const dd=v=>v?fdy(v):'—';
-    body=`<div class="kgrid kmini cmk">${KC('--s1','users','ກຸ່ມລູກຄ້າ',ng,'ກຸ່ມ')}${KC('--navy','bld','ລູກຄ້າ',nc,'ລູກຄ້າ')}${KC('--s3','file','ບັນຊີ LD',LDS.length,'ບັນຊີ')}${KC('--ok','banknote','ວົງເງິນອະນຸມັດ',fm(Math.round(lk(3))),'ທຽບເທົ່າກີບ')}${KC('--warn','coins','ຍອດເຫຼືອໜີ້',fm(Math.round(lk(4))),'ທຽບເທົ່າກີບ')}</div>
+    body=`<div class="kgrid kmini cmk" id="custk">${custKpi(LDS)}</div>
       <section class="panel cursum" id="cursum">${curInner(LDS,'')}</section>
       <section class="panel"><div class="ph"><div class="row"><label class="cqw">${ic('search',15)}<input class="inp" id="cq" placeholder="ຄົ້ນຫາ" aria-label="ຄົ້ນຫາລູກຄ້າ ຫຼື LD"></label></div>
       <div class="row"><button class="btn gold" ${dis} data-ldsup="1">{{i:upload}}ອັບເດດຖານຂໍ້ມູນ (LDS)</button><input type="file" id="ldsfile" accept=".xlsx,.xls" hidden></div></div>
@@ -2163,7 +2166,7 @@ document.addEventListener('input',e=>{
   // money fields: keep 1,000,000 format while typing, caret stays after the same digit
   if(e.target.classList.contains('money')){const el=e.target,pos=el.selectionStart,before=el.value.slice(0,pos).replace(/\D/g,'').length;
     const d=el.value.replace(/\D/g,'').replace(/^0+(?=\d)/,'');el.value=d?Number(d).toLocaleString('en-US'):'';
-    let k=0,i=0;while(i<el.value.length&&k<before){if(/\d/.test(el.value[i]))k++;i++}el.setSelectionRange(i,i);return}if(e.target.id==='wsq'){const el=e.target;clearTimeout(window.__wsqT);window.__wsqT=setTimeout(()=>{WSQ[el.dataset.wsq]=el.value.trim();render();const n=document.getElementById('wsq');if(n){n.focus();const L2=n.value.length;n.setSelectionRange(L2,L2)}},220);return}if(e.target.id==='cq'){const sq=s=>L(s).toLowerCase().replace(/\s+/g,''),v=sq(e.target.value);const vis=[];document.querySelectorAll('[data-crow]').forEach((r,x)=>{r.hidden=!!v&&!sq(r.dataset.crow).includes(v);if(!r.hidden&&LDS[x])vis.push(LDS[x])});const cs=document.getElementById('cursum');if(cs)cs.innerHTML=ICN(curInner(vis,v))}});
+    let k=0,i=0;while(i<el.value.length&&k<before){if(/\d/.test(el.value[i]))k++;i++}el.setSelectionRange(i,i);return}if(e.target.id==='wsq'){const el=e.target;clearTimeout(window.__wsqT);window.__wsqT=setTimeout(()=>{WSQ[el.dataset.wsq]=el.value.trim();render();const n=document.getElementById('wsq');if(n){n.focus();const L2=n.value.length;n.setSelectionRange(L2,L2)}},220);return}if(e.target.id==='cq'){const sq=s=>L(s).toLowerCase().replace(/\s+/g,''),v=sq(e.target.value);const vis=[];document.querySelectorAll('[data-crow]').forEach((r,x)=>{r.hidden=!!v&&!sq(r.dataset.crow).includes(v);if(!r.hidden&&LDS[x])vis.push(LDS[x])});const cs=document.getElementById('cursum');if(cs)cs.innerHTML=ICN(curInner(vis,v));const ck=document.getElementById('custk');if(ck)ck.innerHTML=ICN(custKpi(vis))}});
 const q=document.getElementById('q'),sr=document.getElementById('sres');
 q.addEventListener('input',()=>{const v=q.value.trim();if(!v){sr.hidden=true;return}
   const r=CUST.filter(c=>nn(c.n).includes(nn(v))).slice(0,8);
