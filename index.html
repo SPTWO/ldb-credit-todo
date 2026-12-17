@@ -1394,9 +1394,9 @@ function dash0(yS){
    ${pushStrip()}${annStrip()}
    <div class="gstage"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><div class="kgrid glassk">${kc('--navy','sheet','ວຽກທັງໝົດ',all.tot,`ຍັງຄ້າງ ${all.open} ລາຍການ`)}
     ${kc('--ok','check','ສຳເລັດ',all.done,`<span class="kbar"><i style="width:${all.pct}%"></i></span>${all.pct}% ຂອງທັງໝົດ`)}
+    ${kc('--c-open','folder','ວຽກຄ້າງ',all.open,kspark(T.map(p=>p.o),'--c-open'),`<span class="kchip ${e.o-f.o>0?'bad':e.o-f.o<0?'good':''}" title="ທຽບກັບ 30 ວັນກ່ອນ">${e.o-f.o>0?'+':''}${e.o-f.o}</span>`)}
     ${kc('--bad','alert','ເກີນກຳນົດ',all.od,kspark(T.map(p=>p.od),'--bad'),`<span class="kchip ${dOd>0?'bad':dOd<0?'good':''}" title="ທຽບກັບ 30 ວັນກ່ອນ">${dOd>0?'+':''}${dOd}</span>`)}
-    ${kc('--warn','clock','ຄ້າງອັບເດດ',all.stale,fbar,'',`{"v":"staff"}`)}
-    ${kc('--accent','users','ອັບເດດມື້ນີ້',`${p2(upToday)}<em> / ${STAFF.length}</em>`,pips,'',`{"v":"staff"}`)}</div></div>
+    ${kc('--warn','clock','ຄ້າງອັບເດດ',all.stale,fbar,'',`{"v":"staff"}`)}</div></div>
    <div class="row2t">${trendChart()}${teamChart()}</div>
    <div class="row2b">${donutChart()}${weeklyChart()}</div>
    <section class="panel"><div class="ph"><div class="row"><h2>ວຽກຄ້າງ: ພະນັກງານ × ໜ້າວຽກ <span class="cnt">${p2(tm.open)}</span></h2>${mxTabs}</div><span class="heatlegend">ໜ້ອຍ<span class="ramp"></span>ຫຼາຍ</span></div>
