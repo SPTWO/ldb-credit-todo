@@ -6,13 +6,14 @@ self.addEventListener('push', e => {
   let m = {};
   try { m = e.data ? e.data.json() : {}; } catch (x) { m = { body: e.data && e.data.text() }; }
   const base = self.registration.scope;
+  const tell = msg => self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => l.forEach(c => c.postMessage(msg)));
   e.waitUntil(self.registration.showNotification(m.title || 'ລະບົບ To-Do-List', {
     body: m.body || 'ທ່ານມີແຈ້ງເຕືອນໃໝ່',
     tag: m.tag || 'todo-ldb',
     icon: base + 'icon-192.png',
     badge: base + 'icon-192.png',
     data: { url: m.url || base },
-  }));
+  }).then(() => tell({ t: 'push-shown', tag: m.tag }), err => tell({ t: 'push-error', msg: String(err) })));
 });
 
 self.addEventListener('notificationclick', e => {

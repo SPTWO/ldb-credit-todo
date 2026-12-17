@@ -240,6 +240,12 @@
   let swReg = null, pushOn = false;
   async function sw() { if (!swReg) swReg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; return swReg }
   if ('serviceWorker' in navigator) sw().catch(e => console.warn('service worker', e));
+  // the service worker reports back when a test push arrives, so the test button can say where it stopped
+  let testWait = null;
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => {
+    const m = e.data || {}; if (!testWait || m.tag !== 'todo-test') return; clearTimeout(testWait); testWait = null;
+    toast(m.t === 'push-shown' ? 'ເຄື່ອງນີ້ໄດ້ຮັບແຈ້ງເຕືອນແລ້ວ · ຖ້າບໍ່ເຫັນກ່ອງຂຶ້ນ ແມ່ນ Windows/ລະບົບເຄື່ອງປິດແຈ້ງເຕືອນຂອງ Chrome ໄວ້' : 'ໄດ້ຮັບແລ້ວ ແຕ່ສະແດງບໍ່ໄດ້: ' + m.msg);
+  });
   async function saveSub(sub) {
     const j = sub.toJSON();
     const { error } = await sb.from('push_subs').upsert({ endpoint: j.endpoint, staff_id: me, sub: j, prefs: PUSH.t, ua: navigator.userAgent.slice(0, 200) });
@@ -279,7 +285,9 @@
       const res = await fetch(CFG.url + '/functions/v1/push', { method: 'POST',
         headers: { 'Content-Type': 'application/json', apikey: CFG.key, Authorization: 'Bearer ' + session.access_token }, body: '{"type":"test"}' });
       const j = await res.json().catch(() => ({}));
-      toast(j.sent ? 'ສົ່ງແລ້ວ · ກວດເບິ່ງແຈ້ງເຕືອນໃນເຄື່ອງ' : 'ສົ່ງບໍ່ສຳເລັດ ກະລຸນາປິດ ແລ້ວເປີດແຈ້ງເຕືອນໃໝ່');
+      if (!j.sent) return toast('ສົ່ງບໍ່ສຳເລັດ ກະລຸນາປິດ ແລ້ວເປີດແຈ້ງເຕືອນໃໝ່');
+      toast('ສົ່ງແລ້ວ · ກຳລັງລໍຖ້າເຄື່ອງນີ້ຮັບ…');
+      clearTimeout(testWait); testWait = setTimeout(() => { testWait = null; toast('ເຄື່ອງນີ້ຍັງບໍ່ໄດ້ຮັບພາຍໃນ 20 ວິນາທີ · ກະລຸນາກົດ "ປິດ" ແລ້ວ "ເປີດແຈ້ງເຕືອນ" ໃໝ່') }, 20000);
     } catch (e) { toast('ສົ່ງບໍ່ສຳເລັດ') }
   }
 
