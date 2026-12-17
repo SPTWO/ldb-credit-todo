@@ -734,6 +734,79 @@ tr.saved>td{animation:saved 1.2s var(--ease) both}
 @container (max-width:560px){.tbl{padding:10px 12px 12px;gap:8px}.tbc{grid-template-columns:72px minmax(0,1fr);gap:12px;padding:10px 12px}.tbgw,.tbg{width:72px;height:42px}.tbgw b{font-size:16px}.tbm .note{margin:0 0 6px}.tbp{padding:4px 7px}.tbp span{font-size:10.5px}.tbp b{font-size:14.5px}}
 @container (max-width:330px){.tbps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tpanel{display:flex;flex-direction:column}.tpanel .tbl{flex:1;grid-auto-rows:1fr}
+
+/* ================= phone: app shell (bottom tabs, sheets, cards) ================= */
+.tabbar{display:none}
+@media (max-width:760px){
+  html{-webkit-text-size-adjust:100%}
+  body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+  .top{gap:8px;padding-top:calc(8px + env(safe-area-inset-top,0px));padding-bottom:8px;top:0;flex-wrap:nowrap}
+  .top .menu-btn,.who,.zoomw{display:none!important}
+  #themeBtn{width:42px;height:42px;border-radius:12px;flex:none}
+  .top .search{flex:1 1 auto;min-width:0}
+  .top .search input{height:42px;border-radius:12px;font-size:16px}
+  .bellw .btn,#bellBtn{width:42px;height:42px;border-radius:12px}
+  .content{padding-top:14px;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px));gap:14px}
+  .head h1{font-size:24px;line-height:1.25}
+  .inp,select,textarea,input[type=date]{font-size:16px!important}
+  .btn{min-height:40px}
+  .panel{border-radius:16px}
+  /* bottom tab bar */
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;z-index:12;left:0;right:0;bottom:0;
+    padding:6px max(6px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-right,0px));
+    background:color-mix(in srgb,var(--surface) 86%,transparent);backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);
+    border-top:1px solid color-mix(in srgb,var(--line) 80%,transparent)}
+  .tb{appearance:none;border:0;background:none;color:var(--muted);font:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0 4px;border-radius:12px;min-height:50px;cursor:pointer;transition:color .15s,transform .12s var(--ease)}
+  .tb:active{transform:scale(.92)}
+  .tbi{position:relative;display:grid;place-items:center;width:52px;height:30px;border-radius:15px;transition:background-color .22s var(--ease)}
+  .tb.on{color:var(--ink)}.tb.on .tbi{background:color-mix(in srgb,var(--accent,#f2b705) 28%,transparent)}
+  .tb.on .tbl{font-weight:700}
+  .tbl{font-size:11px;line-height:1.1;white-space:nowrap}
+  .tbb{position:absolute;top:-2px;right:8px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--bad);color:#fff;font:700 10px/16px var(--f-num,inherit);font-style:normal;box-shadow:0 0 0 2px var(--surface)}
+  .tbi .av,.tbi img{width:24px!important;height:24px!important;font-size:11px}
+  /* side menu = drawer over a scrim */
+  .side{width:min(300px,84vw);padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));transition:transform .28s var(--ease)}
+  .side.open{box-shadow:0 0 0 100vmax rgba(10,20,40,.42)}
+  /* every dialog becomes a bottom sheet */
+  .ov,.ov.center{justify-content:center;align-items:flex-end;padding:0;padding-top:env(safe-area-inset-top,0px)}
+  .ov .modal,.ov.center .modal,.modal.wide,.modal.xwide{width:100%;height:auto;max-height:calc(100dvh - 28px - env(safe-area-inset-top,0px));border-radius:22px 22px 0 0;box-shadow:0 -12px 40px rgba(10,20,40,.22);position:relative}
+  .ov:not(.stay)>.modal{animation:sheetUp .34s var(--ease) both}
+  .ov.mvout>.modal{animation:sheetDown .2s var(--ease-in) forwards}
+  .ov .modal::before{content:"";position:absolute;top:7px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:color-mix(in srgb,var(--muted) 45%,transparent);z-index:2}
+  .ov .modal>.mh{padding-top:20px;touch-action:none}
+  .ov .modal>.mf{position:sticky;bottom:0;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));background:var(--surface);flex-wrap:wrap;gap:8px}
+  .ov .modal>.mf .btn.pri{flex:1 1 140px;min-height:46px}
+  .ov .modal.dragging{transition:none!important;animation:none!important}
+  .ov .modal.snap{transition:transform .26s var(--ease)}
+  .fg{grid-template-columns:minmax(0,1fr)!important}
+  .ov .modal>.mb{grid-template-columns:minmax(0,1fr);overflow-x:hidden}
+  .ov .modal select,.ov .modal .inp,.ov .modal textarea{max-width:100%;min-width:0;width:100%;box-sizing:border-box}
+  /* work items as cards */
+  .icards{display:grid;gap:10px;padding:10px}
+  .icard{appearance:none;text-align:left;font:inherit;color:inherit;width:100%;display:grid;gap:7px;padding:13px 14px;border-radius:16px;border:1px solid var(--line);background:var(--surface);
+    box-shadow:0 1px 2px rgba(10,20,40,.05),0 4px 14px rgba(10,20,40,.04);cursor:pointer;transition:transform .14s var(--ease),box-shadow .2s,background-color .2s}
+  .icard:active{transform:scale(.985);background:color-mix(in srgb,var(--ink) 4%,var(--surface))}
+  .icard.done{opacity:.72}
+  .ich{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .ics{font-weight:700;font-size:15px;line-height:1.35;color:var(--link,var(--ink));display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .ich .pill{flex:none;margin-top:1px}
+  .icm{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted)}.icm:empty{display:none}
+  .ick{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;font-size:13px}
+  .ick .prog{min-width:120px}
+  .icv{min-width:0}.icv.num{font-variant-numeric:tabular-nums}
+  .icf{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12.5px;color:var(--muted);padding-top:7px;border-top:1px dashed var(--line)}
+  .icf .late{color:var(--bad);font-weight:600;display:inline-flex;gap:4px;align-items:center}
+  .icd{display:inline-flex;align-items:center;gap:6px}
+  .icn{font-size:12.5px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .icmore{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap;padding:4px 10px 14px}
+  .group .gh{padding-inline:12px}
+  .tw{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  .toast{bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}
+}
+@media (max-width:760px) and (hover:none){.hc:hover,.kcard:hover{transform:none}}
+@keyframes sheetUp{from{transform:translateY(100%)}}
+@keyframes sheetDown{to{transform:translateY(100%)}}
+@media (prefers-reduced-motion:reduce){.ov:not(.stay)>.modal,.ov.mvout>.modal{animation:none!important}.tb,.icard,.side{transition:none}}
 </style>
 
 <div class="app">
@@ -1167,7 +1240,11 @@ document.addEventListener('input',e=>{if(!e.target.matches||!e.target.matches('[
 let LASTV='',MXT='';
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mxt]');if(!b||b.dataset.mxt===MXT)return;MXT=b.dataset.mxt;render()});
 
-function render(){side();V.innerHTML=ICN(({dash,staff,staffD,cust,custs,ws,cfg,ann})[S.v]());const h=V.querySelector('.head');if(h){let at=h;V.querySelectorAll('.head .ksec,.head .kgrid').forEach(e=>{at.after(e);at=e})}
+function tabs(){let t=document.getElementById('tabbar');if(!t){t=document.createElement('nav');t.id='tabbar';t.className='tabbar';t.setAttribute('aria-label','ເມນູຫຼັກ');document.body.appendChild(t)}
+  const v=S.v,on=k=>({dash:v==='dash',ws:v==='ws'||v==='staffD'||v==='staff',cust:v==='custs'||v==='cust',ann:v==='ann'})[k],un=annUnread().length;
+  const b=(k,icon,l,attr,badge)=>`<button class="tb${on(k)?' on':''}" ${attr} aria-label="${l}"${on(k)?' aria-current="page"':''}><span class="tbi">${ic(icon,22)}${badge?`<i class="tbb">${badge>9?'9+':badge}</i>`:''}</span><span class="tbl">${l}</span></button>`;
+  t.innerHTML=ICN(b('dash','dash','ພາບລວມ',`data-go='{"v":"dash"}'`)+b('ws','folder','ໜ້າວຽກ','data-tbmenu="1"')+b('cust','users','ລູກຄ້າ',`data-go='{"v":"custs"}'`)+b('ann','mega','ແຈ້ງການ',`data-go='{"v":"ann"}'`,un)+`<button class="tb" data-tbme="1" aria-label="ໂປຣໄຟລ໌"><span class="tbi">${avatar(USER(me),24)}</span><span class="tbl">ຂ້ອຍ</span></button>`)}
+function render(){side();V.innerHTML=ICN(({dash,staff,staffD,cust,custs,ws,cfg,ann})[S.v]());const h=V.querySelector('.head');if(h){let at=h;V.querySelectorAll('.head .ksec,.head .kgrid').forEach(e=>{at.after(e);at=e});tabs()}
   const key=S.v+'|'+(S.id||'');motion(V,key!==LASTV);LASTV=key}
 const exportBtn=()=>isAdmin()?'<button class="btn" data-export>{{i:upload}}Export</button>':''; // export: admin only
 
@@ -1429,7 +1506,7 @@ function staffD(){
   }else{
     const wsl=WS.filter(w=>its.some(i=>i.ws===w.id));
     body=wsl.map(w=>{const g=its.filter(i=>i.ws===w.id),m=sum(g);return `<div class="group"><div class="gh"><span class="gi">${ic(w.ic,17)}</span>${w.n}</div>
-      <div class="tw"><table><thead>${itemHead(w,{showSubj:1})}</thead><tbody>${sortItems(g).map((i,x)=>itemRow(i,{showSubj:1,n:x+1})).join('')}</tbody></table></div></div>`}).join('')||EMPTY;
+      ${itemList(w,g,{showSubj:1})}</div>`}).join('')||EMPTY;
   }
   return `<div class="crumb"><a data-go='{"v":"staff"}'>ພະນັກງານ</a>/<span>${s.n}</span></div>
    <div class="head"><div><h1 class="nm">${avatar(s,40)}${s.n}${mine?' <span class="pill p-n" style="vertical-align:middle">ຂ້ອຍ</span>':''}</h1>${statLine(sum(base))}</div>
@@ -1450,7 +1527,7 @@ function cust(){
    <div class="head"><div><h1>${title}</h1><div class="meta">${mB(...(sub||[]),['user','ຜູ້ຮັບຜິດຊອບ: '+SN(ownId)])}</div>${statLine(sum(base))}</div>
     <div class="row">${canAssign()&&S.id!=='g'?`<button class="btn" data-dnew='${JSON.stringify({cust:S.id})}'>{{i:flag}}ມອບທິດຊີ້ນຳ</button>`:''}${ownId===me||isAdmin()?`<button class="btn pri" ${canAdd()?'':'hidden'} data-add='${JSON.stringify(S.id==='g'?{own:ownId}:{cust:S.id})}'>{{i:plus}}ເພີ່ມລາຍການ</button>`:''}${exportBtn()}</div></div>
    <section class="panel"><div class="ph">${stSeg()}</div>${wsl.map(w=>{const g=its.filter(i=>i.ws===w.id);return `<div class="group"><div class="gh"><span class="gi">${ic(w.ic,17)}</span>${w.n}</div>
-     <div class="tw"><table><thead>${itemHead(w)}</thead><tbody>${sortItems(g).map((i,x)=>itemRow(i,{n:x+1})).join('')}</tbody></table></div></div>`}).join('')||EMPTY}</section>`;
+     ${itemList(w,g,{})}</div>`}).join('')||EMPTY}</section>`;
 }
 
 // colour key for the stage squares (shown under review tables)
@@ -1460,7 +1537,7 @@ function wsSum(w,per){return `<section class="panel"><div class="ph"><h2>ສະ�
      ${per.map((x,n)=>`<tr class="click" data-go='{"v":"staffD","id":"${x.s.id}","ws":${w.id}}'><td class="num note">${p2(n+1)}</td><td>${x.s.n}</td><td class="num">${p2(x.m.tot)}</td><td class="num" style="color:var(--ok)">${p2(x.m.done)}</td><td class="num"><b>${p2(x.m.open)}</b></td><td>${prog(x.m.pct)}</td><td class="num">${x.m.od||0}</td><td class="num">${x.m.stale?`<span class="pill p-bad">${p2(x.m.stale)}</span>`:'0'}</td></tr>`).join('')}</tbody></table></div></section>`}
 let FMP='';
 function wsList(w,its){if(w.fm&&FMP)its=its.filter(i=>i.f.pri===FMP);const lk=k=>Math.round(its.reduce((a,i)=>a+(i.f[k]||0)*(FX[i.f.cur]||1),0));return `${w.adv?`<div class="kgrid kmini akm">${KC('--navy','banknote','ດອກເບ້ຍອອກລ່ວງໜ້າ',fm(lk('intT')),'ທຽບເທົ່າກີບ')}${KC('--ok','check','ຈ່າຍແລ້ວ',fm(lk('paidT')),'ທຽບເທົ່າກີບ')}${KC('--bad','clock','ຍັງເຫຼືອ',fm(lk('remT')),'ທຽບເທົ່າກີບ')}</div>`:''}<section class="panel"><div class="ph"><h2>ລາຍການ <span class="cnt">${p2(its.length)}</span></h2><div class="row">${w.fm?`<div class="seg" role="tablist" aria-label="ບູລິມະສິດ">${[['','ທັງໝົດ'],['1','ບູລິມະສິດ 1'],['2','ບູລິມະສິດ 2']].map(([v,l])=>`<button role="tab" aria-selected="${FMP===v}" class="${FMP===v?'on':''}" data-fmp="${v}">${l}</button>`).join('')}</div>`:''}${stSeg()}</div></div>
-    <div class="tw"><table><thead>${itemHead(w,{showSubj:1,showOwner:1})}</thead><tbody>${pgRows(sortItems(its),(i,x)=>itemRow(i,{showSubj:1,showOwner:1,n:x+1}),'ws'+w.id)||empty(9)}</tbody></table></div></section>${w.stg&&!w.ft?stgLegend(w):''}`}
+    ${itemList(w,its,{showSubj:1,showOwner:1},'ws'+w.id)}</section>${w.stg&&!w.ft?stgLegend(w):''}`}
 function ws(){
   const w=WSid(S.id),base=ITEMS.filter(i=>i.ws===w.id);
   const its=bySt(base).sort((a,b)=>open(b)-open(a)||a.due.localeCompare(b.due));
@@ -1638,6 +1715,17 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   else if(t.dataset.crx!==undefined){CREP=null;const c=document.getElementById('crto');if(c)c.hidden=true}
   else if(t.dataset.cat!==undefined){const m=document.getElementById('mcmt');if(!m)return;const p=m.selectionStart??m.value.length,pre=m.value.slice(0,p),sp=pre&&!/\s$/.test(pre)?' ':'';m.value=pre+sp+'@'+m.value.slice(p);const q=p+sp.length+1;m.focus({preventScroll:true});m.setSelectionRange(q,q);setTimeout(()=>m.dispatchEvent(new Event('input',{bubbles:true})),60)}});
 const closeM=()=>mvClose();
+// ---------- phone gestures: tab bar actions, swipe a sheet down to close, tap outside the drawer ----------
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-tbmenu],[data-tbme]');
+  if(t){e.stopPropagation();if(t.dataset.tbmenu)document.getElementById('side').classList.add('open');else openProfile(me);return}
+  const sd=document.getElementById('side');if(sd&&sd.classList.contains('open')&&!e.target.closest('#side,#menuBtn'))sd.classList.remove('open')},true);
+(()=>{let y0=0,dy=0,m=null;
+  document.addEventListener('touchstart',e=>{if(!MOB)return;const h=e.target.closest&&e.target.closest('.ov .modal>.mh');if(!h)return;m=h.parentElement;y0=e.touches[0].clientY;dy=0;m.classList.add('dragging')},{passive:true});
+  document.addEventListener('touchmove',e=>{if(!m)return;dy=Math.max(0,e.touches[0].clientY-y0);m.style.transform=`translateY(${dy}px)`},{passive:true});
+  document.addEventListener('touchend',()=>{if(!m)return;const el=m;m=null;el.classList.remove('dragging');
+    if(dy>110){el.style.transform='';closeM()}else{el.classList.add('snap');el.style.transform='';setTimeout(()=>el.classList.remove('snap'),280)}});
+})();
+
 function openItem(id){CREP=null;NOTIFS.forEach(n=>{if(n.to===me&&n.item===+id)n.read=true});renderBell();
   const i=ITEMS.find(x=>x.id===+id),w=WSid(i.ws),mine=canEdit(i);if(w.stg)return openReview(i,w,mine);if(w.adv)return openAdv(i,w,mine);
   const lockD=w.dir&&!(i.f.by===me||isAdmin());
@@ -2192,6 +2280,27 @@ const nowT=()=>{const d=new Date();return `${TODAY} ${String(d.getHours()).padSt
 const pageName=()=>({dash:'ພາບລວມ',custs:'ລາຍຊື່ລູກຄ້າ',cust:'ລູກຄ້າ',cfg:'ຕັ້ງຄ່າ',staff:'ພະນັກງານ',staffD:'ພະນັກງານ',ann:'ແຈ້ງການ'})[S.v]||(S.v==='ws'?(WSid(S.id)||{}).s:S.v);
 // 1. paging: long lists show 50 rows at a time
 const PGN={},PG=50;
+// phones get one card per work item instead of a wide table; the same tap opens the item
+const MOBQ=matchMedia('(max-width:760px)');let MOB=MOBQ.matches;MOBQ.addEventListener('change',e=>{MOB=e.matches;if(typeof me!=='undefined'&&me)render()});
+function itemList(w,l,o,pk){l=sortItems(l);
+  if(!MOB){const fn=(i,x)=>itemRow(i,{...o,n:x+1});return `<div class="tw"><table><thead>${itemHead(w,o)}</thead><tbody>${pk?pgRows(l,fn,pk)||empty(9):l.map(fn).join('')}</tbody></table></div>`}
+  if(!l.length)return '<div class="empty">ບໍ່ມີລາຍການ</div>';
+  const n=pk?(PGN[pk]||PG):l.length,more=l.length>n?`<div class="icmore"><span class="note">ສະແດງ ${n} ຈາກ ${l.length}</span><button class="btn" data-pgmore="${pk}">ສະແດງເພີ່ມ</button><button class="btn ghost" data-pgall="${pk}">ທັງໝົດ</button></div>`:'';
+  return `<div class="icards">${l.slice(0,n).map(i=>itemCard(i,w,o)).join('')}</div>${more}`}
+function itemCard(i,w,o){const op=open(i),late=overdue(i),f=i.f||{};
+  const key=w.adv?`<span class="icv">${advMonths(i)}</span><span class="icv num">ເຫຼືອ <b class="${f.remT>0.004?'c-bad':''}">${fm2(f.remT)}</b> ${f.cur||''}</span>`
+    :w.stg?`<span class="icv">${op?curStage(i.stg,w):(i.close||'ສຳເລັດ')}</span><span class="icv">${prog(pctS(i.stg,w))}</span>`
+    :w.ft?`<span class="icv">ຕື່ມຂໍ້ມູນ ${f.pct??0}%</span>`
+    :`<span class="icv">${[f.ld,f.kind,f.cur&&f.amt?fm(f.amt)+' '+f.cur:''].filter(Boolean).join(' · ')||'&nbsp;'}</span>`;
+  const when=w.adv?`<span>${advLastPay(i).replace('<div class="note" style="font-size:11px">',' · ').replace('</div>','')}</span>`
+    :op&&i.due?`<span class="${late?'late':''}">${late?'{{i:clock}}':''}ກຳນົດ ${fdy(i.due)}</span>`:`<span class="note">${i.done?'ສຳເລັດ '+fdy(i.done):''}</span>`;
+  const note=lastNote(i);
+  return `<button class="icard${op?'':' done'}${late?' late':''}" data-upd="${i.id}" type="button">
+   <span class="ich"><span class="ics">${o.showSubj?subjOf(i):(f.ld||subjOf(i))}</span>${stPill(i.st,w)}</span>
+   <span class="icm">${o.showOwner?`<span>${SN(ownerOf(i))}</span>`:''}${o.showSubj&&f.ld&&!w.adv?`<span>${f.ld}</span>`:''}${w.adv&&o.showSubj?`<span>${f.ld||''}</span>`:''}</span>
+   <span class="ick">${key}</span>
+   <span class="icf">${when}${!w.adv&&op?`<span class="icd">${dot(i)}${fd(i.last)}</span>`:''}</span>
+   ${note?`<span class="icn">${note}</span>`:''}</button>`}
 function pgRows(l,fn,key){const n=PGN[key]||PG,h=l.slice(0,n).map(fn).join('');if(l.length<=n)return h;
   return h+`<tr><td colspan="99" class="more pgmore">ສະແດງ ${n} ຈາກ ${l.length} ລາຍການ <button class="btn" data-pgmore="${key}">ສະແດງເພີ່ມ ${Math.min(PG,l.length-n)}</button> <button class="btn" data-pgall="${key}">ສະແດງທັງໝົດ</button></td></tr>`}
 // 3. drafts: the update note being typed survives a closed tab, a dropped connection or a forced logout
