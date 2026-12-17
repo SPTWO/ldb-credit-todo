@@ -1532,7 +1532,7 @@ function ftCells(i,w){const pc=v=>({'ສຳເລັດ':'p-ok','ຕີກັບ
    <td><div class="pa">${i.f.pct==null?'<span class="note">-</span>':prog(i.f.pct)}${ar}</div></td>
 <td class="note" style="min-width:200px;max-width:320px">${open(i)?(i.f.why||'-'):'-'}</td>`}
 const lastNote=i=>(i.hist.filter(h=>h.t!=='c').slice(-1)[0]||{tx:''}).tx;
-const EMPTY='<div class="empty"><b>ບໍ່ມີລາຍການຕາມຕົວກອງນີ້</b><br>ລອງເລືອກ "ທັງໝົດ" ຫຼື ປ່ຽນໜ້າວຽກ, ຫຼື ກົດ "ເພີ່ມລາຍການ" ເພື່ອປ້ອນລາຍການໃໝ່</div>';
+const EMPTY='<div class="empty"><b>ບໍ່ມີລາຍການຕາມຕົວກອງນີ້</b></div>';
 const empty=n=>`<tr><td colspan="${n}">${EMPTY}</td></tr>`;
 
 function staffD(){
