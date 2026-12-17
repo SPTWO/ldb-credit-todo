@@ -762,19 +762,20 @@ tr.saved>td{animation:saved 1.2s var(--ease) both}
   .top .search{flex:1 1 auto;min-width:0}
   .top .search input{height:42px;border-radius:12px;font-size:16px}
   .bellw .btn,#bellBtn{width:42px;height:42px;border-radius:12px}
-  .content{padding-top:14px;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px));gap:14px}
+  .bellw .bpanel{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 66px);width:auto;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 66px - 80px - env(safe-area-inset-bottom,0px));z-index:20;border-radius:16px}
+  .content{padding-top:14px;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px));gap:14px}
   .head h1{font-size:24px;line-height:1.25}
   .inp,select,textarea,input[type=date]{font-size:16px!important}
   .btn{min-height:40px}
   .panel{border-radius:16px}
   /* bottom tab bar */
   .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;z-index:12;left:0;right:0;bottom:0;
-    padding:6px max(6px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-right,0px));
+    padding:4px max(6px,env(safe-area-inset-left,0px)) max(4px,calc(env(safe-area-inset-bottom,0px) - 16px)) max(6px,env(safe-area-inset-right,0px));
     background:color-mix(in srgb,var(--surface) 86%,transparent);backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);
     border-top:1px solid color-mix(in srgb,var(--line) 80%,transparent)}
-  .tb{appearance:none;border:0;background:none;color:var(--muted);font:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0 4px;border-radius:12px;min-height:50px;cursor:pointer;transition:color .15s,transform .12s var(--ease)}
+  .tb{appearance:none;border:0;background:none;color:var(--muted);font:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0 2px;border-radius:12px;min-height:46px;cursor:pointer;transition:color .15s,transform .12s var(--ease)}
   .tb:active{transform:scale(.92)}
-  .tbi{position:relative;display:grid;place-items:center;width:52px;height:30px;border-radius:15px;transition:background-color .22s var(--ease)}
+  .tbi{position:relative;display:grid;place-items:center;width:52px;height:28px;border-radius:14px;transition:background-color .22s var(--ease)}
   .tb.on{color:var(--ink)}.tb.on .tbi{background:color-mix(in srgb,var(--accent,#f2b705) 28%,transparent)}
   .tb.on .tbl{font-weight:700}
   .tbl{font-size:11px;line-height:1.1;white-space:nowrap}
@@ -1257,9 +1258,9 @@ let LASTV='',MXT='';
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mxt]');if(!b||b.dataset.mxt===MXT)return;MXT=b.dataset.mxt;render()});
 
 function tabs(){let t=document.getElementById('tabbar');if(!t){t=document.createElement('nav');t.id='tabbar';t.className='tabbar';t.setAttribute('aria-label','ເມນູຫຼັກ');document.body.appendChild(t)}
-  const v=S.v,on=k=>({dash:v==='dash',ws:v==='ws'||v==='staffD'||v==='staff',cust:v==='custs'||v==='cust',ann:v==='ann'})[k],un=annUnread().length;
+  const v=S.v,on=k=>({dash:v==='dash',ws:v==='ws'||(v==='staffD'&&S.id!==me)||v==='staff',mine:v==='staffD'&&S.id===me,cust:v==='custs'||v==='cust',ann:v==='ann'})[k],un=annUnread().length;
   const b=(k,icon,l,attr,badge)=>`<button class="tb${on(k)?' on':''}" ${attr} aria-label="${l}"${on(k)?' aria-current="page"':''}><span class="tbi">${ic(icon,22)}${badge?`<i class="tbb">${badge>9?'9+':badge}</i>`:''}</span><span class="tbl">${l}</span></button>`;
-  t.innerHTML=ICN(b('dash','dash','ພາບລວມ',`data-go='{"v":"dash"}'`)+b('ws','folder','ໜ້າວຽກ','data-tbmenu="1"')+b('cust','users','ລູກຄ້າ',`data-go='{"v":"custs"}'`)+b('ann','mega','ແຈ້ງການ',`data-go='{"v":"ann"}'`,un)+`<button class="tb" data-tbme="1" aria-label="ໂປຣໄຟລ໌"><span class="tbi">${avatar(USER(me),24)}</span><span class="tbl">ຂ້ອຍ</span></button>`)}
+  t.innerHTML=ICN(b('dash','dash','ພາບລວມ',`data-go='{"v":"dash"}'`)+b('ws','folder','ໜ້າວຽກ','data-tbmenu="1"')+(STAFF.some(s=>s.id===me)?b('mine','user','ວຽກຂອງຂ້ອຍ',`data-go='${JSON.stringify({v:'staffD',id:me})}'`):b('cust','users','ລູກຄ້າ',`data-go='{"v":"custs"}'`))+b('ann','mega','ແຈ້ງການ',`data-go='{"v":"ann"}'`,un)+`<button class="tb" data-tbme="1" aria-label="ໂປຣໄຟລ໌"><span class="tbi">${avatar(USER(me),24)}</span><span class="tbl">ຂ້ອຍ</span></button>`)}
 function showSkeleton(){const sd=document.getElementById('side');
   sd.innerHTML=`<div class="brand"><img src="${APPLOGO}" alt="LDB"><div><b>ລະບົບ To-Do-List</b><small>ຝ່າຍສິນເຊື່ອ LDB</small></div></div>
    <div style="display:grid;gap:10px;padding:14px 6px">${[72,64,58,0,46,70,62,66,54,60,68,52].map(w=>w?`<div class="sk" style="height:16px;width:${w}%"></div>`:'<div style="height:10px"></div>').join('')}</div>`;
