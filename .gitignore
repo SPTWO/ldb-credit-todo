@@ -1,0 +1,9 @@
+# real data never goes into this public repository
+*.json
+!package.json
+*.xlsx
+*.xls
+*.csv
+backups/
+node_modules/
+.env*
