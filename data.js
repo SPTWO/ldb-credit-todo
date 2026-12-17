@@ -328,7 +328,7 @@
       await load();
       started = true;
       if (!chan) live();
-      await pushSync();
+      pushSync();
       renderMe(); renderBell(); go({ v: 'dash' });
     },
     async signOut() { await pushDisable(true); started = false; if (chan) { await sb.removeChannel(chan); chan = null } await sb.auth.signOut(); me0 = null },
