@@ -244,7 +244,7 @@
   let testWait = null;
   if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => {
     const m = e.data || {}; if (!testWait || m.tag !== 'todo-test') return; clearTimeout(testWait); testWait = null;
-    toast(m.t === 'push-shown' ? 'ເຄື່ອງນີ້ໄດ້ຮັບແຈ້ງເຕືອນແລ້ວ · ຖ້າບໍ່ເຫັນກ່ອງຂຶ້ນ ແມ່ນ Windows/ລະບົບເຄື່ອງປິດແຈ້ງເຕືອນຂອງ Chrome ໄວ້' : 'ໄດ້ຮັບແລ້ວ ແຕ່ສະແດງບໍ່ໄດ້: ' + m.msg);
+    toast(m.t === 'push-shown' ? 'ເຄື່ອງນີ້ໄດ້ຮັບແຈ້ງເຕືອນແລ້ວ · ຖ້າບໍ່ເຫັນກ່ອງຂຶ້ນ ໃຫ້ກວດການຕັ້ງຄ່າແຈ້ງເຕືອນຂອງເຄື່ອງ' : 'ໄດ້ຮັບແລ້ວ ແຕ່ສະແດງບໍ່ໄດ້: ' + m.msg);
   });
   async function saveSub(sub) {
     const j = sub.toJSON();
