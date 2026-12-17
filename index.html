@@ -126,6 +126,11 @@ th.num{text-align:right}
 .stgr .sn.s-run,.stgr .sn.s-back,.stgr .sn.s-ok{color:#fff}
 .calc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.calc div{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;color:var(--muted)}.calc b{display:block;color:var(--ink);font-size:13.5px}
 .sec{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.04em;margin-top:2px}
+.advk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.advk>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card,#fff)}
+.advk small{display:block;font-size:11.5px;color:var(--muted);margin-bottom:4px}.advk b{font-size:16px;font-variant-numeric:tabular-nums}
+.paybox{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:14px;background:color-mix(in srgb,var(--ok) 5%,transparent)}
+@media (max-width:640px){.advk{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .subj{min-width:260px;max-width:380px;line-height:1.45}
 @media (max-width:900px){.subj{min-width:200px}}
 th.sortable{cursor:pointer;user-select:none}th.sortable:hover{color:var(--ink)}th .arr{color:var(--link)}
@@ -736,7 +741,7 @@ tr.saved>td{animation:saved 1.2s var(--ease) both}
   <div class="main">
     <header class="top">
       <button class="btn menu-btn" id="menuBtn" aria-label="ເມນູ"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-      <div class="search"><svg class="ic sic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="ຄົ້ນຫາລູກຄ້າ…" autocomplete="off"><div class="sres" id="sres" hidden></div></div>
+      <div class="search"><svg class="ic sic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="ຄົ້ນຫາ ວຽກ, ລູກຄ້າ, ພະນັກງານ…" autocomplete="off"><div class="sres" id="sres" hidden></div></div>
             <div class="zoomw" role="group" aria-label="ຂະໜາດໜ້າຈໍ"><button class="zb" id="zOut" aria-label="ຫຍໍ້ໜ້າຈໍ"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button class="zb zv" id="zReset" title="ກັບເປັນ 100%">100%</button><button class="zb" id="zIn" aria-label="ຂະຫຍາຍໜ້າຈໍ"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
       <div class="bellw" id="bellw"></div>
       <button class="btn" id="themeBtn" aria-label="ສະລັບໂໝດມືດ"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg></button>
@@ -907,7 +912,7 @@ const ownerOf=i=>i.asg||(i.cust?custOf(i.cust).rm:i.own);
 const subjOf=i=>i.cust?custOf(i.cust).n:i.subj;
 // Update freshness per workstream cycle: ok = updated this cycle, warn = not yet but before deadline, bad = deadline passed or last cycle missed
 function fresh(i){
-  const w=WSid(i.ws);if(w.dir)return !open(i)?'ok':overdue(i)?'bad':dayDiff(i.due,TODAY)<=3?'warn':'ok';
+  const w=WSid(i.ws);if(w.adv)return 'ok';if(w.dir)return !open(i)?'ok':overdue(i)?'bad':dayDiff(i.due,TODAY)<=3?'warn':'ok';
   const t=new Date(TODAY+'T00:00:00'),dow=(t.getDay()+6)%7,start=ad(-dow),prev=ad(-dow-7),passed=dow>3||(dow===3&&NOW_H>=12);
   if(i.last>=start)return 'ok';
   if(passed||i.last<prev)return 'bad';return 'warn';
@@ -1295,10 +1300,10 @@ function itemRow(i,{showSubj=false,showOwner=false,check=false,n=''}={}){
    ${showSubj?`<td class="subj">${i.cust?`<a style="color:var(--link);cursor:pointer" data-go='{"v":"cust","id":"${i.cust}"}'>${subjOf(i)}</a>`:`<span class="note cl2">${subjOf(i)}</span>`}</td>`:''}
    ${showOwner?`<td style="white-space:nowrap">${SN(ownerOf(i))}</td>`:''}
    ${w.ft?ftCells(i,w):w.fm?fmCells(i,w):w.doc?docCells(i,w):w.adv?advCells(i):w.loan?loanCells(i,w):w.stg?stgCells(i):w.fl.filter(x=>!x.det).map(x=>`<td class="${x.mo?'num':''}" style="${x.long?'min-width:240px;max-width:380px':'white-space:nowrap'}">${fval(w,i,x.k)}</td>`).join('')}
-   <td>${stPill(i.st,WSid(i.ws))}${dirBadge(i)}${xBadge(i)}${i.close&&i.close!=='ສຳເລັດຕາມປົກກະຕິ'?` <span class="pill p-n">${i.close}</span>`:''}</td><td style="white-space:nowrap" class="${overdue(i)?'late':''}">${w.stg?fdy(i.due):fd(i.due)}${overdue(i)?' {{i:clock}}':''}${xCount(i)}</td><td class="num">${daysLeft(i)}</td>
-   <td style="white-space:nowrap">${dot(i)} <span class="note">${fd(i.last)}</span></td>
+   <td>${stPill(i.st,WSid(i.ws))}${dirBadge(i)}${xBadge(i)}${i.close&&i.close!=='ສຳເລັດຕາມປົກກະຕິ'?` <span class="pill p-n">${i.close}</span>`:''}</td>${w.adv?`<td style="white-space:nowrap">${advLastPay(i)}</td>`:`<td style="white-space:nowrap" class="${overdue(i)?'late':''}">${w.stg?fdy(i.due):fd(i.due)}${overdue(i)?' {{i:clock}}':''}${xCount(i)}</td><td class="num">${daysLeft(i)}</td>
+   <td style="white-space:nowrap">${dot(i)} <span class="note">${fd(i.last)}</span></td>`}
    <td class="note" style="min-width:180px;max-width:280px"><div class="cl2" title="${String(lastNote(i)||'').replace(/"/g,'&quot;')}">${lastNote(i)}</div></td>
-   <td><button class="btn ${mine&&open(i)?'pri':''}" data-upd="${i.id}">${mine&&open(i)?'ອັບເດດ':'ເບິ່ງ'}</button></td></tr>`;
+   <td><button class="btn ${mine&&open(i)?'pri':''}" data-upd="${i.id}">${mine&&open(i)?(w.adv?'ບັນທຶກຊຳລະ':'ອັບເດດ'):'ເບິ່ງ'}</button></td></tr>`;
 }
 // column sort like the credit tracker: 1st click ▲, 2nd ▼, 3rd back to the original order
 let SORT={k:null,dir:'asc'};
@@ -1312,12 +1317,13 @@ const sortItems=l=>{if(!SORT.k)return l;const m=SORT.dir==='asc'?1:-1;return [..
 const itemHead=(w,o={})=>{const c=[];if(o.check)c.push(['','']);c.push(['#','ລ/ດ','num']);if(o.showSubj)c.push(['subj','ລູກຄ້າ / ຫົວຂໍ້','subj']);if(o.showOwner)c.push(['owner','ຜູ້ຮັບຜິດຊອບ']);
   if(w.ft)c.push(['ftstg','ຂັ້ນຕອນ (3)'],['pct','% ຕື່ມຂໍ້ມູນ'],['why','ສິ່ງທີ່ຍັງຄ້າງ']);
   else if(w.doc)c.push(['f:year','ປີ'],['ld','ເລກ LD'],['cur','ສະກຸນເງິນ'],['amt','ວົງເງິນ','num'],['stage','ຂັ້ນຕອນ (5)'],['prog','ຄວາມຄືບໜ້າ'],['trn','ສົ່ງໄປ-ມາ','num']);
-  else if(w.adv)c.push(['ld','ເລກ LD'],['cur','ສະກຸນເງິນ'],['bal','ຍອດເຫຼືອໜີ້','num'],['f:grade','ເກຣດ'],['f:nOpen','ເດືອນຄ້າງ','num'],['f:intT','ດອກເບ້ຍອອກລ່ວງໜ້າ','num'],['f:paidT','ຈ່າຍແລ້ວ','num'],['f:remT','ຍັງເຫຼືອ','num'],['f:days','ວັນຄ້າງຊຳລະ','num']);
+  else if(w.adv)c.push(['ld','ເລກ LD'],['cur','ສະກຸນເງິນ'],['bal','ຍອດເຫຼືອໜີ້','num'],['f:grade','ເກຣດ'],['f:nOpen','ເດືອນຄ້າງ'],['f:intT','ດອກເບ້ຍອອກລ່ວງໜ້າ','num'],['f:paidT','ຈ່າຍແລ້ວ','num'],['f:remT','ຍັງເຫຼືອ','num'],['f:days','ວັນຄ້າງຊຳລະ','num']);
   else if(w.fm)c.push(['f:pri','ບູລິມະສິດ'],['bal','ຍອດເຫຼືອໜີ້ (ທຽບເທົ່າກີບ)','num'],['stage','ອົງປະກອບ (4)'],['prog','ຄວາມຄືບໜ້າ']);
   else if(w.loan)c.push(['kind','ປະເພດ'],['cur','ສະກຸນເງິນ'],['amt',(w.fl.find(x=>x.k==='amt')||{}).l||'ວົງເງິນ','num'],['bal','ຍອດເຫຼືອໜີ້','num'],['stage',`ຂັ້ນຕອນ (${w.stages.length})`],['prog','ຄວາມຄືບໜ້າ'],['fee','ຄ່າທຳນຽມ']);
   else if(w.stg){c.push(['ld','ເລກ LD'],['cur','ສະກຸນເງິນ'],['amt','ວົງເງິນ','num'],['bal','ຍອດເຫຼືອໜີ້','num'],...(w.rs||w.loan?[]:[['rdue','ວັນທີທົບທວນ']]),['stage',`ຂັ້ນຕອນ (${w.stages.length})`],['prog','ຄວາມຄືບໜ້າ']);if(w.fee!=null)c.push(['fee','ຄ່າທຳນຽມ'])}
   else w.fl.filter(x=>!x.det).forEach(x=>c.push(['f:'+x.k,x.l,x.mo?'num':'']));
-  c.push(['st','ສະຖານະ'],['due',w.stg?'ກຳນົດສຳເລັດ':'ກຳນົດ'],['left','ຮອດກຳນົດ (ວັນ)','num'],['last','ອັບເດດ'],['note','ໝາຍເຫດລ່າສຸດ'],['','']);
+  if(w.adv)c.push(['st','ສະຖານະ'],['f:lastPay','ຊຳລະຄືນລ່າສຸດ'],['note','ໝາຍເຫດລ່າສຸດ'],['','']);
+  else c.push(['st','ສະຖານະ'],['due',w.stg?'ກຳນົດສຳເລັດ':'ກຳນົດ'],['left','ຮອດກຳນົດ (ວັນ)','num'],['last','ອັບເດດ'],['note','ໝາຍເຫດລ່າສຸດ'],['','']);
   return `<tr>${c.map(([k,l,cls=''])=>k&&k!=='#'?`<th class="${cls} sortable" data-sort="${k}" title="ກົດເພື່ອຮຽງລຳດັບ">${l}<span class="arr">${SORT.k===k?(SORT.dir==='asc'?' ▲':' ▼'):''}</span></th>`:`<th class="${cls}" ${k==='#'?'style="width:44px"':''}>${l}</th>`).join('')}</tr>`};
 function stgCells(i){const n=nDone(i.stg,WSid(i.ws)),ar=i.pp==null||!open(i)?'':n>i.pp?'<span style="color:var(--ok)" title="ດີຂຶ້ນຈາກອາທິດກ່ອນ">{{i:trendup}}</span>':n<i.pp?'<span style="color:var(--bad)" title="ຫຼຸດລົງຈາກອາທິດກ່ອນ">{{i:trenddown}}</span>':'<span class="note" title="ຄືເກົ່າ">{{i:minus}}</span>';
   return `<td style="white-space:nowrap">${i.f.ld||'<span class="note">-</span>'}</td><td>${i.f.cur||'—'}</td><td class="num" style="white-space:nowrap">${fm(i.f.amt||0)}</td><td class="num" style="white-space:nowrap">${i.f.bal!=null?fm(i.f.bal):'—'}</td>
@@ -1333,9 +1339,58 @@ function loanCells(i,w){const n=nDone(i.stg,w),ar=i.pp==null||!open(i)?'':n>i.pp
 const fm2=v=>Number(v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const advMissT=i=>i.advMiss==='cust'?'ລູກຄ້າບໍ່ມີໃນຖານຂໍ້ມູນ':i.advMiss==='ld'?'LD ບໍ່ມີໃນຖານຂໍ້ມູນ':'';
 const grPill=g=>g?`<span class="pill ${g==='E'||g==='D'?'p-bad':g==='C'?'p-warn':'p-n'}">${g}</span>`:'-';
+// ---------- advances (ອອກລ່ວງໜ້າ): updated only when the customer repays; repayments may come in several instalments ----------
+// adv rows: [0 month, 1 due date, 2 interest, 3 advance date, 4 actual pay date, 5 paid, 6 remaining, 7 paid flag, 8 days overdue, 9 grade]
+const my=d=>d?d.slice(5,7)+'/'+d.slice(0,4):'-';
+function advMonths(i){const o=(i.adv||[]).filter(m=>!m[7]);if(!o.length)return '<span class="note">—</span>';
+  const a=my(o[0][1]||o[0][0]+'-01'),b=my(o[o.length-1][1]||o[o.length-1][0]+'-01');
+  return `<span class="c-bad">${a===b?a:a+' – '+b}</span><div class="note" style="font-size:11px">${o.length} ເດືອນ</div>`}
+function advLastPay(i){const p=(i.pay||[]).slice().sort((a,b)=>a.d.localeCompare(b.d)).pop();
+  if(!p)return '<span class="note">ຍັງບໍ່ມີ</span>';return `${fdy(p.d)}<div class="note" style="font-size:11px">${fm2(p.amt)} ${i.f.cur||''}</div>`}
+// re-apply every repayment, oldest first, to the oldest unpaid months of the imported schedule
+function advRecalc(i){if(!i.adv0)i.adv0=JSON.parse(JSON.stringify(i.adv||[]));const a=JSON.parse(JSON.stringify(i.adv0));
+  const pays=(i.pay||[]).slice().sort((x,y)=>x.d.localeCompare(y.d)||x.id-y.id);
+  pays.forEach(p=>{let r=+p.amt||0;for(const m of a){if(r<=0.004)break;if(m[7]||!(m[6]>0.004))continue;const t=Math.min(r,m[6]);
+    m[5]=Math.round(((+m[5]||0)+t)*100)/100;m[6]=Math.round((m[6]-t)*100)/100;m[4]=p.d;r-=t;if(m[6]<=0.004){m[6]=0;m[7]=1;m[8]=0}}});
+  i.adv=a;const f=i.f,o=a.filter(m=>!m[7]);
+  f.paidT=Math.round(a.reduce((s,m)=>s+(+m[5]||0),0)*100)/100;f.remT=Math.round(a.reduce((s,m)=>s+(+m[6]||0),0)*100)/100;f.nOpen=o.length;f.nAll=a.length;
+  f.days=o.length&&o[0][1]?Math.max(0,dayDiff(TODAY,o[0][1])):0;if(o.length&&o[0][1])i.due=o[0][1];
+  const lp=pays[pays.length-1];f.lastPay=lp?lp.d:null;
+  if(!o.length&&a.length){if(open(i)){i.st='ສຳເລັດ';i.close='ຊຳລະຄົບ';i.done=lp?lp.d:TODAY}}
+  else if(!open(i)&&i.close==='ຊຳລະຄົບ'){i.st='ກຳລັງດຳເນີນການ';i.close=null;i.done=null}}
+function payBlock(i,mine){const l=(i.pay||[]).slice().sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id),cur=i.f.cur||'';
+  const form=mine&&(open(i)||i.close==='ຊຳລະຄົບ')&&i.f.remT>0.004?`<div class="paybox"><div class="sec" style="margin-top:0">{{i:banknote}}ບັນທຶກການຊຳລະຄືນ</div>
+    <div class="fg"><label class="fld">ວັນທີຊຳລະ *<input class="inp" type="date" id="payD" value="${TODAY}" max="${TODAY}"></label>
+     <label class="fld">ຈຳນວນເງິນ (${cur}) *<input class="inp money" id="payA" inputmode="decimal" placeholder="0.00" style="text-align:right"></label>
+     <label class="fld" style="grid-column:1/-1">ໝາຍເຫດ<input class="inp" id="payN" placeholder="ເຊັ່ນ: ຊຳລະງວດທີ 2, ໂອນຜ່ານບັນຊີ"></label></div>
+    <div class="err" id="payErr" hidden></div>
+    <div class="row" style="justify-content:space-between;margin-top:8px"><span class="note">ຍັງເຫຼືອ <b class="c-bad">${fm2(i.f.remT)} ${cur}</b> · ຫັກໃສ່ເດືອນທີ່ຄ້າງດົນສຸດກ່ອນ</span><button class="btn pri" data-advpay="${i.id}">{{i:check}}ບັນທຶກການຊຳລະ</button></div></div>`:'';
+  const hist=`<div class="sec">{{i:clock}}ປະຫວັດການຊຳລະຄືນ <span class="note" style="font-weight:400;margin-left:8px">${l.length?`${l.length} ງວດ · ລວມ ${fm2(l.reduce((s,p)=>s+(+p.amt||0),0))} ${cur}`:''}</span></div>
+   ${l.length?`<div class="tw"><table><thead><tr><th class="num">ງວດ</th><th>ວັນທີຊຳລະ</th><th class="num">ຈຳນວນເງິນ (${cur})</th><th>ຜູ້ບັນທຶກ</th><th>ໝາຍເຫດ</th><th></th></tr></thead><tbody>${l.map((p,k)=>`<tr><td class="num">${p2(l.length-k)}</td><td style="white-space:nowrap">${fdy(p.d)}</td><td class="num" style="white-space:nowrap"><b>${fm2(p.amt)}</b></td><td style="white-space:nowrap">${SN(p.by)}</td><td class="note">${esc(p.note||'')}</td><td>${(p.by===me&&mine)||isAdmin()?`<button class="btn ghost" data-paydel="${i.id}:${p.id}" aria-label="ລຶບງວດນີ້" title="ລຶບ (ບັນທຶກຜິດ)">{{i:trash}}</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<div class="note" style="padding:6px 0 10px">ຍັງບໍ່ມີການຊຳລະຄືນ</div>'}`;
+  return form+hist}
+function openAdv(i,w,mine){const f=i.f,cur=f.cur||'';
+  modal(`<div class="modal wide" role="dialog" aria-modal="true" aria-label="ອອກລ່ວງໜ້າ">
+   <div class="mh"><div><h2>${w.n}</h2><div class="mhm">${mB(['bld',subjOf(i)],['user',SN(ownerOf(i))],['banknote',(f.ld||'')+' · '+cur])}</div></div><button class="x" data-close aria-label="ປິດ">×</button></div>
+   <div class="mb">${mine?'':`<div class="ro">{{i:lock}}ລາຍການນີ້ເປັນຂອງ ${SN(ownerOf(i))}. ທ່ານເບິ່ງໄດ້ ແຕ່ບັນທຶກການຊຳລະບໍ່ໄດ້.</div>`}
+    <div class="advk"><div><small>ດອກເບ້ຍອອກລ່ວງໜ້າ</small><b>${fm2(f.intT)}</b></div><div><small>ຊຳລະແລ້ວ</small><b class="c-ok">${fm2(f.paidT)}</b></div><div><small>ຍັງເຫຼືອ</small><b class="${f.remT>0.004?'c-bad':''}">${fm2(f.remT)}</b></div><div><small>ເດືອນຄ້າງ</small><b>${advMonths(i)}</b></div></div>
+    ${payBlock(i,mine)}${advTable(i)}${cmtBlock(i,w)}</div>
+   <div class="mf">${isAdmin()?`<button class="btn" style="margin-right:auto;color:var(--bad)" data-idel="${i.id}">{{i:trash}}ລຶບລາຍການ</button>`:''}<button class="btn" data-close>ປິດ</button></div></div>`)}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-advpay],[data-paydel]');if(!t)return;
+  if(t.dataset.advpay){const i=ITEMS.find(x=>x.id===+t.dataset.advpay);if(!i||!canEdit(i))return;const er=document.getElementById('payErr'),d=document.getElementById('payD').value,raw=document.getElementById('payA').value.replace(/[^0-9.]/g,''),amt=Math.round(parseFloat(raw)*100)/100,note=document.getElementById('payN').value.trim();
+    const bad=m=>{er.textContent=m;er.hidden=false};
+    if(!d)return bad('ກະລຸນາໃສ່ວັນທີຊຳລະ');if(d>TODAY)return bad('ວັນທີຊຳລະຕ້ອງບໍ່ເກີນມື້ນີ້');if(!(amt>0))return bad('ກະລຸນາໃສ່ຈຳນວນເງິນ');
+    if(amt>i.f.remT+0.01)return bad(`ຈຳນວນເງິນເກີນຍອດທີ່ຍັງເຫຼືອ (${fm2(i.f.remT)} ${i.f.cur||''})`);
+    (i.pay=i.pay||[]).push({id:Date.now(),d,amt,by:me,note,at:TODAY});advRecalc(i);
+    i.hist.push({t:'u',d:TODAY,by:me,st:i.st,tx:`ບັນທຶກການຊຳລະຄືນ ${fm2(amt)} ${i.f.cur||''} · ວັນທີ ${fdy(d)}${note?' · '+note:''}`});i.last=TODAY;
+    audit('ບັນທຶກການຊຳລະຄືນ (ອອກລ່ວງໜ້າ)',subjOf(i),`${i.f.ld||''} · ${fm2(amt)} ${i.f.cur||''} · ${fdy(d)}`);
+    render();openItem(i.id);toast(i.st==='ສຳເລັດ'?'ບັນທຶກແລ້ວ · ຊຳລະຄົບແລ້ວ':'ບັນທຶກການຊຳລະແລ້ວ')}
+  else{const [iid,pid]=t.dataset.paydel.split(':').map(Number),i=ITEMS.find(x=>x.id===iid),p=i&&(i.pay||[]).find(x=>x.id===pid);if(!p)return;
+    askConfirm(`ລຶບການຊຳລະ <b>${fm2(p.amt)} ${i.f.cur||''}</b> ວັນທີ ${fdy(p.d)} ບໍ່?`,()=>{i.pay=i.pay.filter(x=>x.id!==pid);advRecalc(i);
+      i.hist.push({t:'u',d:TODAY,by:me,st:i.st,tx:`ລຶບການຊຳລະທີ່ບັນທຶກຜິດ ${fm2(p.amt)} ${i.f.cur||''} · ວັນທີ ${fdy(p.d)}`});i.last=TODAY;
+      audit('ລຶບການຊຳລະ (ອອກລ່ວງໜ້າ)',subjOf(i),`${i.f.ld||''} · ${fm2(p.amt)} · ${fdy(p.d)}`);render();openItem(i.id)})}});
 function advCells(i){const f=i.f,n=(v,d)=>`<td class="num" style="white-space:nowrap">${d?fm2(v):fm(v||0)}</td>`;
   return `<td style="white-space:nowrap">${f.ld}${i.advMiss?` <span class="pill p-warn" title="${advMissT(i)}">{{i:alert}}</span>`:''}</td><td>${f.cur||'—'}</td>${n(f.bal)}<td>${grPill(f.grade)}</td>
-   <td class="num">${f.nOpen?`<span class="c-bad">${p2(f.nOpen)}</span>`:'0'}<span class="note">/${p2(f.nAll)}</span></td>${n(f.intT,1)}${n(f.paidT,1)}<td class="num" style="white-space:nowrap">${f.remT?`<b class="c-bad">${fm2(f.remT)}</b>`:'0.00'}</td><td class="num">${f.days||'-'}</td>`}
+   <td style="white-space:nowrap">${advMonths(i)}</td>${n(f.intT,1)}${n(f.paidT,1)}<td class="num" style="white-space:nowrap">${f.remT?`<b class="c-bad">${fm2(f.remT)}</b>`:'0.00'}</td><td class="num">${f.days||'-'}</td>`}
 function advTable(i){const f=i.f;return `${i.advMiss?`<div class="ro">{{i:alert}}${advMissT(i)}: ຂໍ້ມູນ${i.advMiss==='cust'?'ລູກຄ້າ, ':''}ວົງເງິນ ແລະ ຍອດເຫຼືອໜີ້ ໃຊ້ຕາມໄຟລ໌ໄປກ່ອນ. Admin ກວດ ແລະ ເພີ່ມເຂົ້າຖານຂໍ້ມູນ.</div>`:''}
   <div class="sec">{{i:banknote}}ດອກເບ້ຍອອກລ່ວງໜ້າ ລາຍເດືອນ <span class="note" style="font-weight:400;margin-left:8px">${mA([null,'ຄ້າງ '+p2(f.nOpen)+' / '+p2(f.nAll)+' ເດືອນ'],[null,'ຍັງເຫຼືອ '+fm2(f.remT)+' '+f.cur])}</span></div>
   <div class="tw"><table><thead><tr><th class="num">ລ/ດ</th><th>ເດືອນ</th><th>ວັນທີຄ້າງຊຳລະ</th><th class="num">ດອກເບ້ຍຄ້າງ</th><th>ວັນທີອອກລ່ວງໜ້າ</th><th>ວັນທີຈ່າຍຕົວຈິງ</th><th class="num">ຈ່າຍຕົວຈິງ</th><th class="num">ຍອດເຫຼືອ</th><th class="num">ວັນຄ້າງ</th><th>ເກຣດ</th><th>ສະຖານະ</th></tr></thead>
@@ -1584,7 +1639,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   else if(t.dataset.cat!==undefined){const m=document.getElementById('mcmt');if(!m)return;const p=m.selectionStart??m.value.length,pre=m.value.slice(0,p),sp=pre&&!/\s$/.test(pre)?' ':'';m.value=pre+sp+'@'+m.value.slice(p);const q=p+sp.length+1;m.focus({preventScroll:true});m.setSelectionRange(q,q);setTimeout(()=>m.dispatchEvent(new Event('input',{bubbles:true})),60)}});
 const closeM=()=>mvClose();
 function openItem(id){CREP=null;NOTIFS.forEach(n=>{if(n.to===me&&n.item===+id)n.read=true});renderBell();
-  const i=ITEMS.find(x=>x.id===+id),w=WSid(i.ws),mine=canEdit(i);if(w.stg)return openReview(i,w,mine);
+  const i=ITEMS.find(x=>x.id===+id),w=WSid(i.ws),mine=canEdit(i);if(w.stg)return openReview(i,w,mine);if(w.adv)return openAdv(i,w,mine);
   const lockD=w.dir&&!(i.f.by===me||isAdmin());
   const fields=w.adv?[['ld','ເລກ LD'],['cur','ສະກຸນເງິນ'],['amt','ວົງເງິນ'],['bal','ຍອດເຫຼືອໜີ້']].map(([k,l])=>`<label class="fld">${l}<input class="inp" data-f="${k}" value="${k==='amt'||k==='bal'?fm(i.f[k]||0):i.f[k]||''}" ${k==='amt'||k==='bal'?'style="text-align:right"':''} disabled></label>`).join(''):w.fl.map(x=>x.who?`<label class="fld">${x.l}<input class="inp" value="${SN(i.f[x.k])}" disabled></label>`:x.long?`<label class="fld" style="grid-column:1/-1">${x.l}<textarea data-f="${x.k}" ${mine&&!lockD?'':'disabled'} style="min-height:60px">${i.f[x.k]||''}</textarea></label>`:`<label class="fld">${x.l}${x.o?`<select data-f="${x.k}" ${mine&&!lockD?'':'disabled'}>${x.o.map(o=>`<option ${o===i.f[x.k]?'selected':''}>${o}</option>`).join('')}</select>`:`<input class="inp${x.mo?' money':''}" data-f="${x.k}" value="${x.mo?fm(i.f[x.k]??0):i.f[x.k]??''}" ${x.dt?'type="date"':x.mo?'inputmode="numeric" style="text-align:right"':''} ${mine?'':'disabled'}>`}</label>`).join('');
   modal(`<div class="modal${w.adv?' wide':''}" role="dialog" aria-modal="true" aria-label="ອັບເດດລາຍການ">
