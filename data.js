@@ -61,6 +61,7 @@
     fill(NOTIFS, notifs.map(r => ({ ...r.data, id: r.id, read: r.read })));
     NOTIFS.sort((a, b) => b.id - a.id); NOTIFS.forEach(n => SNAP.notifs.set(n.id, J(n)));
     const mv = meta.find(m => m.k === 'ldsv'); if (mv) Object.assign(LDSV, mv.v); SNAP.ldsv = J(LDSV);
+    const lk = meta.find(m => m.k === 'ldlink'); Object.keys(LDLINK).forEach(k => delete LDLINK[k]); if (lk) Object.assign(LDLINK, lk.v); SNAP.ldlink = J(LDLINK);
     const gl = meta.find(m => m.k === 'golive'); GOLIVE.d = (gl && gl.v && gl.v.d) || '';
     AUDIT.length = 0; MOVES.length = 0; BIN.length = 0;
     if (['admin', 'mgmt', 'dir'].includes((USER(me) || {}).role)) {
@@ -210,6 +211,7 @@
       const { error } = await sb.rpc('replace_lds', { p: LDS });
       if (!error) SNAP.lds = J(LDS); else fail('ອັບເດດຖານ LDS ບໍ່ສຳເລັດ', error);
     }
+    if (J(LDLINK) !== SNAP.ldlink) { const { error } = await sb.from('meta').upsert({ k: 'ldlink', v: LDLINK }); if (!error) SNAP.ldlink = J(LDLINK); else fail('ບັນທຶກວົງເງິນຮ່ວມບໍ່ສຳເລັດ', error) }
     if (J(LDSV) !== SNAP.ldsv) { const { error } = await sb.from('meta').upsert({ k: 'ldsv', v: LDSV }); if (!error) SNAP.ldsv = J(LDSV) }
     // recycle bin
     const bids = new Set();

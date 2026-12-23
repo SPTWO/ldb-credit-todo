@@ -606,6 +606,13 @@ tr.saved>td{animation:saved 1.2s var(--ease) both}
 .ccode{display:inline-block;font:700 11px/1 var(--f-num,inherit);letter-spacing:.04em;padding:4px 6px;border-radius:6px;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);margin-right:4px}
 .cled{display:grid;grid-template-columns:150px repeat(4,minmax(max-content,1fr));margin:0 16px 16px;border:1px solid var(--line);border-radius:14px;overflow-x:auto}.cled>div{padding:12px 14px;border-top:1px solid var(--line);border-left:1px solid var(--line)}.cled>div:nth-child(5n+1){border-left:0}.cled>div:nth-child(-n+5){border-top:0}.clh{background:var(--surface-2);font-size:13px;font-weight:600;display:flex;align-items:center;gap:4px;flex-wrap:wrap}.clh small{color:var(--muted);font-weight:400;margin-left:auto}.cll{color:var(--muted);font-size:13px;display:flex;align-items:center;gap:6px}.clv{text-align:right;font:700 clamp(14px,1.25vw,20px)/1.3 var(--f-num,inherit);font-variant-numeric:tabular-nums;white-space:nowrap;display:flex;align-items:center;justify-content:flex-end}.cll{white-space:nowrap}
 .cledm{display:none}.cz{opacity:.55}
+.shr{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted);font-size:11.5px;font-weight:600;white-space:nowrap;vertical-align:1px}.shr.bad{color:var(--bad);border-color:var(--bad);background:var(--bad-soft)}
+.shsel{font-size:12.5px;padding:3px 6px;max-width:220px}.shsel.need{border-color:var(--warn);background:var(--warn-soft)}
+.shp{margin:0 16px 16px;border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:12px}.shh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.shbar{height:10px;border-radius:999px;background:var(--surface-2);overflow:hidden}.shbar i{display:block;height:100%;border-radius:inherit;background:var(--ok)}.shbar i.warn{background:var(--warn)}.shbar i.bad{background:var(--bad)}
+.shk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.shk div{display:grid;gap:2px}.shk span{font-size:12.5px;color:var(--muted)}.shk b{font:700 clamp(16px,1.4vw,21px)/1.25 var(--f-num,inherit);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sht{font-size:13px}.shfx{font-size:12px}.shp .ro.bad{color:var(--bad);background:var(--bad-soft);border-color:var(--bad)}
+@media (max-width:760px){.shk{grid-template-columns:1fr 1fr}.shk div:first-child{grid-column:1/-1}.shp{margin:0 12px 12px;padding:12px}}
 @media (max-width:760px){.cled{display:none!important}.cledm{display:grid;gap:10px;padding:0 14px 14px}.clm{border:1px solid var(--line);border-radius:14px;padding:12px 14px}.clmh{display:flex;align-items:center;gap:4px;font-weight:600;margin-bottom:6px}.clmh small{margin-left:auto;color:var(--muted);font-weight:400}.clmr{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:3px 0}.clmr span{color:var(--muted);font-size:13px}.clmr b{font:700 17px/1.3 var(--f-num,inherit);font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere}}
 @media (max-width:900px){.cled{grid-template-columns:110px repeat(4,minmax(120px,1fr));overflow-x:auto}}
 .cqw{position:relative;display:inline-flex;align-items:center}.cqw .ic{position:absolute;left:11px;margin:0;color:var(--muted);pointer-events:none}.cqw .inp{padding-left:34px;min-width:260px}
@@ -1582,10 +1589,12 @@ function cust(){
   if(S.id==='g'){ownId=S.own;base=ITEMS.filter(i=>!i.cust&&i.own===ownId);title='ວຽກທົ່ວໄປ (ບໍ່ຕິດລູກຄ້າ)';sub=''}
   else{const c=custOf(S.id);ownId=c.rm;base=ITEMS.filter(i=>i.cust===c.id);title=c.n;sub=[['file',c.ld+' ບັນຊີ LD'],['banknote','ວົງເງິນອະນຸມັດ '+fmB(c.lim)+' ກີບ']]}
   const its=bySt(base),wsl=WS.filter(w=>its.some(i=>i.ws===w.id));
+  let shared='';if(S.id!=='g'){const c=custOf(S.id),P=pools(shareMap()),mine=[...P.values()].filter(p=>p.h[0]===c.n||realLD(p.h)&&(c.lds||[]).includes(p.h[1]));
+    if(mine.length)shared=`<section class="panel shpan"><div class="ph"><h2>ວົງເງິນຮ່ວມ</h2><span class="note">ວົງເງິນດຽວ ຖອນໄດ້ຫຼາຍສະກຸນ ແຕ່ລວມກັນຫ້າມເກີນວົງເງິນອະນຸມັດ</span></div>${mine.map(poolCard).join('')}</section>`}
   return `<div class="crumb"><a data-go='{"v":"staff"}'>ພະນັກງານ</a>/<a data-go='{"v":"staffD","id":"${ownId}"}'>${SN(ownId)}</a>/<span>${title}</span></div>
    <div class="head"><div><h1>${title}</h1><div class="meta">${mB(...(sub||[]),['user','ຜູ້ຮັບຜິດຊອບ: '+SN(ownId)])}</div>${statLine(sum(base))}</div>
     <div class="row">${canAssign()&&S.id!=='g'?`<button class="btn" data-dnew='${JSON.stringify({cust:S.id})}'>{{i:flag}}ມອບທິດຊີ້ນຳ</button>`:''}${ownId===me||isAdmin()?`<button class="btn pri" ${canAdd()?'':'hidden'} data-add='${JSON.stringify(S.id==='g'?{own:ownId}:{cust:S.id})}'>{{i:plus}}ເພີ່ມລາຍການ</button>`:''}${exportBtn()}</div></div>
-   <section class="panel"><div class="ph">${stSeg()}</div>${wsl.map(w=>{const g=its.filter(i=>i.ws===w.id);return `<div class="group"><div class="gh"><span class="gi">${ic(w.ic,17)}</span>${w.n}</div>
+   ${shared}<section class="panel"><div class="ph">${stSeg()}</div>${wsl.map(w=>{const g=its.filter(i=>i.ws===w.id);return `<div class="group"><div class="gh"><span class="gi">${ic(w.ic,17)}</span>${w.n}</div>
      ${itemList(w,g,{})}</div>`}).join('')||EMPTY}</section>`;
 }
 
@@ -1622,6 +1631,25 @@ function custKpi(rows){const nc=new Set(rows.map(r=>r[0])).size,ng=new Set(rows.
 // approved limit and outstanding balance per currency; follows the search box under it
 const CURS=['LAK','USD','THB','CNY'],CURN={LAK:'ກີບ',USD:'ໂດລາ',THB:'ບາດ',CNY:'ຢວນ'};
 function curAgg(rows){const a={};CURS.forEach(c=>a[c]={n:0,ap:0,bal:0});rows.forEach(r=>{const x=a[r[2]];if(x){x.n++;x.ap+=r[3]||0;x.bal+=r[4]||0}});return a}
+// shared limit: an LD approved at 0 that carries a balance draws on another LD of the same customer
+const realLD=r=>/\d{4}/.test(r[1]||''),shCands=r=>LDS.filter(x=>x[0]===r[0]&&(x[3]||0)>0);
+// child row → main row; Admin's pick wins, else the only candidate left after matching loan type, then signing date
+function shareMap(){const mp=new Map();LDS.forEach(r=>{if(r[3]!==0)return;const k=realLD(r)?LDLINK[r[1]]:'';if(k==='-')return;if(k&&LDX[k]&&LDX[k][3]&&LDX[k][0]===r[0]){mp.set(r,LDX[k]);return}
+  let c=shCands(r);const nar=f=>{const d=c.filter(f);if(d.length)c=d};nar(x=>x[5]===r[5]);nar(x=>x[7]&&x[7]===r[7]);if(c.length===1)mp.set(r,c[0])});return mp}
+function pools(mp){const G=new Map();mp.forEach((m,r)=>{if(!G.has(m))G.set(m,[m]);G.get(m).push(r)});const P=new Map();G.forEach((rows,h)=>{const cv=r=>(r[4]||0)*(FX[r[2]]||1)/(FX[h[2]]||1),used=rows.reduce((a,r)=>a+cv(r),0);P.set(h,{h,rows,cv,lim:h[3],used,left:h[3]-used,pct:used/h[3]*100})});return P}
+const ldN=r=>realLD(r)?r[1]:`LD (${r[2]})`;
+const pctT=p=>(p>=99.95&&p<100?'99.9':p.toFixed(1))+'%';
+function poolCard(p){const h=p.h,over=p.used>p.lim,cls=over?'c-bad':p.pct>=90?'c-warn':'';
+  return `<div class="shp"><div class="shh"><div><b>${ldN(h)}</b> <span class="note">LD ຫຼັກ · ${h[2]} · ${p.rows.length} LD ໃຊ້ວົງເງິນດຽວກັນ</span></div><span class="pill ${over?'p-bad':p.pct>=90?'p-warn':'p-ok'}">ໃຊ້ ${pctT(p.pct)}</span></div>
+    <div class="shbar"><i class="${over?'bad':p.pct>=90?'warn':''}" style="width:${Math.min(100,p.pct)}%"></i></div>
+    <div class="shk"><div><span>ວົງເງິນຮ່ວມ</span><b>${fm(p.lim)}</b></div><div><span>ໃຊ້ແລ້ວ (ທຽບເທົ່າ)</span><b class="${cls}">${fm(Math.round(p.used))}</b></div><div><span>${over?'ເກີນວົງເງິນ':'ຍັງເຫຼືອ'}</span><b class="${over?'c-bad':'c-ok'}">${fm(Math.round(Math.abs(p.left)))}</b></div></div>
+    ${over?`<div class="ro bad">{{i:alert}}ຍອດເຫຼືອໜີ້ລວມທຸກສະກຸນ ເກີນວົງເງິນອະນຸມັດ</div>`:''}
+    <div class="tw"><table class="sht"><thead><tr><th>ບັນຊີ LD</th><th>ສະກຸນເງິນ</th><th class="num">ຍອດເຫຼືອໜີ້</th><th class="num">ທຽບເທົ່າ ${h[2]}</th></tr></thead><tbody>${p.rows.map((r,x)=>`<tr><td>${ldN(r)}${x?'':' <span class="note">(ຫຼັກ)</span>'}</td><td>${r[2]}</td><td class="num">${fm(r[4]||0)}</td><td class="num">${fm(Math.round(p.cv(r)))}</td></tr>`).join('')}</tbody></table></div>
+    <div class="note shfx">ທຽບເທົ່າດ້ວຍອັດຕາໃນລະບົບ: ${[...new Set(p.rows.map(r=>r[2]))].filter(c=>c!=='LAK').map(c=>`1 ${c} = ${fm(FX[c])} ກີບ`).join(' · ')||'—'}</div></div>`}
+function apCell(r,mp,P){if(r[3]){const p=P.get(r);return fm(r[3])+(p?` <span class="shr ${p.used>p.lim?'bad':''}" title="ໃຊ້ແລ້ວ ${fm(Math.round(p.used))} / ${fm(p.lim)} ${r[2]}">ຮ່ວມ ${p.rows.length} LD · ${pctT(p.pct)}</span>`:'')}
+  if(r[3]==null)return '—';const m=mp.get(r),c=shCands(r),pick=realLD(r)&&r[4]&&c.length&&c.some(realLD);
+  if(isAdmin()&&pick)return `<select class="shsel${m||LDLINK[r[1]]==='-'?'':' need'}" data-ldlink="${r[1]}" aria-label="ວົງເງິນຮ່ວມກັບ LD"><option value="">${m?'ໃຫ້ລະບົບເລືອກ':'ເລືອກ LD ຫຼັກ'}</option>${c.filter(realLD).map(x=>`<option value="${x[1]}" ${m===x&&LDLINK[r[1]]?'selected':''}>ຮ່ວມ ${x[1]} (${x[2]})</option>`).join('')}<option value="-" ${LDLINK[r[1]]==='-'?'selected':''}>ບໍ່ຮ່ວມ (0)</option></select>${m&&!LDLINK[r[1]]?`<div class="note" style="font-size:11.5px">ອັດຕະໂນມັດ: ${ldN(m)}</div>`:''}`;
+  return m?`<span class="shr">ຮ່ວມ ${ldN(m)}</span>`:fm(0)}
 function curInner(rows,q){const a=curAgg(rows),v=(n,x)=>x.n?fm(Math.round(n)):'<span class="note">ບໍ່ມີຂໍ້ມູນ</span>';
   const note=`<span class="note">${q?`ຕາມຜົນຄົ້ນຫາ · ${rows.length} LD`:`ທັງໝົດ ${rows.length} LD`}</span>`;
   return `<div class="ph"><h2>ແຍກຕາມສະກຸນເງິນ</h2>${note}</div><div class="cled"><div class="clh"></div>${CURS.map(c=>`<div class="clh"><span class="ccode">${c}</span> ${CURN[c]}<small>${a[c].n?a[c].n+' LD':''}</small></div>`).join('')}
@@ -1634,14 +1662,14 @@ function cfg(only){if((cfgTab==='log'||cfgTab==='stab')&&!isAdmin())cfgTab='staf
   const lock=ad?'':`<div class="ro">{{i:lock}}ເບິ່ງໄດ້ຢ່າງດຽວ. ແກ້ໄຂໄດ້ສະເພາະ Admin.</div>`;
   let body='';
   if(tab==='cust'){
-    const nc=new Set(LDS.map(r=>r[0])).size,ng=new Set(LDS.map(r=>r[14]||r[0])).size,lk=k=>LDS.reduce((a,r)=>a+(r[k]||0)*(FX[r[2]]||1),0),cid={};CUST.forEach(c=>cid[c.n]=c.id);const dd=v=>v?fdy(v):'—';
+    const SHM=shareMap(),SHP=pools(SHM),nNeed=LDS.filter(r=>r[3]===0&&r[4]&&realLD(r)&&!SHM.has(r)&&LDLINK[r[1]]!=='-'&&shCands(r).length).length,cid={};CUST.forEach(c=>cid[c.n]=c.id);const dd=v=>v?fdy(v):'—';
     body=`<div class="kgrid kmini cmk" id="custk">${custKpi(LDS)}</div>
       <section class="panel cursum" id="cursum">${curInner(LDS,'')}</section>
       <section class="panel"><div class="ph"><div class="row"><label class="cqw">${ic('search',15)}<input class="inp" id="cq" placeholder="ຄົ້ນຫາ" aria-label="ຄົ້ນຫາລູກຄ້າ ຫຼື LD"></label></div>
-      <div class="row"><button class="btn gold" ${dis} data-ldsup="1">{{i:upload}}ອັບເດດຖານຂໍ້ມູນ (LDS)</button><input type="file" id="ldsfile" accept=".xlsx,.xls" hidden></div></div>
+      <div class="row">${isAdmin()&&nNeed?`<span class="pill p-warn" title="LD ວົງເງິນ 0 ທີ່ມີຍອດເຫຼືອ ແຕ່ລະບົບບອກບໍ່ໄດ້ວ່າຮ່ວມກັບ LD ໃດ">ລໍຖ້າເລືອກ LD ຫຼັກ ${nNeed}</span>`:''}<button class="btn gold" ${dis} data-ldsup="1">{{i:upload}}ອັບເດດຖານຂໍ້ມູນ (LDS)</button><input type="file" id="ldsfile" accept=".xlsx,.xls" hidden></div></div>
       <div class="tw"><table class="ldt"><thead><tr><th class="num">ລ/ດ</th><th class="subj">ລາຍຊື່ລູກຄ້າແບບກຸ່ມ</th><th class="subj">ລາຍຊື່ລູກຄ້າ</th><th>ບັນຊີ LD</th><th>ສະກຸນເງິນ</th><th class="num">ວົງເງິນອະນຸມັດ</th><th class="num">ຍອດເຫຼືອໜີ້</th><th>ປະເພດເງິນກູ້</th><th class="num">ດອກເບ້ຍ</th><th class="num">ໄລຍະເວລາ</th><th>ວັນທີເຊັນສັນຍາ</th><th>ໝົດກຳນົດສັນຍາ</th><th>ຜູ້ຮັບຜິດຊອບຫຼັກ</th><th>ຄະນະຂະແໜງ</th><th>ຄະນະຝ່າຍ</th><th>ຄະນະຜູ້ຊີ້ນຳ</th></tr></thead><tbody>
       ${LDS.map((r,x)=>`<tr data-crow="${esc([r[14],r[0],r[1],r[2],r[3]!=null?fm(r[3]):'',r[4]!=null?fm(r[4]):'',r[5],r[6]!=null?(r[6]*100).toFixed(2)+'%':'',r[15],dd(r[7]),dd(r[8]),r[9],r[10],r[11],r[12]].join(' '))}"><td class="num note">${p2(x+1)}</td><td class="subj">${r[14]||'—'}</td><td class="subj">${cid[r[0]]?`<a style="cursor:pointer;color:var(--link)" data-go='{"v":"cust","id":"${cid[r[0]]}"}'>${r[0]}</a>`:r[0]}</td><td>${r[1]}</td><td>${r[2]}</td>
-        <td class="num">${r[3]!=null?fm(r[3]):'—'}</td><td class="num">${r[4]!=null?fm(r[4]):'—'}</td><td>${r[5]||'—'}</td><td class="num">${r[6]!=null?(r[6]*100).toFixed(2)+'%':'—'}</td><td class="num">${typeof r[15]==='number'?r[15]+' ເດືອນ':(r[15]||'—')}</td><td>${dd(r[7])}</td><td>${dd(r[8])}</td><td>${r[9]}</td><td>${r[10]}</td><td>${r[11]}</td><td>${r[12]}</td></tr>`).join('')}</tbody></table></div></section>
+        <td class="num">${apCell(r,SHM,SHP)}</td><td class="num">${r[4]!=null?fm(r[4]):'—'}</td><td>${r[5]||'—'}</td><td class="num">${r[6]!=null?(r[6]*100).toFixed(2)+'%':'—'}</td><td class="num">${typeof r[15]==='number'?r[15]+' ເດືອນ':(r[15]||'—')}</td><td>${dd(r[7])}</td><td>${dd(r[8])}</td><td>${r[9]}</td><td>${r[10]}</td><td>${r[11]}</td><td>${r[12]}</td></tr>`).join('')}</tbody></table></div></section>
      <section class="panel"><div class="ph"><h2>ປະຫວັດການຍ້າຍຜູ້ຮັບຜິດຊອບ</h2></div><div class="feed" style="grid-template-columns:1fr">${MOVES.map(m=>`<div><time>${fd(m.d)}</time><b>${m.c}</b>: ${SN(m.from)} → <b>${SN(m.to)}</b> <span class="note">${mA(['sheet','ລາຍການຄ້າງ '+m.n+' ລາຍການຍ້າຍຕາມ'],['user','ໂດຍ '+SN(m.by)])}</span></div>`).join('')||'<div class="note">ຍັງບໍ່ມີການຍ້າຍ</div>'}</div></section>`;
   }else if(cfgTab==='stab'){body=stabView();
   }else if(cfgTab==='log'){const acts=[...new Set(AUDIT.map(a=>a.act))],l=AUDIT.filter(a=>!LOGF||a.act===LOGF);
@@ -2145,6 +2173,7 @@ document.addEventListener('change',e=>{
   else if(t.dataset.stg!=null){const st=readStg();document.getElementById('sn'+t.dataset.stg).className='sn s-'+sCls[t.value];const mp=document.getElementById('mprog');if(mp)mp.innerHTML=prog(pctS(st,MW));
     const m=document.getElementById('mst');m.value=suggestSt(st,MW);document.getElementById('mclosew').hidden=m.value!=='ສຳເລັດ'}
   else if(t.id==='mst'&&document.getElementById('mclosew')){document.getElementById('mclosew').hidden=t.value!=='ສຳເລັດ'}
+  else if(t.dataset.ldlink){const k=t.dataset.ldlink;if(t.value)LDLINK[k]=t.value;else delete LDLINK[k];audit('ວົງເງິນຮ່ວມ',k,t.value==='-'?'ບໍ່ຮ່ວມ':t.value?'ຮ່ວມກັບ '+t.value:'ໃຫ້ລະບົບເລືອກ');render();toast(t.value==='-'?`${k}: ບໍ່ຮ່ວມວົງເງິນ`:t.value?`${k} → ຮ່ວມ ${t.value}`:'ລ້າງການເລືອກແລ້ວ')}
   else if(t.dataset.team){const u=USER(t.dataset.team);audit('ຍ້າຍທີມ',u.n,(u.team||'-')+' → '+t.value);u.team=t.value;render();toast(`${u.n} → ${t.value}`)}
   else if(t.dataset.role){const u=USER(t.dataset.role);u.role=t.value==='staff'?undefined:t.value;audit('ປ່ຽນສິດ',u.n,ROLE[t.value]);render();toast(`${u.n}: ສິດ${ROLE[t.value]}`)}
   else if(t.dataset.mon){audit('ປ່ຽນຜູ້ຕິດຕາມ',WSid(t.dataset.mon).s,SN(WSid(t.dataset.mon).m)+' → '+SN(t.value));WSid(t.dataset.mon).m=t.value;render();toast('ປ່ຽນຜູ້ຕິດຕາມແລ້ວ')}
@@ -2248,6 +2277,7 @@ function xferGo(){const s=xferSel(),why=document.getElementById('xfWhy').value,e
   closeM();render();toast(`ໂອນແລ້ວ ${s.l.length} ວຽກ${s.cs.length?' · '+s.cs.length+' ລູກຄ້າ':''}`)}
 // ---------- 2. update of the customer master (LDS), as often as daily with a preview of what changes ----------
 const LDSV={d:'',file:'',by:''};
+const LDLINK={}; // shared limit: picks made by Admin, LD → main LD ('-' = not shared); others are worked out
 const LDCOL=['ລາຍຊື່ລູກຄ້າ','ບັນຊີ LD','ສະກຸນເງິນ','ວົງເງິນອະນຸມັດ','ຍອດໜີ້ຄ້າງຕົວຈິງ','ປະເພດເງິນກູ້','ດອກເບ້ຍ','ວັນທີເຊັນສັນຍາ','ໝົດກຳນົດສັນຍາ','ຜູ້ຮັບຜິດຊອບຫຼັກ','ຄະນະຂະແໜງ','ຄະນະ ຝ່າຍ','ຄະນະ ຜູ້ຊີ້ນຳ','ວົງເງິນອະນຸມັດທັງໝົດທຽບເທົ່າກີບ','ລາຍຊື່ລູກຄ້າແບບກຸ່ມ','ໄລຍະເວລາ'];
 const hN=s=>String(s??'').replace(/\s+/g,'').replace(/ໍາ/g,'ຳ');
 let LDNEW=null,LDFILE='';
