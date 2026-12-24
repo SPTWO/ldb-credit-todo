@@ -1149,8 +1149,8 @@ function dirModal(keep){const G=custGroups(),gcs=DN.grp?G[DN.grp]||[]:[],c=DN.cu
   const team=t=>STAFF.filter(s=>inT(s,t));
   modal(`<div class="modal wide" role="dialog" aria-modal="true" aria-label="ມອບທິດຊີ້ນຳ"><div class="mh"><div><h2>{{i:flag}}ມອບທິດຊີ້ນຳ</h2><div class="note">${mA(['user','ໂດຍ '+SN(me)],['cal',fdy(TODAY)])}</div></div><button class="x" data-close aria-label="ປິດ">×</button></div>
    <div class="mb">
-    <div class="fg"><label class="fld">ກຸ່ມລູກຄ້າ<input class="inp" id="dgrp" list="dgrpl" autocomplete="off" placeholder="ພິມຄົ້ນຫາ ຫຼື ປະວ່າງ = ວຽກທົ່ວໄປ" value="${esc(DN.grp||'')}"><datalist id="dgrpl">${Object.keys(G).sort((a,b)=>a.localeCompare(b,'lo')).map(g=>`<option value="${esc(g)}"></option>`).join('')}</datalist></label>
-     ${c?`<label class="fld">ອ້າງອີງລາຍການວຽກເດີມ<select id="dlink"><option value="">— ບໍ່ອ້າງອີງ —</option>${links.map(i=>`<option value="${i.id}" ${+DN.link===i.id?'selected':''}>${WSid(i.ws).s} (${i.st})</option>`).join('')}</select></label>`:`<label class="fld">ຫົວຂໍ້ *<input class="inp" id="dsubj" value="${DN.subj||''}"></label>`}</div>
+    <div class="fg"${c?' style="grid-template-columns:1fr"':''}><label class="fld">ກຸ່ມລູກຄ້າ<input class="inp" id="dgrp" list="dgrpl" autocomplete="off" placeholder="ພິມຄົ້ນຫາ ຫຼື ປະວ່າງ = ວຽກທົ່ວໄປ" value="${esc(DN.grp||'')}"><datalist id="dgrpl">${Object.keys(G).sort((a,b)=>a.localeCompare(b,'lo')).map(g=>`<option value="${esc(g)}"></option>`).join('')}</datalist></label>
+     ${c?'':`<label class="fld">ຫົວຂໍ້ *<input class="inp" id="dsubj" value="${DN.subj||''}"></label>`}</div>
     ${c&&gcs.length?grpInfo(DN.grp,gcs):''}
     <label class="fld">ເນື້ອໃນທິດຊີ້ນຳ *<textarea id="dtxt" style="min-height:76px">${DN.txt||''}</textarea></label>
     <div class="fg"><div class="fld">ຄວາມສຳຄັນ<div class="seg dpri" role="group" aria-label="ຄວາມສຳຄັນ">${['1','2','3','4'].map(v=>`<button class="${DN.pri===v?'on':''}" data-dpri="${v}">${dprio(v)}</button>`).join('')}</div></div>
