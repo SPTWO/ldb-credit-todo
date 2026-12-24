@@ -41,15 +41,14 @@
 
   async function load() {
     const [staff, cust, lds, items, ws, ann, reads, notifs, meta] = await Promise.all([
-      all('staff', 'id,emp_code,n,team,role,data'), all('customers', 'id,ver,data'), all('lds', 'id,row'),
+      all('staff', 'id,emp_code,n,team,role,active,data'), all('customers', 'id,ver,data'), all('lds', 'id,row'),
       all('items', 'id,ver,data'), all('workspaces', 'id,pos,data', 'pos'), all('ann', 'id,data'),
       all('ann_reads', 'ann_id,staff_id', 'ann_id'), all('notifs', 'id,data,read'), all('meta', 'k,v', 'k')]);
-    fill(STAFF, staff.filter(r => r.id !== ADMIN.id).map(staffObj));
+    fill(STAFF, staff.filter(r => r.id !== ADMIN.id && r.active !== false).map(staffObj));
+    fill(OLDSTAFF, staff.filter(r => r.id !== ADMIN.id && r.active === false).map(staffObj));
     STAFF.forEach(s => SNAP.staff.set(s.id, J(s)));
-    TEAMS.length = 0;
-    [...new Set(STAFF.map(s => s.team).filter(Boolean))].sort((a, b) =>
-      STAFF.filter(s => s.team === b).length - STAFF.filter(s => s.team === a).length).forEach(t => TEAMS.push(t));
     fill(CUST, cust.map(r => r.data)); cust.forEach(r => { SNAP.cust.set(r.id, J(r.data)); SNAP.cver.set(r.id, r.ver) });
+    rebuildTeams();
     fill(LDS, lds.map(r => r.row)); SNAP.lds = J(LDS);
     Object.keys(LDX).forEach(k => delete LDX[k]); LDS.forEach(r => LDX[r[1]] = r);
     fill(ITEMS, items.map(r => r.data)); items.forEach(r => { SNAP.items.set(r.id, J(r.data)); SNAP.ver.set(r.id, r.ver) });
