@@ -325,10 +325,10 @@
   // ---------- public API used by the page ----------
   window.APP = {
     sb,
-    async setPlan(cust, st, tx, next) {
-      const { data, error } = await sb.rpc('set_plan', { p_cust: cust, p_st: st, p_tx: tx, p_next: next || null });
+    async setPlan(key, st, tx, next) {
+      const { data, error } = await sb.rpc('set_plan', { p_key: key, p_st: st, p_tx: tx, p_next: next || null });
       if (error) return { err: LAO_ERR(error.message) };
-      PLANS[cust] = data; return { ok: true };
+      PLANS[key] = data; return { ok: true };
     },
     async signIn(code, pw) {
       const { error } = await sb.auth.signInWithPassword({ email: email(code), password: pw });

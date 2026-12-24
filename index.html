@@ -891,7 +891,7 @@ const FX={LAK:1,USD:22800,THB:680,CNY:3300};
 const STAFF=[];
 const TEAMS=[];
 const ADMIN={id:'adm',n:'Admin',role:'admin'}; // admin account without customers; staff can also be given the admin role
-const PLANS={}; // follow-up plan per customer id (cust_plans table)
+const PLANS={}; // follow-up plan per customer group name (cust_plans table)
 const OLDSTAFF=[]; // closed accounts: their names still show on old work
 const USER=id=>STAFF.find(s=>s.id===id)||(id===ADMIN.id?ADMIN:null)||OLDSTAFF.find(s=>s.id===id)||null;
 // committees (ຄະນະ) come from each customer's ຫົວໜ້າຄະນະ; a person may sit in several
@@ -1140,7 +1140,7 @@ function dirPanel(){const l=ITEMS.filter(i=>w0dir(i)&&open(i)).sort(dirSort),N=6
      <div class="ddue"><b>${fdy(i.due)}</b>${dl(i)}</div><button class="btn ${canEdit(i)?'pri':''}" data-upd="${i.id}">${canEdit(i)?'ອັບເດດ':'ເບິ່ງ'}</button></div>`).join('')||'<div class="empty">ບໍ່ມີທິດຊີ້ນຳຄ້າງ</div>'}</div></section>`}
 let DN=null;
 // customer groups (ກຸ່ມລູກຄ້າ) from the LDS master; a customer without LDS rows is its own group
-function custGroups(){const gOf={};LDS.forEach(r=>{if(!(r[0] in gOf))gOf[r[0]]=r[14]||r[0]});const G={};CUST.forEach(c=>{const g=gOf[c.n]||c.n;(G[g]??=[]).push(c)});return G}
+function custGroups(){const gOf={};LDS.forEach(r=>{const k=nnC(r[0]);if(!(k in gOf))gOf[k]=r[14]||r[0]});const G={};CUST.forEach(c=>{const g=gOf[nnC(c.n)]||c.n;(G[g]??=[]).push(c)});return G}
 const grpMain=(g,cs)=>cs.find(c=>c.n===g)||[...cs].sort((a,b)=>(b.lim||0)-(a.lim||0))[0];
 function grpInfo(g,cs){const ns=new Set(cs.map(c=>c.n)),rs=LDS.filter(r=>ns.has(r[0])),lk=k=>rs.reduce((a,r)=>a+(r[k]||0)*(FX[r[2]]||1),0),m=grpMain(g,cs),one=(k,f)=>{const v=[...new Set(cs.map(c=>c[k]).filter(Boolean))];return v.length?v.map(f).join(', '):'—'};
   const cell=(l,v,cls='')=>`<div><span>${l}</span><b class="${cls}">${v}</b></div>`;
@@ -1621,42 +1621,46 @@ function staffD(){
 `;
 }
 
-// ---- follow-up plan per customer (ແນວທາງການຕິດຕາມ) ----
+// ---- follow-up plan per customer group (ແນວທາງການຕິດຕາມ); edited from the customer list only ----
 const PLST={'1':['ປົກກະຕິ','p-ok'],'2':['ຕ້ອງຕິດຕາມພິເສດ','p-warn'],'3':['ມີຄວາມສ່ຽງ','p-bad']};
-const canPlan=c=>!!c&&(isAdmin()||[c.rm,c.head,c.coord].includes(me));
-function planBtn(c,chip){const p=c&&PLANS[c.id];if(!c)return chip?'':'—';
-  if(!p&&!canPlan(c))return chip?'':'<span class="note">—</span>';
+const grpOfName=n=>{const k=nnC(n),r=LDS.find(r=>r[0]===n)||LDS.find(r=>nnC(r[0])===k);return r&&r[14]?r[14]:n};
+const grpMembers=g=>{const ns=new Set(LDS.filter(r=>(r[14]||r[0])===g).map(r=>nnC(r[0])));ns.add(nnC(g));return CUST.filter(c=>ns.has(nnC(c.n)))};
+const canPlan=g=>isAdmin()||grpMembers(g).some(c=>[c.rm,c.head,c.coord].includes(me));
+// list cell (edit allowed) or customer-page chip (view only, shown only when a plan exists)
+function planBtn(g,chip){const p=g&&PLANS[g];if(!g)return chip?'':'—';
+  if(chip&&!p)return '';
+  if(!p&&!canPlan(g))return '<span class="note">—</span>';
   const st=p&&PLST[p.st],dot=st?`<i class="pdot ${st[1]}"></i>`:'';
-  return `<button class="pbtn${chip?' pchip':''}${p?'':' pnew'}" data-plan="${c.id}" aria-label="ແນວທາງການຕິດຕາມ ${esc(c.n)}">${p?dot+(chip?'ແນວທາງການຕິດຕາມ':'ເບິ່ງ'):'{{i:plus}}'+(chip?'ເພີ່ມແນວທາງການຕິດຕາມ':'ເພີ່ມ')}</button>`}
-let PLEDIT=false;
-function planModal(id,edit){const c=custOf(id);if(!c)return;const p=PLANS[id],can=canPlan(c);PLEDIT=!!edit&&can;
-  const hd=`<div class="mh"><div><h2>{{i:flag}}ແນວທາງການຕິດຕາມ</h2><div class="note">${esc(c.n)}</div></div><button class="x" data-close aria-label="ປິດ">×</button></div>`;
-  if(PLEDIT){const cur=p||{st:'1',tx:'',next:''};
+  return `<button class="pbtn${chip?' pchip':''}${p?'':' pnew'}" data-plan="${esc(g)}"${chip?' data-plro="1"':''} aria-label="ແນວທາງການຕິດຕາມ ${esc(g)}">${p?dot+(chip?'ແນວທາງການຕິດຕາມ':'ເບິ່ງ'):'{{i:plus}}ເພີ່ມ'}</button>`}
+function planModal(g,edit,ro){const p=PLANS[g],can=!ro&&canPlan(g),ms=grpMembers(g);
+  const hd=`<div class="mh"><div><h2>{{i:flag}}ແນວທາງການຕິດຕາມ</h2><div class="note">ກຸ່ມ: ${esc(g)}${ms.length>1?` · ${ms.length} ບໍລິສັດ`:''}</div></div><button class="x" data-close aria-label="ປິດ">×</button></div>`;
+  if(edit&&can){const cur=p||{st:'1',tx:'',next:''};
     return modal(`<div class="modal" role="dialog" aria-modal="true" aria-label="ແກ້ໄຂແນວທາງການຕິດຕາມ">${hd}<div class="mb">
       <label class="fld">ສະຖານະລູກຄ້າ<select class="inp" id="plSt">${Object.entries(PLST).map(([k,v])=>`<option value="${k}" ${cur.st===k?'selected':''}>${v[0]}</option>`).join('')}</select></label>
-      <label class="fld">ແນວທາງການຕິດຕາມ<textarea class="inp" id="plTx" rows="7" maxlength="8000" placeholder="ຂຽນແນວທາງການຕິດຕາມລູກຄ້ານີ້">${esc(cur.tx||'')}</textarea></label>
+      <label class="fld">ແນວທາງການຕິດຕາມ<textarea class="inp" id="plTx" rows="7" maxlength="8000" placeholder="ຂຽນແນວທາງການຕິດຕາມກຸ່ມລູກຄ້ານີ້">${esc(cur.tx||'')}</textarea></label>
       <label class="fld">ວັນທົບທວນຄັ້ງຕໍ່ໄປ <span class="note">(ບໍ່ບັງຄັບ)</span><input class="inp" type="date" id="plNx" value="${esc(cur.next||'')}"></label>
       <div class="err" id="plErr"></div></div>
-      <div class="mf"><button class="btn" ${p?`data-plan="${id}"`:'data-close'}>ຍົກເລີກ</button><button class="btn pri" data-plsave="${id}">{{i:check}}ບັນທຶກ</button></div></div>`)}
+      <div class="mf"><button class="btn" ${p?`data-plan="${esc(g)}"`:'data-close'}>ຍົກເລີກ</button><button class="btn pri" data-plsave="${esc(g)}">{{i:check}}ບັນທຶກ</button></div></div>`)}
   const H=p&&p.h?[...p.h].reverse():[];
   modal(`<div class="modal" role="dialog" aria-modal="true" aria-label="ແນວທາງການຕິດຕາມ">${hd}<div class="mb">
+    ${ms.length>1?`<div class="note" style="margin-bottom:8px">${ms.map(c=>esc(c.n)).join(' · ')}</div>`:''}
     ${p?`<div class="row" style="gap:8px;flex-wrap:wrap"><span class="pill ${PLST[p.st]?PLST[p.st][1]:'p-n'}">${PLST[p.st]?PLST[p.st][0]:'—'}</span>${p.next?`<span class="pill p-n">{{i:cal}}ທົບທວນຄັ້ງຕໍ່ໄປ ${fdy(p.next)}</span>`:''}</div>
       <div class="pltx">${esc(p.tx||'').replace(/\n/g,'<br>')||'<span class="note">—</span>'}</div>
       <div class="note">ອັບເດດລ່າສຸດ ໂດຍ ${SN(p.by)} · ${fdy(String(p.at).slice(0,10))}</div>
       ${H.length>1?`<div class="sec" style="margin-top:14px">ປະຫວັດການແກ້ໄຂ (${H.length})</div><div class="plh">${H.map((h,k)=>`<div class="plhi"><div class="note">${fdy(String(h.at).slice(0,10))} · ${SN(h.by)} · <span class="pill ${PLST[h.st]?PLST[h.st][1]:'p-n'}">${PLST[h.st]?PLST[h.st][0]:'—'}</span>${k===0?' <b>(ປັດຈຸບັນ)</b>':''}${h.next?` · ທົບທວນ ${fdy(h.next)}`:''}</div><div>${esc(h.tx||'').replace(/\n/g,'<br>')||'—'}</div></div>`).join('')}</div>`:''}`
     :`<div class="note">ຍັງບໍ່ມີແນວທາງການຕິດຕາມ</div>`}
-    ${can?'':'<div class="note" style="margin-top:10px">ແກ້ໄຂໄດ້ສະເພາະ ຜູ້ຮັບຜິດຊອບ, ຫົວໜ້າຄະນະ, ຜູ້ປະສານງານ ຂອງລູກຄ້ານີ້ ແລະ Admin</div>'}</div>
-    <div class="mf"><button class="btn" data-close>ປິດ</button>${can?`<button class="btn pri" data-pledit="${id}">{{i:edit}}${p?'ແກ້ໄຂ':'ເພີ່ມ'}</button>`:''}</div></div>`)}
+    ${ro?'<div class="note" style="margin-top:10px">ແກ້ໄຂໄດ້ຢູ່ໜ້າ ລາຍຊື່ລູກຄ້າທັງໝົດ</div>':can?'':'<div class="note" style="margin-top:10px">ແກ້ໄຂໄດ້ສະເພາະ ຜູ້ຮັບຜິດຊອບ, ຫົວໜ້າຄະນະ, ຜູ້ປະສານງານ ຂອງບໍລິສັດໃນກຸ່ມ ແລະ Admin</div>'}</div>
+    <div class="mf"><button class="btn" data-close>ປິດ</button>${can?`<button class="btn pri" data-pledit="${esc(g)}">{{i:edit}}${p?'ແກ້ໄຂ':'ເພີ່ມ'}</button>`:''}</div></div>`)}
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-plan],[data-pledit],[data-plsave]');if(!t)return;e.preventDefault();e.stopPropagation();
-  if(t.dataset.plan)return planModal(t.dataset.plan,false);
+  if(t.dataset.plan)return planModal(t.dataset.plan,false,!!t.dataset.plro);
   if(t.dataset.pledit)return planModal(t.dataset.pledit,true);
-  const id=t.dataset.plsave,st=document.getElementById('plSt').value,tx=document.getElementById('plTx').value.trim(),nx=document.getElementById('plNx').value,er=document.getElementById('plErr');
+  const g=t.dataset.plsave,st=document.getElementById('plSt').value,tx=document.getElementById('plTx').value.trim(),nx=document.getElementById('plNx').value,er=document.getElementById('plErr');
   if(!tx){er.textContent='ກະລຸນາຂຽນແນວທາງການຕິດຕາມ';return}
   t.disabled=true;let r;
-  if(window.APP&&APP.setPlan)r=await APP.setPlan(id,st,tx,nx);
-  else{const o=PLANS[id],en={st,tx,next:nx||null,by:me,at:new Date().toISOString()};PLANS[id]={...en,h:[...((o&&o.h)||[]),en]};r={ok:1}}
+  if(window.APP&&APP.setPlan)r=await APP.setPlan(g,st,tx,nx);
+  else{const o=PLANS[g],en={st,tx,next:nx||null,by:me,at:new Date().toISOString()};PLANS[g]={...en,h:[...((o&&o.h)||[]),en]};r={ok:1}}
   if(r.err){t.disabled=false;er.textContent=r.err;return}
-  planModal(id,false);render();toast('ບັນທຶກແນວທາງການຕິດຕາມແລ້ວ')},true);
+  planModal(g,false);render();toast('ບັນທຶກແນວທາງການຕິດຕາມແລ້ວ')},true);
 
 const cmteOf=(u,r)=>ITEMS.filter(i=>{const c=i.cust&&custOf(i.cust);return c&&((r!=='coord'&&c.head===u)||(r!=='head'&&c.coord===u))&&ownerOf(i)!==u});
 function cmte(){
@@ -1691,7 +1695,7 @@ function cust(){
   let shared='';if(S.id!=='g'){const c=custOf(S.id),P=pools(shareMap()),mine=[...P.values()].filter(p=>p.h[0]===c.n||realLD(p.h)&&(c.lds||[]).includes(p.h[1]));
     if(mine.length)shared=`<section class="panel shpan"><div class="ph"><h2>ວົງເງິນຮ່ວມ</h2><span class="note">ວົງເງິນດຽວ ຖອນໄດ້ຫຼາຍສະກຸນ ແຕ່ລວມກັນຫ້າມເກີນວົງເງິນອະນຸມັດ</span></div>${mine.map(poolCard).join('')}</section>`}
   return `<div class="crumb"><a data-go='{"v":"staff"}'>ພະນັກງານ</a>/<a data-go='{"v":"staffD","id":"${ownId}"}'>${SN(ownId)}</a>/<span>${title}</span></div>
-   <div class="head"><div><h1>${title}</h1><div class="meta">${mB(...(sub||[]),['user','ຜູ້ຮັບຜິດຊອບ: '+SN(ownId)],S.id!=='g'?planBtn(custOf(S.id),1):'')}</div>${statLine(sum(base))}</div>
+   <div class="head"><div><h1>${title}</h1><div class="meta">${mB(...(sub||[]),['user','ຜູ້ຮັບຜິດຊອບ: '+SN(ownId)],S.id!=='g'?planBtn(grpOfName(custOf(S.id).n),1):'')}</div>${statLine(sum(base))}</div>
     <div class="row">${canAssign()&&S.id!=='g'?`<button class="btn" data-dnew='${JSON.stringify({cust:S.id})}'>{{i:flag}}ມອບທິດຊີ້ນຳ</button>`:''}${ownId===me||isAdmin()?`<button class="btn pri" ${canAdd()?'':'hidden'} data-add='${JSON.stringify(S.id==='g'?{own:ownId}:{cust:S.id})}'>{{i:plus}}ເພີ່ມລາຍການ</button>`:''}${exportBtn()}</div></div>
    ${shared}<section class="panel"><div class="ph">${stSeg()}</div>${wsl.map(w=>{const g=its.filter(i=>i.ws===w.id);return `<div class="group"><div class="gh"><span class="gi">${ic(w.ic,17)}</span>${w.n}</div>
      ${itemList(w,g,{})}</div>`}).join('')||EMPTY}</section>`;
@@ -1776,14 +1780,14 @@ function cfg(only){if((cfgTab==='log'||cfgTab==='stab')&&!isAdmin())cfgTab='staf
   const lock=ad?'':`<div class="ro">{{i:lock}}ເບິ່ງໄດ້ຢ່າງດຽວ. ແກ້ໄຂໄດ້ສະເພາະ Admin.</div>`;
   let body='';
   if(tab==='cust'){
-    const SHM=shareMap(),SHP=pools(SHM),nNeed=LDS.filter(r=>r[3]===0&&r[4]&&realLD(r)&&!SHM.has(r)&&LDLINK[r[1]]!=='-'&&shCands(r).length).length,cid={},cby={};CUST.forEach(c=>{cid[c.n]=c.id;cby[c.n]=c});const cc=r=>cby[r[0]]||{};const dd=v=>v?fdy(v):'—';
+    const SHM=shareMap(),SHP=pools(SHM),nNeed=LDS.filter(r=>r[3]===0&&r[4]&&realLD(r)&&!SHM.has(r)&&LDLINK[r[1]]!=='-'&&shCands(r).length).length,cid={},cby={};CUST.forEach(c=>{const k=nnC(c.n);if(!cby[k]||c.n===k)cby[k]=c});CUST.forEach(c=>{cby[c.n]=c});const cc=r=>cby[r[0]]||cby[nnC(r[0])]||{};LDS.forEach(r=>{const c=cc(r);if(c.id)cid[r[0]]=c.id});const dd=v=>v?fdy(v):'—';
     body=`<div class="kgrid kmini cmk" id="custk">${custKpi(LDS)}</div>
       <section class="panel cursum" id="cursum">${curInner(LDS,'')}</section>
       <section class="panel"><div class="ph"><div class="row"><label class="cqw">${ic('search',15)}<input class="inp" id="cq" placeholder="ຄົ້ນຫາ" aria-label="ຄົ້ນຫາລູກຄ້າ ຫຼື LD"></label></div>
       <div class="row">${isAdmin()&&nNeed?`<span class="pill p-warn" title="LD ວົງເງິນ 0 ທີ່ມີຍອດເຫຼືອ ແຕ່ລະບົບບອກບໍ່ໄດ້ວ່າຮ່ວມກັບ LD ໃດ">ລໍຖ້າເລືອກ LD ຫຼັກ ${nNeed}</span>`:''}<button class="btn gold" ${dis} data-ldsup="1">{{i:upload}}ອັບເດດຖານຂໍ້ມູນ (LDS)</button><input type="file" id="ldsfile" accept=".xlsx,.xls" hidden></div></div>
       <div class="tw"><table class="ldt"><thead><tr><th class="num">ລ/ດ</th><th class="subj">ລາຍຊື່ລູກຄ້າແບບກຸ່ມ</th><th class="subj">ລາຍຊື່ລູກຄ້າ</th><th>Grade</th><th>ບັນຊີ LD</th><th>ສະກຸນເງິນ</th><th class="num">ວົງເງິນອະນຸມັດ</th><th class="num">ຍອດເຫຼືອໜີ້</th><th>ປະເພດເງິນກູ້</th><th class="num">ດອກເບ້ຍ</th><th class="num">ໄລຍະເວລາ</th><th>ວັນທີເຊັນສັນຍາ</th><th>ໝົດກຳນົດສັນຍາ</th><th>ຫົວໜ້າຄະນະ</th><th>ຜູ້ປະສານງານ</th><th>ຜູ້ຮັບຜິດຊອບ</th><th>ແນວທາງການຕິດຕາມ</th></tr></thead><tbody>
       ${LDS.map((r,x)=>{const c=cc(r);return `<tr ${x>=PG?'hidden ':''}data-m="1" data-crow="${esc([r[14],r[0],c.grade,r[1],r[2],r[3]!=null?fm(r[3]):'',r[4]!=null?fm(r[4]):'',r[5],r[6]!=null?(r[6]*100).toFixed(2)+'%':'',r[15],dd(r[7]),dd(r[8]),c.head?PN(c.head):'',c.coord?PN(c.coord):'',c.rm?SN(c.rm):''].join(' '))}"><td class="num note">${p2(x+1)}</td><td class="subj">${r[14]||'—'}</td><td class="subj">${cid[r[0]]?`<a style="cursor:pointer;color:var(--link)" data-go='{"v":"cust","id":"${cid[r[0]]}"}'>${r[0]}</a>`:r[0]}</td><td>${c.grade?`<span class="grd">${esc(c.grade)}</span>`:'—'}</td><td>${r[1]}</td><td>${r[2]}</td>
-        <td class="num">${apCell(r,SHM,SHP,x)}</td><td class="num">${r[4]!=null?fm(r[4]):'—'}</td><td>${r[5]||'—'}</td><td class="num">${r[6]!=null?(r[6]*100).toFixed(2)+'%':'—'}</td><td class="num">${typeof r[15]==='number'?r[15]+' ເດືອນ':(r[15]||'—')}</td><td>${dd(r[7])}</td><td>${dd(r[8])}</td><td class="nw">${c.head?PN(c.head):'—'}</td><td class="nw">${c.coord?PN(c.coord):'—'}</td><td class="nw">${c.rm?SN(c.rm):(r[9]||'—')}</td><td class="nw">${planBtn(c.id?c:null)}</td></tr>`}).join('')}</tbody></table></div><div class="pgmore" id="ldspg">${(PGN.lds=0,pgBar('lds',LDS.length))}</div></section>
+        <td class="num">${apCell(r,SHM,SHP,x)}</td><td class="num">${r[4]!=null?fm(r[4]):'—'}</td><td>${r[5]||'—'}</td><td class="num">${r[6]!=null?(r[6]*100).toFixed(2)+'%':'—'}</td><td class="num">${typeof r[15]==='number'?r[15]+' ເດືອນ':(r[15]||'—')}</td><td>${dd(r[7])}</td><td>${dd(r[8])}</td><td class="nw">${c.head?PN(c.head):'—'}</td><td class="nw">${c.coord?PN(c.coord):'—'}</td><td class="nw">${c.rm?SN(c.rm):(r[9]||'—')}</td><td class="nw">${planBtn(r[14]||r[0])}</td></tr>`}).join('')}</tbody></table></div><div class="pgmore" id="ldspg">${(PGN.lds=0,pgBar('lds',LDS.length))}</div></section>
      <section class="panel"><div class="ph"><h2>ປະຫວັດການຍ້າຍຜູ້ຮັບຜິດຊອບ</h2></div><div class="feed" style="grid-template-columns:1fr">${MOVES.map((m,x)=>`<div data-mv ${x>=20?'hidden':''}><time>${fd(m.d)}</time><b>${m.c}</b>: ${SN(m.from)} → <b>${SN(m.to)}</b> <span class="note">${mA(['sheet','ລາຍການຄ້າງ '+m.n+' ລາຍການຍ້າຍຕາມ'],['user','ໂດຍ '+SN(m.by)])}</span></div>`).join('')||'<div class="note">ຍັງບໍ່ມີການຍ້າຍ</div>'}</div><div class="pgmore" id="mvpg">${(PGN.mv=0,pgBar('mv',MOVES.length,20))}</div></section>`;
   }else if(cfgTab==='stab'){body=stabView();
   }else if(cfgTab==='log'){const acts=[...new Set(AUDIT.map(a=>a.act))],l=AUDIT.filter(a=>!LOGF||a.act===LOGF);
