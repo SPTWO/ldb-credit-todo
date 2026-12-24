@@ -1091,6 +1091,7 @@ function side(){
    ${nav({v:'dash'},`${ic('dash')}ພາບລວມ`,'',S.v==='dash')}
    ${nav({v:'custs'},`${ic('users')}ລາຍຊື່ລູກຄ້າທັງໝົດ`,'',S.v==='custs')}
    ${!STAFF.some(s=>s.id===me)?'':nav({v:'staffD',id:me},`${ic('user')}ວຽກຂອງຂ້ອຍ`,mine.open?`<span class="n bad" title="ວຽກທີ່ຍັງບໍ່ສຳເລັດ">${p2(mine.open)}</span>`:'',S.v==='staffD'&&S.id===me)}
+   ${(()=>{const l=cmteOf(me);if(!l.length)return '';const n=l.filter(open).length;return nav({v:'cmte'},`${ic('users')}ວຽກໃນຄະນະ`,n?`<span class="n" title="ວຽກທີ່ຍັງບໍ່ສຳເລັດ">${p2(n)}</span>`:'',S.v==='cmte')})()}
    ${nav({v:'ann'},`${ic('mega')}ແຈ້ງການ`,annUnread().length?`<span class="n bad">${p2(annUnread().length)}</span>`:'',S.v==='ann')}
    <div class="lbl">ໜ້າວຽກ</div>
    <div class="sub">${WS.filter(w=>w.id!==1).map(w=>w.id===15?nav({v:'ws',id:15},`${ic('calcheck',16)}ທົບທວນ`,`<span class="n">${p2(ITEMS.filter(i=>RVW.includes(i.ws)&&open(i)).length)}</span>`,S.v==='ws'&&RVW.includes(+S.id)):nav({v:'ws',id:w.id},`${ic(w.ic,16)}${w.s}`,`<span class="n">${p2(ITEMS.filter(i=>i.ws===w.id&&open(i)).length)}</span>`,S.v==='ws'&&S.id===w.id)).join('')}</div>
@@ -1333,7 +1334,7 @@ function showSkeleton(){const sd=document.getElementById('side');
    <div class="skk">${'<div class="sk"></div>'.repeat(5)}</div><div class="skr"><div class="sk"></div><div class="sk"></div></div>
    <div class="sk" style="height:220px;border-radius:18px"></div></div>`;
   const b=document.getElementById('mvbar');if(b){b.classList.remove('go');void b.offsetWidth;b.classList.add('go')}}
-function render(){rebuildTeams();side();V.innerHTML=ICN(({dash,staff,staffD,cust,custs,ws,cfg,ann})[S.v]());const h=V.querySelector('.head');if(h){let at=h;V.querySelectorAll('.head .ksec,.head .kgrid').forEach(e=>{at.after(e);at=e});tabs()}
+function render(){rebuildTeams();side();V.innerHTML=ICN(({dash,staff,staffD,cmte,cust,custs,ws,cfg,ann})[S.v]());const h=V.querySelector('.head');if(h){let at=h;V.querySelectorAll('.head .ksec,.head .kgrid').forEach(e=>{at.after(e);at=e});tabs()}
   const key=S.v+'|'+(S.id||'');motion(V,key!==LASTV);LASTV=key}
 const exportBtn=()=>isAdmin()?'<button class="btn" data-export>{{i:upload}}Export</button>':''; // export: admin only
 
@@ -1617,6 +1618,30 @@ function staffD(){
       <label class="row note"><input type="checkbox" id="fst" ${flt.stale?'checked':''}> ສະເພາະຄ້າງອັບເດດ</label></div></div>
     ${body}</section>
 `;
+}
+
+const cmteOf=u=>ITEMS.filter(i=>{const c=i.cust&&custOf(i.cust);return c&&(c.head===u||c.coord===u)&&ownerOf(i)!==u});
+function cmte(){
+  const base=cmteOf(me);let its=bySt(base);if(flt.ws)its=its.filter(i=>i.ws===+flt.ws);if(flt.stale)its=its.filter(i=>open(i)&&fresh(i)==='bad');
+  const nAp=base.filter(i=>xPend(i)&&canApprove(i)).length;let body;
+  if(mode!=='ws'){
+    const per={};its.forEach(i=>{(per[ownerOf(i)]??=[]).push(i)});
+    const keys=Object.keys(per).sort((a,b)=>per[b].filter(overdue).length-per[a].filter(overdue).length||per[b].filter(open).length-per[a].filter(open).length);
+    body=`<div class="tw"><table><thead><tr><th class="num">ລ/ດ</th><th>ຜູ້ຮັບຜິດຊອບ</th><th class="num">ລູກຄ້າ</th><th class="num">ທັງໝົດ</th><th class="num">ສຳເລັດ</th><th class="num">ຄ້າງ</th><th class="num">ເກີນ</th><th class="num">ຄ້າງອັບເດດ</th><th class="num">ລໍຖ້າອະນຸມັດ</th><th>ປະເພດວຽກ</th></tr></thead><tbody>
+     ${keys.map((k,x)=>{const g=per[k],m=sum(g),u=USER(k)||{id:k,n:SN(k)},ws=[...new Set(g.map(i=>i.ws))].map(WSid),ap=g.filter(i=>xPend(i)&&canApprove(i)).length;
+       return `<tr class="click" data-go='{"v":"staffD","id":"${k}"}'><td class="num note">${p2(x+1)}</td><td><span class="nm">${avatar(u,24)}<b>${u.n}</b></span></td><td class="num">${new Set(g.map(i=>i.cust)).size}</td>
+        <td class="num">${p2(m.tot)}</td><td class="num" style="color:var(--ok)">${p2(m.done)}</td><td class="num"><b>${p2(m.open)}</b></td><td class="num">${m.od?`<span class="pill p-bad">${p2(m.od)}</span>`:'0'}</td><td class="num">${m.stale||'0'}</td><td class="num">${ap?`<span class="pill p-warn">${p2(ap)}</span>`:'0'}</td><td><div class="chips">${ws.map(chip).join('')}</div></td></tr>`}).join('')||empty(10)}</tbody></table></div>`;
+  }else{
+    const wsl=WS.filter(w=>its.some(i=>i.ws===w.id));
+    body=wsl.map(w=>{const g=its.filter(i=>i.ws===w.id);return `<div class="group"><div class="gh"><span class="gi">${ic(w.ic,17)}</span>${w.n}</div>
+      ${itemList(w,g,{showSubj:1})}</div>`}).join('')||EMPTY;
+  }
+  return `<div class="head"><div><h1 class="nm">${ic('users',26)} ວຽກໃນຄະນະ</h1><div class="note">ວຽກຂອງລູກຄ້າທີ່ຂ້ອຍເປັນຫົວໜ້າຄະນະ ຫຼື ຜູ້ປະສານງານ (ບໍ່ລວມວຽກທີ່ຂ້ອຍຮັບຜິດຊອບເອງ)${nAp?` · <b>ລໍຖ້າຂ້ອຍອະນຸມັດ ${nAp} ລາຍການ</b>`:''}</div>${statLine(sum(base))}</div>
+     <div class="row"><div class="seg" role="group" aria-label="ມຸມມອງ"><button class="${mode!=='ws'?'on':''}" data-mode="cust">ຕາມຜູ້ຮັບຜິດຊອບ</button><button class="${mode==='ws'?'on':''}" data-mode="ws">ຕາມໜ້າວຽກ</button></div></div></div>
+   <section class="panel"><div class="ph"><div class="row">${stSeg()}
+      <select id="fws" aria-label="ໜ້າວຽກ"><option value="">ທຸກໜ້າວຽກ</option>${WS.map(w=>`<option value="${w.id}" ${flt.ws==w.id?'selected':''}>${w.s}</option>`).join('')}</select>
+      <label class="row note"><input type="checkbox" id="fst" ${flt.stale?'checked':''}> ສະເພາະຄ້າງອັບເດດ</label></div></div>
+    ${body}</section>`;
 }
 
 function cust(){
@@ -2467,7 +2492,7 @@ function pfSave(){const u=USER(PF.id),v=k=>document.getElementById('pf_'+k).valu
   renderMe();render();openProfile(PF.id);toast('ບັນທຶກໂປຣໄຟລ໌ແລ້ວ')}
 // ================= stability: paging, edit conflicts, drafts, offline, session, error log, self-test, backup =================
 const nowT=()=>{const d=new Date();return `${TODAY} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
-const pageName=()=>({dash:'ພາບລວມ',custs:'ລາຍຊື່ລູກຄ້າ',cust:'ລູກຄ້າ',cfg:'ຕັ້ງຄ່າ',staff:'ພະນັກງານ',staffD:'ພະນັກງານ',ann:'ແຈ້ງການ'})[S.v]||(S.v==='ws'?(WSid(S.id)||{}).s:S.v);
+const pageName=()=>({dash:'ພາບລວມ',custs:'ລາຍຊື່ລູກຄ້າ',cust:'ລູກຄ້າ',cfg:'ຕັ້ງຄ່າ',staff:'ພະນັກງານ',staffD:'ພະນັກງານ',cmte:'ວຽກໃນຄະນະ',ann:'ແຈ້ງການ'})[S.v]||(S.v==='ws'?(WSid(S.id)||{}).s:S.v);
 // 1. paging: long lists show 50 rows at a time
 const PGN={},PG=50;
 // page numbers instead of an endless list: PGN[key] = current page (0-based)
