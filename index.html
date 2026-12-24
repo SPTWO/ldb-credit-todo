@@ -543,7 +543,9 @@ tr.saved>td{animation:saved 1.2s var(--ease) both}
 .ddue{display:grid;gap:2px;font-size:12.5px}.ddue b{font-family:var(--f-num);font-weight:600}
 .dleft{font-size:11.5px;color:var(--muted)}.dleft.bad{color:var(--bad);font-weight:600}.dleft.warn{color:var(--warn);font-weight:600}
 @media (max-width:1100px){.drow{grid-template-columns:22px 22px minmax(0,1fr) auto;row-gap:6px}.drow .dwho,.drow>.pill{grid-column:3}.drow .ddue{grid-column:3}.drow>.btn{grid-column:4;grid-row:1}}
-.dpri button{display:inline-flex;align-items:center;gap:6px}.dpri .prio{width:18px;height:18px;font-size:10.5px}
+.dpri button{display:inline-flex;align-items:center;gap:6px}
+.dpr{display:inline-block;padding:3px 10px;border-radius:8px;font-size:12.5px;font-weight:600;line-height:1.4;white-space:nowrap;color:#3a2a2e}.dp1{background:#f38fa0}.dp2{background:#f2b29b}.dp3{background:#f5d36e}.dp4{background:#dfe1f8;color:#3b3f6b}
+.dpri button .dpr{padding:2px 8px}.dpri .prio{width:18px;height:18px;font-size:10.5px}
 .dasg{display:grid;gap:10px;margin-top:6px}.dteam{display:grid;gap:6px}.dth{display:flex;align-items:center;gap:10px;font-size:12.5px}
 .lnk{all:unset;cursor:pointer;color:var(--link);font-size:12px}
 .pchip{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;border-radius:999px;border:1px solid var(--line);font-size:12.5px;background:var(--surface);transition:background var(--d1) var(--ease),border-color var(--d1) var(--ease)}
@@ -932,7 +934,7 @@ const ALB=['ໜັງສືສະເໜີ','ບົດລາຍງານ','ເ�
 const STR=['ໜັງສືສະເໜີ','ກຳລັງຄົ້ນຄວ້າ','ກຳລັງເຮັດບົດສະເໜີ','ບົດຮອດຂະແໜງ','ບົດຮອດຝ່າຍ','ບົດຮອດ ຜອ','ເຂົ້າ CCO','ໜັງສືແຈ້ງຕອບ','ເຊັນດັດແກ້ສັນຍາ','ດັດແກ້ເງື່ອນໄຂໃນລະບົບ'];
 const WS=[
  {id:16,ic:'flag',s:'ທິດຊີ້ນຳ',n:'ວຽກທິດຊີ້ນຳ',m:'al',f:'w',c:'#c0392b',real:true,dir:true,
-   fl:[{k:'pri',l:'ບູລິມະສິດ',o:['1','2','3'],pri:1},{k:'txt',l:'ເນື້ອໃນທິດຊີ້ນຳ',long:1},{k:'by',l:'ຜູ້ມອບ',who:1}]},
+   fl:[{k:'pri',l:'ຄວາມສຳຄັນ',o:['1','2','3','4'],ol:['ດ່ວນທີ່ສຸດ','ສູງ','ປານກາງ','ທົ່ວໄປ'],pri:1},{k:'txt',l:'ເນື້ອໃນທິດຊີ້ນຳ',long:1},{k:'by',l:'ຜູ້ມອບ',who:1}]},
  {id:1,ic:'calcheck',s:'ທົບທວນປະຈຳປີ',n:'ທົບທວນປະຈຳປີ',m:'vs',f:'w',c:'#3a6fb0',stg:true,key:'ld',stages:ST7,stageAl:AL7,fl:[{k:'ld',l:'ເລກ LD',pre:'LD',al:['ເລກ LD']},{k:'cur',l:'ສະກຸນເງິນ',o:['LAK','USD','THB','CNY'],al:['ສະກຸນເງິນ']},{k:'amt',l:'ວົງເງິນ',mo:[1e9,5e10],al:['ວົງເງິນ']},{k:'bal',l:'ຍອດເຫຼືອໜີ້',mo:[1e8,4e10],al:['ຍອດເຫຼືອໜີ້']},{k:'sign',l:'ວ.ດ.ປ ເຊັນສັນຍາ',dt:[-900,-200],al:['ເຊັນສັນຍາ']},{k:'end',l:'ວ.ດ.ປ ໝົດສັນຍາ',dt:[300,2000],al:['ໝົດສັນຍາ']}]},
  {id:15,ic:'calclock',s:'ທົບທວນຊ່ວງ',n:'ທົບທວນຊ່ວງ',m:'vs',f:'w',c:'#5b5fc7',stg:true,key:'ld',stages:ST14,stageAl:AL14,fee:10,cco:8,fl:[{k:'ld',l:'ເລກ LD',pre:'LD',al:['ເລກ LD']},{k:'cur',l:'ສະກຸນເງິນ',o:['LAK','USD','THB','CNY'],al:['ສະກຸນເງິນ']},{k:'amt',l:'ວົງເງິນ',mo:[1e9,5e10],al:['ວົງເງິນ']},{k:'bal',l:'ຍອດເຫຼືອໜີ້',mo:[1e8,4e10],al:['ຍອດເຫຼືອໜີ້']},{k:'sign',l:'ວ.ດ.ປ ເຊັນສັນຍາ',dt:[-900,-200],al:['ເຊັນສັນຍາ']},{k:'end',l:'ວ.ດ.ປ ໝົດສັນຍາ',dt:[300,2000],al:['ໝົດສັນຍາ']},{k:'feePct',l:'% ຄ່າທຳນຽມ',pctf:1,grp:'fee',al:['% ຄ່າທຳນຽມ','ອັດຕາຄ່າທຳນຽມ']},{k:'feeAmt',l:'ມູນຄ່າຄ່າທຳນຽມ',mo:[5e6,5e7],grp:'fee',al:['ຈຳນວນຄ່າທຳນຽມ','ມູນຄ່າຄ່າທຳນຽມ']},{k:'feeDate',l:'ວັນທີເກັບຄ່າທຳນຽມ',dt:[-30,0],grp:'fee',al:['ວັນທີເກັບຄ່າທຳນຽມ']}]},
  {id:17,ic:'restr',s:'ປັບປຸງໂຄງສ້າງໜີ້',n:'ປັບປຸງໂຄງສ້າງໜີ້',m:'vs',f:'w',c:'#7a4fb0',stg:true,key:'ld',rs:true,real:true,stages:STR,stageAl:STR,cco:6,fl:[{k:'ld',l:'ເລກ LD',pre:'LD',al:['ເລກ LD']},{k:'cur',l:'ສະກຸນເງິນ',o:['LAK','USD','THB','CNY'],al:['ສະກຸນເງິນ']},{k:'amt',l:'ວົງເງິນ',mo:[1e9,5e10],al:['ວົງເງິນ']},{k:'bal',l:'ຍອດເຫຼືອໜີ້',mo:[1e8,4e10],al:['ຍອດເຫຼືອໜີ້']}]},
@@ -1060,7 +1062,9 @@ const stL=(w,s)=>(w&&w.stLabel&&w.stLabel[s])||s;
 const stPill=(s,w)=>`<span class="pill ${{'ສຳເລັດ':'p-ok','ພົບບັນຫາ':'p-bad','ກຳລັງດຳເນີນການ':'p-info'}[s]||'p-n'}">${{'ສຳເລັດ':'{{i:check}}','ພົບບັນຫາ':(w&&w.stLabel&&w.stLabel[s]?'{{i:undo}}':'{{i:alert}}')}[s]||''}${stL(w,s)}</span>`;
 const chip=w=>`<span class="chip">${ic(w.ic,13)}${w.s}</span>`;
 const prio=v=>v?`<span class="prio p${v}" title="ບູລິມະສິດ ${v}">${v}</span>`:'-';
-const fval=(w,i,k)=>{const x=w.fl.find(z=>z.k===k),v=i.f[k];return v==null||v===''?'-':x.pri?prio(v):x.who?SHORT(v):x.pctv?`<div class="pa">${prog(+v)}</div>`:x.mo?fm(v):x.dt?`<span class="${v<TODAY&&open(i)?'late':''}">${fd(v)}</span>`:v};
+// directives: importance level shown as a coloured label
+const DPRI={'1':'ດ່ວນທີ່ສຸດ','2':'ສູງ','3':'ປານກາງ','4':'ທົ່ວໄປ'},dprio=v=>DPRI[v]?`<span class="dpr dp${v}">${DPRI[v]}</span>`:'-';
+const fval=(w,i,k)=>{const x=w.fl.find(z=>z.k===k),v=i.f[k];return v==null||v===''?'-':x.pri?(w.dir?dprio(v):prio(v)):x.who?SHORT(v):x.pctv?`<div class="pa">${prog(+v)}</div>`:x.mo?fm(v):x.dt?`<span class="${v<TODAY&&open(i)?'late':''}">${fd(v)}</span>`:v};
 const sum=l0=>{const list=l0.filter(i=>i.st!=='ຍົກເລີກ'),tot=list.length,done=list.filter(i=>!open(i)).length;return {tot,done,open:tot-done,pct:tot?Math.round(done/tot*100):0,od:list.filter(overdue).length,stale:list.filter(i=>open(i)&&fresh(i)==='bad').length}};
 const prog=p=>`<div class="prog"><div class="tr"><i style="width:${p}%"></i></div><span>${p}%</span></div>`;
 
@@ -1125,7 +1129,7 @@ const dirSort=(a,b)=>overdue(b)-overdue(a)||(+a.f.pri)-(+b.f.pri)||a.due.localeC
 function dirPanel(){const l=ITEMS.filter(i=>w0dir(i)&&open(i)).sort(dirSort),N=6;
   const dl=i=>{const n=dayDiff(i.due,TODAY);return `<span class="dleft ${n<0?'bad':n<=3?'warn':''}">${n<0?`ເກີນ ${-n} ວັນ`:n===0?'ມື້ນີ້':`ອີກ ${n} ວັນ`}</span>`};
   return `<section class="panel dirp"><div class="ph"><h2>{{i:flag}}ທິດຊີ້ນຳຄ້າງ <span class="cnt">${p2(l.length)}</span></h2><div class="row">${canAssign()?'<button class="btn pri" data-dnew="{}">{{i:plus}}ມອບທິດຊີ້ນຳ</button>':''}<button class="btn ghost" data-go='{"v":"ws","id":16}'>ເບິ່ງທັງໝົດ{{i:arrowR}}</button></div></div>
-   <div class="dlist">${l.slice(0,N).map((i,n)=>`<div class="drow${overdue(i)?' late':''}"><span class="note dn">${n+1}</span>${prio(i.f.pri)}
+   <div class="dlist">${l.slice(0,N).map((i,n)=>`<div class="drow${overdue(i)?' late':''}"><span class="note dn">${n+1}</span>${dprio(i.f.pri)}
      <div class="dmain"><div class="dtx">${i.f.txt}</div><div class="note">${i.cust?`<a data-go='{"v":"cust","id":"${i.cust}"}'>${subjOf(i)}</a>`:'ວຽກທົ່ວໄປ'} · ມອບໂດຍ ${SHORT(i.f.by)} · ${fd(i.as)}</div></div>
      <span class="nm dwho">${avatar(USER(ownerOf(i)),24)}${SHORT(ownerOf(i))}</span>${stPill(i.st,WSid(i.ws))}
      <div class="ddue"><b>${fdy(i.due)}</b>${dl(i)}</div><button class="btn ${canEdit(i)?'pri':''}" data-upd="${i.id}">${canEdit(i)?'ອັບເດດ':'ເບິ່ງ'}</button></div>`).join('')||'<div class="empty">ບໍ່ມີທິດຊີ້ນຳຄ້າງ</div>'}</div></section>`}
@@ -1137,7 +1141,7 @@ function dirModal(keep){const c=DN.cust?custOf(DN.cust):null,links=c?ITEMS.filte
     <div class="fg"><label class="fld">ລູກຄ້າ<select id="dcust"><option value="">ວຽກທົ່ວໄປ</option>${CUST.map(x=>`<option value="${x.id}" ${x.id===DN.cust?'selected':''}>${x.n}</option>`).join('')}</select></label>
      ${c?`<label class="fld">ອ້າງອີງລາຍການວຽກເດີມ<select id="dlink"><option value="">— ບໍ່ອ້າງອີງ —</option>${links.map(i=>`<option value="${i.id}" ${+DN.link===i.id?'selected':''}>${WSid(i.ws).s} (${i.st})</option>`).join('')}</select></label>`:`<label class="fld">ຫົວຂໍ້ *<input class="inp" id="dsubj" value="${DN.subj||''}"></label>`}</div>
     <label class="fld">ເນື້ອໃນທິດຊີ້ນຳ *<textarea id="dtxt" style="min-height:76px">${DN.txt||''}</textarea></label>
-    <div class="fg"><div class="fld">ບູລິມະສິດ<div class="seg dpri" role="group" aria-label="ບູລິມະສິດ">${['1','2','3'].map(v=>`<button class="${DN.pri===v?'on':''}" data-dpri="${v}">${prio(v)}</button>`).join('')}</div></div>
+    <div class="fg"><div class="fld">ຄວາມສຳຄັນ<div class="seg dpri" role="group" aria-label="ຄວາມສຳຄັນ">${['1','2','3','4'].map(v=>`<button class="${DN.pri===v?'on':''}" data-dpri="${v}">${dprio(v)}</button>`).join('')}</div></div>
      <label class="fld">ກຳນົດສຳເລັດ *<input class="inp" type="date" id="ddue" value="${DN.due||''}"></label></div>
     <div class="fld"><span>ມອບໃຫ້ *</span><div class="msel" id="dms"><div class="msel-box">${dmsChips()}<input class="msel-in" id="dsearch" autocomplete="off" aria-label="ຄົ້ນຫາຜູ້ຮັບ"></div><div class="msel-dd" id="ddd" hidden></div></div></div>
     <div class="err" id="derr" hidden>ກະລຸນາປ້ອນ ເນື້ອໃນ, ກຳນົດສຳເລັດ, ຜູ້ຮັບ${c?'':' ແລະ ຫົວຂໍ້'}</div>
@@ -1155,7 +1159,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
     const grp='D'+Date.now(),ids=[];DN.asg.forEach(a=>{const it={id:NID(),ws:16,cust:DN.cust||null,own:a,asg:a,subj:DN.cust?null:DN.subj.trim(),st:'ຍັງບໍ່ເລີ່ມ',as:TODAY,due:DN.due,last:TODAY,grp,
       f:{pri:DN.pri,txt,by:me,link:DN.link?+DN.link:null},hist:[{t:'u',d:TODAY,by:me,st:'ຍັງບໍ່ເລີ່ມ',tx:'ມອບທິດຊີ້ນຳ: '+txt}]};ITEMS.push(it);ids.push(it.id);
       if(a!==me)NOTIFS.unshift({id:NID(),to:a,from:me,item:it.id,d:TODAY,tx:txt,kind:'d',read:false})});
-    audit('ມອບທິດຊີ້ນຳ',DN.cust?custOf(DN.cust).n:DN.subj,`ບູລິມະສິດ ${DN.pri} · ${[...DN.asg].map(SHORT).join(', ')}`);const n=DN.asg.size;DN=null;closeM();render();renderBell();flashRow(ids);toast(`ມອບທິດຊີ້ນຳແລ້ວ · ${n} ຄົນ`)}});
+    audit('ມອບທິດຊີ້ນຳ',DN.cust?custOf(DN.cust).n:DN.subj,`ຄວາມສຳຄັນ: ${DPRI[DN.pri]} · ${[...DN.asg].map(SHORT).join(', ')}`);const n=DN.asg.size;DN=null;closeM();render();renderBell();flashRow(ids);toast(`ມອບທິດຊີ້ນຳແລ້ວ · ${n} ຄົນ`)}});
 document.addEventListener('change',e=>{if(e.target.id==='dcust'&&DN){readDN();DN.cust=e.target.value;DN.link='';const c=DN.cust?custOf(DN.cust):null;if(c&&!DN.asg.size)DN.asg.add(c.rm);dirModal(true)}});
 
 // ---------- @mentions ----------
@@ -1740,7 +1744,7 @@ function delItem(id){const i=ITEMS.find(x=>x.id===+id);askConfirm(`ລຶບລ�
 // manual add: one form with every field of the chosen workstream; "save & add another" keeps the form open
 let ADDO=null;
 const addCustList=w=>{const all=isAdmin();return CUST.filter(c=>(ADDO.rm?c.rm===ADDO.rm:all||c.rm===me)).sort((a,b)=>a.n.localeCompare(b.n,'lo'))};
-function addFields(w){const fi=(x,v='')=>x.k==='ld'?`<label class="fld">${x.l}<input class="inp" data-af="ld" list="ldlist" autocomplete="off"><datalist id="ldlist"></datalist></label>`:`<label class="fld">${x.l}${x.o?`<select data-af="${x.k}"><option value="">—</option>${x.o.map(o=>`<option>${o}</option>`).join('')}</select>`:`<input class="inp${x.mo?' money':''}" data-af="${x.k}" ${x.dt?'type="date"':x.mo?'inputmode="numeric" style="text-align:right"':''} value="${v}">`}</label>`;
+function addFields(w){const fi=(x,v='')=>x.k==='ld'?`<label class="fld">${x.l}<input class="inp" data-af="ld" list="ldlist" autocomplete="off"><datalist id="ldlist"></datalist></label>`:`<label class="fld">${x.l}${x.o?`<select data-af="${x.k}"><option value="">—</option>${x.o.map((o,k)=>`<option value="${o}">${x.ol?x.ol[k]:o}</option>`).join('')}</select>`:`<input class="inp${x.mo?' money':''}" data-af="${x.k}" ${x.dt?'type="date"':x.mo?'inputmode="numeric" style="text-align:right"':''} value="${v}">`}</label>`;
   if(w.ft)return `<div class="fg"><label class="fld">% ຕື່ມຂໍ້ມູນ<input class="inp" type="number" min="0" max="100" step="5" data-af="pct"></label></div><label class="fld">ສິ່ງທີ່ຍັງຄ້າງ<textarea data-af="why" style="min-height:52px"></textarea></label>`;
   const main=w.fl.filter(x=>!x.grp),fee=w.fl.filter(x=>x.grp==='fee'),loc=w.fl.filter(x=>x.grp==='loc');
   return `<div class="fg">${main.map(x=>fi(x)).join('')}</div>${w.stg&&!w.loan?'<div class="note">ວັນຄົບກຳນົດທົບທວນ ແລະ ກຳນົດສຳເລັດ ຄິດໄລ່ອັດຕະໂນມັດຈາກ ວ.ດ.ປ ເຊັນສັນຍາ.</div>':''}${loc.length?`<div class="sec">ທີ່ຕັ້ງຫຼັກຊັບ</div><div class="fg">${loc.map(x=>fi(x)).join('')}</div>`:''}${fee.length?`<div class="sec">ຄ່າທຳນຽມ</div><div class="fg">${fee.map(x=>fi(x)).join('')}</div>`:''}`}
@@ -1894,7 +1898,7 @@ document.addEventListener('input',e=>{if(e.target.id==='mrdue'){const rd=e.targe
 let MW=null;
 function openReview(i,w,mine){const dis=mine?'':'disabled';MW=w;
   const waived=w.fee!=null&&i.stg[w.fee]==='ຍົກເວັ້ນ';
-  const inp=(x,v,extra='')=>(x.k==='feePct'||x.k==='feeAmt')?feeInp(x,v,i,w,dis,waived):`<label class="fld">${x.l}${x.o?`<select data-f="${x.k}" ${dis}>${x.o.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select>`:`<input class="inp${x.mo?' money':''}" data-f="${x.k}" value="${x.mo?fm(v||0):v??''}" ${x.dt?'type="date"':x.mo?'inputmode="numeric" style="text-align:right"':''} ${dis} ${extra}>`}</label>`;
+  const inp=(x,v,extra='')=>(x.k==='feePct'||x.k==='feeAmt')?feeInp(x,v,i,w,dis,waived):`<label class="fld">${x.l}${x.o?`<select data-f="${x.k}" ${dis}>${x.o.map((o,k)=>`<option value="${o}" ${o===v?'selected':''}>${x.ol?x.ol[k]:o}</option>`).join('')}</select>`:`<input class="inp${x.mo?' money':''}" data-f="${x.k}" value="${x.mo?fm(v||0):v??''}" ${x.dt?'type="date"':x.mo?'inputmode="numeric" style="text-align:right"':''} ${dis} ${extra}>`}</label>`;
   modal(`<div class="modal wide" role="dialog" aria-modal="true" aria-label="ອັບເດດລາຍການ">
    <div class="mh"><div><h2>${w.n}</h2><div class="mhm">${mB(['bld',subjOf(i)],['user',SN(ownerOf(i))],i.as&&['cal','ມອບໝາຍ '+fdy(i.as)],frChip(i))}</div></div><button class="x" data-close aria-label="ປິດ">×</button></div>
    <div class="mb">${isAdmin()&&ownerOf(i)!==me?'<div class="info">{{i:edit}}ທ່ານກຳລັງແກ້ໄຂໃນຖານະ Admin (ລາຍການຂອງ '+SN(ownerOf(i))+')</div>':''}${adminBlock(i,w)}${mine?'':`<div class="ro">{{i:lock}}ລາຍການນີ້ເປັນຂອງລູກຄ້າ ${SN(ownerOf(i))}. ${isLead(me)?'ທ່ານເບິ່ງ ແລະ ຂຽນຄອມເມັ້ນໄດ້ ແຕ່ແກ້ໄຂບໍ່ໄດ້.':'ທ່ານເບິ່ງໄດ້ ແຕ່ແກ້ໄຂບໍ່ໄດ້.'}</div>`}
