@@ -255,7 +255,8 @@
     const { error } = await sb.from('push_subs').upsert({ endpoint: j.endpoint, staff_id: me, sub: j, prefs: PUSH.t, ua: navigator.userAgent.slice(0, 200) });
     if (error) throw error;
   }
-  async function currentSub() { if (!pushOK()) return null; return (await sw()).pushManager.getSubscription() }
+  const sameKey = sub => { const k = sub && sub.options && sub.options.applicationServerKey; if (!k) return true; const a = new Uint8Array(k), b = b64u(VAPID); return a.length === b.length && a.every((x, i) => x === b[i]) };
+  async function currentSub() { if (!pushOK()) return null; const s = await (await sw()).pushManager.getSubscription(); return s && sameKey(s) ? s : null }
   async function pushSync() { // show the real state of this device in the profile settings
     if (!pushOK()) return;
     try {
@@ -274,7 +275,9 @@
     if (p !== 'granted') { PUSH.st = p === 'denied' ? 'off' : 'ask'; pushSave(); pushRefresh(); return toast(p === 'denied' ? 'ທ່ານກົດ Block ໄວ້ · ເປີດຄືນໄດ້ໃນການຕັ້ງຄ່າ browser' : 'ຍັງບໍ່ໄດ້ອະນຸຍາດ') }
     try {
       const r = await sw();
-      const sub = (await r.pushManager.getSubscription()) || await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID) });
+      let sub = await r.pushManager.getSubscription();
+      if (sub && !sameKey(sub)) { await sub.unsubscribe(); sub = null; } // made with another server key (e.g. the test system)
+      if (!sub) sub = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID) });
       await saveSub(sub); pushOn = true; PUSH.st = 'on'; PUSH.hide = false; pushSave(); pushRefresh(); toast('ເປີດແຈ້ງເຕືອນແລ້ວ · ກົດ "ທົດລອງສົ່ງ" ເພື່ອກວດ');
     } catch (e) { console.error(e); toast('ເປີດແຈ້ງເຕືອນບໍ່ສຳເລັດ ກະລຸນາລອງໃໝ່') }
   }

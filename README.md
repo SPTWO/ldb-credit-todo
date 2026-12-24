@@ -12,7 +12,8 @@
 |---|---|
 | `index.html` | ໜ້າຈໍທັງໝົດຂອງລະບົບ |
 | `data.js` | ເຂົ້າລະບົບ, ໂຫຼດ ແລະ ບັນທຶກຂໍ້ມູນກັບ Supabase, ອັບເດດສົດ |
-| `config.js` | ທີ່ຢູ່ຂອງ Supabase project (test ຫຼື ລະບົບແທ້) |
+| `config.js` | ທີ່ຢູ່ຂອງ Supabase ລະບົບແທ້ (ldb-todo) ທີ່ໜ້າເວັບໃຊ້ |
+| `config.test.js` | ທີ່ຢູ່ຂອງ Supabase ລະບົບທົດສອບ (ldb-todo-test); ໃຊ້ໂດຍການ ping ກັນຢຸດ |
 | `sql/` | ຕາຕະລາງ, ສິດຂອງແຕ່ລະບົດບາດ, ບັນຊີຜູ້ໃຊ້ |
 | `tools/seed_from_backup.py` | ນຳຂໍ້ມູນຈາກໄຟລ໌ backup ເຂົ້າ Supabase |
 | `vendor/` | supabase-js ແລະ SheetJS (ບໍ່ໃຊ້ CDN) |
