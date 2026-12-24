@@ -1,7 +1,7 @@
 -- Accounts: staff sign in with their employee code. Each code maps to a sign-in address
 -- that is never used for mail: <code>@staff.ldbtodo.example.com
 create or replace function code_email(p_code text) returns text language sql immutable as
-  $$ select lower(trim(p_code)) || '@staff.ldbtodo.example.com' $$;
+  $$ select regexp_replace(lower(trim(p_code)), '\s+', '.', 'g') || '@staff.ldbtodo.example.com' $$;
 
 -- create (or reset) the sign-in for one staff row; temporary password, must change at first login
 create or replace function _ensure_login(p_staff text, p_temp text) returns void

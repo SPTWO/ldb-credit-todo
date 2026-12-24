@@ -14,7 +14,7 @@
   const LAO_ERR = m => /Invalid login/i.test(m) ? 'ລະຫັດພະນັກງານ ຫຼື ລະຫັດຜ່ານບໍ່ຖືກຕ້ອງ'
     : /rate|too many/i.test(m) ? 'ລອງຫຼາຍຄັ້ງເກີນໄປ ກະລຸນາລໍຖ້າ 5 ນາທີ ແລ້ວລອງໃໝ່'
     : /fetch|network/i.test(m) ? 'ເຊື່ອມຕໍ່ລະບົບບໍ່ໄດ້ ກະລຸນາກວດອິນເຕີເນັດ' : m;
-  const email = code => String(code).trim().toLowerCase() + '@staff.ldbtodo.example.com';
+  const email = code => String(code).trim().toLowerCase().replace(/\s+/g, '.') + '@staff.ldbtodo.example.com'; // spaces in a username become dots
 
   async function myStaff() {
     const { data: { user } } = await sb.auth.getUser();
