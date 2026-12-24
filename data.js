@@ -40,15 +40,17 @@
   const itemRow = i => ({ id: i.id, ws: i.ws, cust: i.cust ?? null, own: i.own ?? null, asg: i.asg ?? null, data: i });
 
   async function load() {
-    const [staff, cust, lds, items, ws, ann, reads, notifs, meta] = await Promise.all([
+    const [staff, cust, lds, items, ws, ann, reads, notifs, meta, plans] = await Promise.all([
       all('staff', 'id,emp_code,n,team,role,active,data'), all('customers', 'id,ver,data'), all('lds', 'id,row'),
       all('items', 'id,ver,data'), all('workspaces', 'id,pos,data', 'pos'), all('ann', 'id,data'),
-      all('ann_reads', 'ann_id,staff_id', 'ann_id'), all('notifs', 'id,data,read'), all('meta', 'k,v', 'k')]);
+      all('ann_reads', 'ann_id,staff_id', 'ann_id'), all('notifs', 'id,data,read'), all('meta', 'k,v', 'k'),
+      all('cust_plans', 'cust,data', 'cust').catch(() => [])]);
     fill(STAFF, staff.filter(r => r.id !== ADMIN.id && r.active !== false).map(staffObj));
     fill(OLDSTAFF, staff.filter(r => r.id !== ADMIN.id && r.active === false).map(staffObj));
     STAFF.forEach(s => SNAP.staff.set(s.id, J(s)));
     fill(CUST, cust.map(r => r.data)); cust.forEach(r => { SNAP.cust.set(r.id, J(r.data)); SNAP.cver.set(r.id, r.ver) });
     rebuildTeams();
+    Object.keys(PLANS).forEach(k => delete PLANS[k]); (plans || []).forEach(r => PLANS[r.cust] = r.data);
     fill(LDS, lds.map(r => r.row)); SNAP.lds = J(LDS);
     Object.keys(LDX).forEach(k => delete LDX[k]); LDS.forEach(r => LDX[r[1]] = r);
     fill(ITEMS, items.map(r => r.data)); items.forEach(r => { SNAP.items.set(r.id, J(r.data)); SNAP.ver.set(r.id, r.ver) });
@@ -314,12 +316,20 @@
         const a = { ...r.data, id: r.id, reads: new Set([r.data.by]) }; ANN.unshift(a); SNAP.ann.set(a.id, J({ ...a, reads: undefined }));
         if (a.by !== me && (a.to === 'all' || a.to === (USER(me) || {}).team)) notifyOS(); soon();
       })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'cust_plans' }, p => {
+        const r = p.new; if (r && r.cust) { PLANS[r.cust] = r.data; soon() }
+      })
       .subscribe();
   }
 
   // ---------- public API used by the page ----------
   window.APP = {
     sb,
+    async setPlan(cust, st, tx, next) {
+      const { data, error } = await sb.rpc('set_plan', { p_cust: cust, p_st: st, p_tx: tx, p_next: next || null });
+      if (error) return { err: LAO_ERR(error.message) };
+      PLANS[cust] = data; return { ok: true };
+    },
     async signIn(code, pw) {
       const { error } = await sb.auth.signInWithPassword({ email: email(code), password: pw });
       if (error) return { err: LAO_ERR(error.message) };
