@@ -2825,7 +2825,27 @@ const lgIc=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${LGI[n]}</
 let LG_TEMP=''; // the temporary password just used to sign in; the new one must differ
 function showLogin(){let host=document.getElementById('login');if(host)host.remove();
   host=document.createElement('div');host.id='login';host.style.cssText='position:fixed;inset:0;z-index:500;overflow:auto;background:#eef5fc';document.body.append(host);
-  const R=host.attachShadow({mode:'open'});R.innerHTML=`<style>${LG_CSS}.lgbody{font-family:'Manrope','Noto Sans Lao',system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100%}</style><div class="lgbody">${LG_HTML}</div>`;
+// phone layout for the sign-in page: compact brand, centred title, form as a bottom sheet
+const LG_MOB=`@media(max-width:600px){
+.pg{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+header{justify-content:center;padding:calc(14px + env(safe-area-inset-top)) 20px 6px;gap:10px}
+header img{width:34px;height:34px}header b{font-size:13.5px}header span{font-size:11.5px}
+main{flex:1;display:flex;flex-direction:column;padding:0;gap:0;max-width:none}
+main>div:first-child{padding:10px 20px 20px;text-align:center;align-self:stretch}
+.ttl{font-size:25px;line-height:1.28}
+.v4 .slo,.slo{display:flex!important;flex-wrap:wrap;justify-content:center;gap:6px!important;margin:12px auto 0!important;max-width:330px}
+.v4 .slo div,.slo div{font-size:12px!important;font-weight:600;gap:5px;padding:5px 11px 5px 6px;border-radius:999px;background:rgba(255,255,255,.75);border:1px solid #d6e4f5;backdrop-filter:blur(6px)}
+.v4 .slo i,.slo i{width:20px;height:20px;border-radius:999px;border:0;box-shadow:none;background:#e8f2fc}
+.slo i svg{width:12px!important;height:12px!important}
+.card{width:100%;max-width:none;align-self:stretch;margin:auto 0 0;border-radius:28px 28px 0 0;padding:22px 22px calc(18px + env(safe-area-inset-bottom));gap:14px;border:0!important;box-shadow:0 -1px 0 #e3ebf6,0 -18px 40px -18px rgba(16,70,150,.28)!important}
+.card:before{content:"";display:block;width:40px;height:4px;border-radius:4px;background:#dbe3ee;margin:-12px auto 2px}
+.ch{gap:0}.ch img{display:none}.ch h1{font-size:22px}.ch p{font-size:13px;margin-top:2px}
+.fld{gap:6px}.inp{height:50px;font-size:16px;border-radius:14px}
+.btn{height:52px;border-radius:14px;font-size:16px}
+.sec{font-size:12px}
+footer{display:none}
+.bg{opacity:.55}}`;
+  const R=host.attachShadow({mode:'open'});R.innerHTML=`<style>${LG_CSS}${LG_MOB}.lgbody{font-family:'Manrope','Noto Sans Lao',system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100%}</style><div class="lgbody">${LG_HTML}</div>`;
   const $=id=>R.getElementById(id),err=(m,info)=>{const e=$('lgErr');e.textContent=m;e.className='lerr'+(info?' info':'');e.hidden=!m;if(m&&!info)shake()};
   const card=()=>$('lgCard'),sbtn=()=>R.querySelector('button[type=submit]');
   const shake=()=>{const c=card();c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake')};
