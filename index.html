@@ -1147,11 +1147,11 @@ function grpInfo(g,cs){const ns=new Set(cs.map(c=>c.n)),rs=LDS.filter(r=>ns.has(
   return `<div class="dgi">${cell('Grade',one('grade',x=>`<span class="grd">${esc(x)}</span>`))}${cell('ຫົວໜ້າຄະນະ',one('head',PN))}${cell('ຜູ້ປະສານງານ',one('coord',PN))}${cell('ຜູ້ຮັບຜິດຊອບ',one('rm',SN))}
     ${cell('ບໍລິສັດ / LD',cs.length+' ບໍລິສັດ · '+rs.length+' LD')}${cell('ວົງເງິນອະນຸມັດ (ທຽບເທົ່າກີບ)',fm(Math.round(lk(3))),'num')}${cell('ຍອດເຫຼືອໜີ້ (ທຽບເທົ່າກີບ)',fm(Math.round(lk(4))),'num c-warn')}</div>
     ${cs.length>1?`<div class="note dgm">${cs.map(c=>esc(c.n)).join(' · ')}</div>`:''}`}
-function dirModal(keep){const G=custGroups(),c=DN.cust?custOf(DN.cust):null,gcs=DN.grp?G[DN.grp]||[]:c?[c]:[],selV=DN.grp?(G[DN.grp]&&G[DN.grp].length>1?'ກຸ່ມ: '+DN.grp:DN.grp):c?c.n:'',gids=new Set(gcs.map(x=>x.id)),links=c?ITEMS.filter(i=>gids.has(i.cust)&&open(i)&&!w0dir(i)):[];
+function dirModal(keep){const G=custGroups(),c=DN.cust?custOf(DN.cust):null,gcs=DN.grp?G[DN.grp]||[]:c?[c]:[],selV=DN.grp?DN.grp:c?(Object.keys(G).find(g=>G[g].some(x=>x.id===c.id))||c.n):'',gids=new Set(gcs.map(x=>x.id)),links=c?ITEMS.filter(i=>gids.has(i.cust)&&open(i)&&!w0dir(i)):[];
   const team=t=>STAFF.filter(s=>inT(s,t));
   modal(`<div class="modal wide" role="dialog" aria-modal="true" aria-label="ມອບທິດຊີ້ນຳ"><div class="mh"><div><h2>{{i:flag}}ມອບທິດຊີ້ນຳ</h2><div class="note">${mA(['user','ໂດຍ '+SN(me)],['cal',fdy(TODAY)])}</div></div><button class="x" data-close aria-label="ປິດ">×</button></div>
    <div class="mb">
-    <div class="fg"><label class="fld">ກຸ່ມລູກຄ້າ ຫຼື ບໍລິສັດ<input class="inp" id="dgrp" list="dgrpl" autocomplete="off" placeholder="ພິມຄົ້ນຫາ ຫຼື ປະວ່າງ = ວຽກທົ່ວໄປ" value="${esc(selV)}"><datalist id="dgrpl">${Object.keys(G).sort((a,b)=>a.localeCompare(b,'lo')).map(g=>(G[g].length>1?`<option value="ກຸ່ມ: ${esc(g)}" label="ທັງກຸ່ມ · ${G[g].length} ບໍລິສັດ"></option>`:'')+G[g].map(x=>`<option value="${esc(x.n)}" label="${G[g].length>1?'ບໍລິສັດ · ກຸ່ມ '+esc(g):'ບໍລິສັດ'}"></option>`).join('')).join('')}</datalist></label>
+    <div class="fg"><label class="fld">ກຸ່ມລູກຄ້າ ຫຼື ບໍລິສັດ<input class="inp" id="dgrp" list="dgrpl" autocomplete="off" placeholder="ພິມຄົ້ນຫາກຸ່ມ ຫຼື ປະວ່າງ = ວຽກທົ່ວໄປ" value="${esc(selV)}"><datalist id="dgrpl">${Object.keys(G).sort((a,b)=>a.localeCompare(b,'lo')).map(g=>`<option value="${esc(g)}"${G[g].length>1?` label="${G[g].length} ບໍລິສັດ"`:''}></option>`).join('')}</datalist></label>
      <label class="fld">ຫົວຂໍ້${c?'':' *'}<input class="inp" id="dsubj" value="${esc(DN.subj||'')}"></label></div>
     ${c&&gcs.length?grpInfo(DN.grp||c.n,gcs):''}
     <label class="fld">ເນື້ອໃນທິດຊີ້ນຳ *<textarea id="dtxt" style="min-height:76px">${DN.txt||''}</textarea></label>
@@ -1174,8 +1174,8 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
       f:{pri:DN.pri,txt,by:me,link:DN.link?+DN.link:null,grp:DN.grp||null},hist:[{t:'u',d:TODAY,by:me,st:'ຍັງບໍ່ເລີ່ມ',tx:'ມອບທິດຊີ້ນຳ: '+txt}]};ITEMS.push(it);ids.push(it.id);
       if(a!==me)NOTIFS.unshift({id:NID(),to:a,from:me,item:it.id,d:TODAY,tx:txt,kind:'d',read:false})});
     audit('ມອບທິດຊີ້ນຳ',DN.cust?custOf(DN.cust).n:DN.subj,`ຄວາມສຳຄັນ: ${DPRI[DN.pri]} · ${[...DN.asg].map(SHORT).join(', ')}`);const n=DN.asg.size;DN=null;closeM();render();renderBell();flashRow(ids);toast(`ມອບທິດຊີ້ນຳແລ້ວ · ${n} ຄົນ`)}});
-document.addEventListener('change',e=>{if(e.target.id==='dgrp'&&DN){readDN();const v=e.target.value.trim(),G=custGroups(),gk=v.startsWith('ກຸ່ມ: ')?v.slice(6):null,one=!gk&&CUST.find(x=>x.n===v),cs=gk?G[gk]:null;
-  if(v&&!cs&&!one){e.target.setCustomValidity('ບໍ່ພົບກຸ່ມ ຫຼື ບໍລິສັດນີ້');e.target.reportValidity();return}e.target.setCustomValidity('');
+document.addEventListener('change',e=>{if(e.target.id==='dgrp'&&DN){readDN();const v=e.target.value.trim(),G=custGroups(),g0=v.startsWith('ກຸ່ມ: ')?v.slice(6):v,gk=G[g0]&&G[g0].length>1?g0:null,one=!gk&&(G[g0]?G[g0][0]:CUST.find(x=>x.n===v)),cs=gk?G[gk]:null;
+  if(v&&!cs&&!one){e.target.setCustomValidity('ບໍ່ພົບກຸ່ມນີ້');e.target.reportValidity();return}e.target.setCustomValidity('');
   DN.grp=cs?gk:'';DN.cust=cs?grpMain(gk,cs).id:one?one.id:'';DN.link='';const c=DN.cust?custOf(DN.cust):null;if(c&&!DN.asg.size)DN.asg.add(c.rm);dirModal(true)}});
 
 // ---------- @mentions ----------
