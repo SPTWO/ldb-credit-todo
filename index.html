@@ -2831,7 +2831,7 @@ const LG_MOB=`@media(max-width:600px){
 header{justify-content:center;padding:calc(14px + env(safe-area-inset-top)) 20px 6px;gap:10px}
 header img{width:34px;height:34px}header b{font-size:13.5px}header span{font-size:11.5px}
 main{flex:1;display:flex;flex-direction:column;padding:0;gap:0;max-width:none}
-main>div:first-child{padding:10px 20px 20px;text-align:center;align-self:stretch}
+main>div:first-child{flex:1;display:flex;flex-direction:column;justify-content:center;padding:10px 20px 22px;text-align:center;align-self:stretch}
 .ttl{font-size:25px;line-height:1.28}
 .v4 .slo,.slo{display:flex!important;flex-wrap:wrap;justify-content:center;gap:6px!important;margin:12px auto 0!important;max-width:330px}
 .v4 .slo div,.slo div{font-size:12px!important;font-weight:600;gap:5px;padding:5px 11px 5px 6px;border-radius:999px;background:rgba(255,255,255,.75);border:1px solid #d6e4f5;backdrop-filter:blur(6px)}
@@ -2844,7 +2844,8 @@ main>div:first-child{padding:10px 20px 20px;text-align:center;align-self:stretch
 .btn{height:52px;border-radius:14px;font-size:16px}
 .sec{font-size:12px}
 footer{display:none}
-.bg{opacity:.55}}`;
+.bg{opacity:.55}}
+@media(max-width:600px) and (min-height:780px){.v4 .artw{display:block!important;width:100%;max-width:300px;margin:18px auto 0;opacity:.9}.v4 .artw svg{width:100%;height:auto}}`;
   const R=host.attachShadow({mode:'open'});R.innerHTML=`<style>${LG_CSS}${LG_MOB}.lgbody{font-family:'Manrope','Noto Sans Lao',system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100%}</style><div class="lgbody">${LG_HTML}</div>`;
   const $=id=>R.getElementById(id),err=(m,info)=>{const e=$('lgErr');e.textContent=m;e.className='lerr'+(info?' info':'');e.hidden=!m;if(m&&!info)shake()};
   const card=()=>$('lgCard'),sbtn=()=>R.querySelector('button[type=submit]');
