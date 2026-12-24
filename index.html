@@ -2430,8 +2430,8 @@ function ldsDiff(nw){const oldX={},newX={},ko=ldKeys(LDS),kn=ldKeys(nw);LDS.forE
   const top=rs=>{const c={};rs.forEach(r=>c[r[9]]=(c[r[9]]||0)+1);return Object.entries(c).sort((a,b)=>b[1]-a[1])[0][0]};
   const byO={},byN={};LDS.forEach(r=>(byO[nnC(r[0])]??=[]).push(r));nw.forEach(r=>(byN[nnC(r[0])]??=[]).push(r));
   const newC=Object.keys(byN).filter(k=>!byO[k]&&!CUST.some(x=>nnC(x.n)===k)).map(k=>byN[k][0][0]),goneC=Object.keys(byO).filter(k=>!byN[k]).map(k=>byO[k][0][0]);
-  const rm=[];Object.keys(byN).forEach(k=>{const c=CUST.find(x=>nnC(x.n)===k),nr=top(byN[k]);if(c&&!c.head&&SN(c.rm)!==nr)rm.push({c,from:c.rm,to:nr,n:ITEMS.filter(i=>i.cust===c.id&&open(i)&&!i.asg).length})});
-  const newRM=[...new Set(nw.map(r=>r[9]))].filter(n=>n&&!STAFF.some(s=>s.n===n));
+  const rm=[];Object.keys(byN).forEach(k=>{const c=CUST.find(x=>nnC(x.n)===k),nr=top(byN[k]);if(c&&!c.head&&SN(c.rm)!==nr&&STAFF.some(s=>s.n===nr))rm.push({c,from:c.rm,to:nr,n:ITEMS.filter(i=>i.cust===c.id&&open(i)&&!i.asg).length})});
+  const newRM=[...new Set(nw.map(r=>r[9]))].filter(n=>n&&!STAFF.some(s=>s.n===n)&&!OLDSTAFF.some(s=>s.n===n)); // closed accounts are never re-created
   const tot=a=>a.reduce((s,r)=>s+(r[4]||0)*(FX[r[2]]||1),0);
   return {addLD,goneLD,bal,lim,newC,goneC,rm,newRM,totO:tot(LDS),totN:tot(nw)}}
 function ldsPreview(nw,file){LDNEW=nw;LDFILE=file;const D=ldsDiff(nw),cap=50,more=(l)=>l.length>cap?`<tr><td colspan="9" class="more">… ອີກ ${l.length-cap} ລາຍການ</td></tr>`:'';
@@ -2452,7 +2452,7 @@ function ldsPreview(nw,file){LDNEW=nw;LDFILE=file;const D=ldsDiff(nw),cap=50,mor
    <div class="mf"><button class="btn" data-close>ຍົກເລີກ</button><button class="btn pri" data-ldsgo="1">{{i:check}}ຢືນຢັນອັບເດດ</button></div></div>`)}
 function ldsApply(){const nw=LDNEW;if(!nw)return;const D=ldsDiff(nw);
   D.newRM.forEach(n=>{let k=STAFF.length+100;while(STAFF.some(s=>s.id==='r'+k))k++;STAFF.push({id:'r'+k,n,team:TEAMS[0]})});
-  const sid=n=>(STAFF.find(s=>s.n===n)||{}).id;
+  const sid=n=>(STAFF.find(s=>s.n===n)||OLDSTAFF.find(s=>s.n===n)||{}).id;
   D.rm.forEach(x=>{const to=sid(x.to);MOVES.unshift({d:TODAY,by:me,c:x.c.n,from:x.from,to,n:x.n});x.c.rm=to});
   const og=new Set(LDS.map(r=>nnC(r[0])));LDS.length=0;nw.forEach(r=>LDS.push(r));Object.keys(LDX).forEach(k=>delete LDX[k]);LDS.forEach(r=>LDX[r[1]]=r);
   const g={};LDS.forEach(r=>(g[nnC(r[0])]??=[]).push(r));
