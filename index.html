@@ -896,13 +896,13 @@ const OLDSTAFF=[]; // closed accounts: their names still show on old work
 const USER=id=>STAFF.find(s=>s.id===id)||(id===ADMIN.id?ADMIN:null)||OLDSTAFF.find(s=>s.id===id)||null;
 // committees (ຄະນະ) come from each customer's ຫົວໜ້າຄະນະ; a person may sit in several
 const PN=x=>x?(USER(x)||{n:x}).n:'—'; // staff id, or a plain name such as ທ່ານ ປະທານ
-const commName=h=>{if(!h)return '';const w=PN(h).replace(/^ທ່ານ\s+/,'').replace(/^ນ\.\s*/,'').split(/\s+/);return 'ຄະນະ ທ່ານ '+w[0]};
+const commName=h=>{if(!h)return '';const t=PN(h).replace(/^ທ່ານ\s+/,''),f=/^ນ\.\s*/.test(t),w=t.replace(/^ນ\.\s*/,'').split(/\s+/);return 'ຄະນະ ທ່ານ '+(f?'ນ. ':'')+w[0]};
 const commOf=c=>c&&c.head?commName(c.head):'';
 let CMC=null;function commsOf(id){if(!CMC){CMC={};CUST.forEach(c=>{const k=commOf(c);if(!k)return;[c.head,c.coord,c.rm].forEach(x=>{if(x)(CMC[x]??=new Set()).add(k)})})}const s=new Set(CMC[id]||[]),u=USER(id);if(u&&u.team)s.add(u.team);return s}
 const inT=(s,t)=>!!s&&(s.team===t||commsOf(s.id).has(t));
 const itemComm=i=>(i.cust&&commOf(custOf(i.cust)))||(USER(ownerOf(i))||{}).team||'';
 const headOK=(u,i)=>{const c=i.cust&&custOf(i.cust);return c&&c.head?(c.head===u||c.coord===u):(USER(ownerOf(i))||{}).team===(USER(u)||{}).team};
-function rebuildTeams(){CMC=null;const n={};CUST.forEach(c=>{const k=commOf(c);if(k)n[k]=(n[k]||0)+1});STAFF.forEach(x=>{if(x.team&&!(x.team in n))n[x.team]=0});TEAMS.length=0;Object.keys(n).sort((a,b)=>n[b]-n[a]).forEach(t=>TEAMS.push(t))}
+function rebuildTeams(){CMC=null;const n={};CUST.forEach(c=>{const k=commOf(c);if(k)n[k]=(n[k]||0)+1});STAFF.forEach(x=>{if(x.team&&!(x.team in n))n[x.team]=0});TEAMS.length=0;const TOP=['ຄະນະ ທ່ານ ປະທານ','ຄະນະ ທ່ານ ໄຊຍະເດດ','ຄະນະ ທ່ານ ຄອນສະໄໝ'],tp=t=>{const k=TOP.indexOf(t);return k<0?99:k};Object.keys(n).sort((a,b)=>tp(a)-tp(b)||n[b]-n[a]).forEach(t=>TEAMS.push(t))}
 const SN=id=>id?(USER(id)||{n:'?'}).n:'—';
 const isAdmin=()=>(USER(me)||{}).role==='admin';
 const canAssign=()=>['admin','head','mgmt','dir'].includes((USER(me)||{}).role);
@@ -1438,17 +1438,18 @@ function dash0(yS){
   const stN=new Map();ITEMS.forEach(i=>{if(open(i)&&fresh(i)==='bad'){const o=ownerOf(i);stN.set(o,(stN.get(o)||0)+1)}});const stS=STAFF.filter(s=>stN.get(s.id));
   const stPips=`<span class="kpips">${STAFF.map((s,k)=>`<i style="--k:${Math.round(k*Math.min(30,300/STAFF.length))}" class="${stN.get(s.id)?'bad':''}" title="${esc(s.n)}${stN.get(s.id)?` · ຄ້າງອັບເດດ ${stN.get(s.id)} ລາຍການ`:''}"></i>`).join('')}</span>`;
   const kc=(c,icn,label,val,sub,chip='',go='')=>`<${go?`button data-go='${go}'`:'div'} class="kcard" style="--kc:var(${c})"><div class="kl">${label}${chip}</div><div class="kv">${p2(val)}</div><div class="ks">${sub}</div><span class="kic">${ic(icn,30)}</span></${go?'button':'div'}>`;
-  const cnt=(w,s)=>ITEMS.filter(i=>i.ws===w.id&&ownerOf(i)===s.id&&open(i));
-  const max=Math.max(1,...WS.flatMap(w=>STAFF.map(s=>cnt(w,s).length)));
+  const MXL=TEAMS.filter(t=>CUST.some(c=>commOf(c)===t));if(!MXL.includes(MXT))MXT=MXL[0];const tIt0=ITEMS.filter(i=>itemComm(i)===MXT),tHeads=new Set(CUST.filter(c=>commOf(c)===MXT).map(c=>c.head));
+  const tst=STAFF.filter(s=>!tHeads.has(s.id)&&tIt0.some(i=>ownerOf(i)===s.id&&open(i))),tIds=new Set(tst.map(s=>s.id)),tIt=tIt0.filter(i=>tIds.has(ownerOf(i))),tm=sum(tIt);
+  const cnt=(w,s)=>tIt.filter(i=>i.ws===w.id&&ownerOf(i)===s.id&&open(i));
+  const max=Math.max(1,...WS.flatMap(w=>tst.map(s=>cnt(w,s).length)));
   const teams=[...new Set(STAFF.map(s=>s.team||''))],grp=teams.length>1;
-  let rn=0;const srow=s=>{const m=sum(ITEMS.filter(i=>ownerOf(i)===s.id));return `<tr><td class="num note">${p2(++rn)}</td><td class="wsn"><a style="cursor:pointer;color:var(--link)" data-go='{"v":"staffD","id":"${s.id}"}'>${s.n}</a></td>
+  let rn=0;const srow=s=>{const m=sum(tIt.filter(i=>ownerOf(i)===s.id));return `<tr><td class="num note">${p2(++rn)}</td><td class="wsn"><a style="cursor:pointer;color:var(--link)" data-go='{"v":"staffD","id":"${s.id}"}'>${s.n}</a></td>
      ${WS.map(w=>{const x=cnt(w,s),n=x.length;if(!n)return '<td class="z">·</td>';const od=x.some(overdue);
        return `<td class="h"><button class="hc${od?' od':''}" style="--a:${Math.round(10+42*n/max)}%" data-go='{"v":"staffD","id":"${s.id}","ws":${w.id}}' title="${s.n} · ${w.s}: ຄ້າງ ${n}${od?' (ມີເກີນກຳນົດ)':''}" aria-label="${s.n} ${w.s} ຄ້າງ ${n}">${n}</button></td>`}).join('')}
      <td class="num sep">${p2(m.tot)}</td><td class="num" style="color:var(--ok)">${p2(m.done)}</td><td class="num"><b>${p2(m.open)}</b></td><td>${prog(m.pct)}</td></tr>`};
-  if(!TEAMS.includes(MXT))MXT=TEAMS[0];const tst=STAFF.filter(s=>inT(s,MXT)),tIt=ITEMS.filter(i=>itemComm(i)===MXT),tm=sum(tIt);
   const rows=tst.map(srow).join('');
   const foot=`<tr class="foot"><td colspan="2">ວຽກຄ້າງລວມ</td>${WS.map(w=>`<td>${p2(tIt.filter(i=>i.ws===w.id&&open(i)).length)}</td>`).join('')}<td class="num sep">${p2(tm.tot)}</td><td class="num">${p2(tm.done)}</td><td class="num">${p2(tm.open)}</td><td>${prog(tm.pct)}</td></tr>`;
-  const mxTabs=`<div class="seg" role="tablist" aria-label="ເລືອກຄະນະ">${TEAMS.map(t=>`<button role="tab" aria-selected="${t===MXT}" class="${t===MXT?'on':''}" data-mxt="${esc(t)}">${t}</button>`).join('')}</div>`;
+  const mxTabs=`<div class="seg" role="tablist" aria-label="ເລືອກຄະນະ">${MXL.map(t=>`<button role="tab" aria-selected="${t===MXT}" class="${t===MXT?'on':''}" data-mxt="${esc(t)}">${t.replace(/^ຄະນະ\s+/,'')}</button>`).join('')}</div>`;
   return `<div class="head"><div class="dhd"><h1>ພາບລວມວຽກ</h1>${yS}</div><div class="row"><button class="btn" data-act="1">{{i:clock}}ກິດຈະກຳລ່າສຸດ</button>${exportBtn()}</div></div>${extPanel()}
    ${pushStrip()}${annStrip()}
    <div class="gstage"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><div class="kgrid glassk">${kc('--navy','sheet','ວຽກທັງໝົດ',all.tot,`ຍັງຄ້າງ ${all.open} ລາຍການ`)}
