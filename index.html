@@ -1149,7 +1149,7 @@ function dirModal(keep){const G=custGroups(),gcs=DN.grp?G[DN.grp]||[]:[],c=DN.cu
   const team=t=>STAFF.filter(s=>inT(s,t));
   modal(`<div class="modal wide" role="dialog" aria-modal="true" aria-label="ມອບທິດຊີ້ນຳ"><div class="mh"><div><h2>{{i:flag}}ມອບທິດຊີ້ນຳ</h2><div class="note">${mA(['user','ໂດຍ '+SN(me)],['cal',fdy(TODAY)])}</div></div><button class="x" data-close aria-label="ປິດ">×</button></div>
    <div class="mb">
-    <div class="fg"><label class="fld">ກຸ່ມລູກຄ້າ<input class="inp" id="dgrp" list="dgrpl" autocomplete="off" placeholder="ພິມຄົ້ນຫາ ຫຼື ປະວ່າງ = ວຽກທົ່ວໄປ" value="${esc(DN.grp||'')}"><datalist id="dgrpl">${Object.keys(G).sort((a,b)=>a.localeCompare(b,'lo')).map(g=>`<option value="${esc(g)}"></option>`).join('')}</datalist></label>
+    <div class="fg"><label class="fld">ກຸ່ມລູກຄ້າ<input class="inp" id="dgrp" list="dgrpl" autocomplete="off" placeholder="ພິມຄົ້ນຫາ ຫຼື ປະວ່າງ = ວຽກທົ່ວໄປ" value="${esc(DN.grp||'')}"><datalist id="dgrpl">${Object.keys(G).sort((a,b)=>a.localeCompare(b,'lo')).map(g=>`<option value="${esc(g)}"></option>`+G[g].filter(x=>x.n!==g).map(x=>`<option value="${esc(x.n)}" label="ກຸ່ມ: ${esc(g)}"></option>`).join('')).join('')}</datalist></label>
      <label class="fld">ຫົວຂໍ້${c?'':' *'}<input class="inp" id="dsubj" value="${esc(DN.subj||'')}"></label></div>
     ${c&&gcs.length?grpInfo(DN.grp,gcs):''}
     <label class="fld">ເນື້ອໃນທິດຊີ້ນຳ *<textarea id="dtxt" style="min-height:76px">${DN.txt||''}</textarea></label>
@@ -1172,7 +1172,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
       f:{pri:DN.pri,txt,by:me,link:DN.link?+DN.link:null,grp:DN.grp||null},hist:[{t:'u',d:TODAY,by:me,st:'ຍັງບໍ່ເລີ່ມ',tx:'ມອບທິດຊີ້ນຳ: '+txt}]};ITEMS.push(it);ids.push(it.id);
       if(a!==me)NOTIFS.unshift({id:NID(),to:a,from:me,item:it.id,d:TODAY,tx:txt,kind:'d',read:false})});
     audit('ມອບທິດຊີ້ນຳ',DN.cust?custOf(DN.cust).n:DN.subj,`ຄວາມສຳຄັນ: ${DPRI[DN.pri]} · ${[...DN.asg].map(SHORT).join(', ')}`);const n=DN.asg.size;DN=null;closeM();render();renderBell();flashRow(ids);toast(`ມອບທິດຊີ້ນຳແລ້ວ · ${n} ຄົນ`)}});
-document.addEventListener('change',e=>{if(e.target.id==='dgrp'&&DN){readDN();const v=e.target.value.trim(),G=custGroups(),cs=G[v];if(v&&!cs){e.target.setCustomValidity('ບໍ່ພົບກຸ່ມລູກຄ້ານີ້');e.target.reportValidity();return}e.target.setCustomValidity('');
+document.addEventListener('change',e=>{if(e.target.id==='dgrp'&&DN){readDN();let v=e.target.value.trim();const G=custGroups();if(v&&!G[v]){const g=Object.keys(G).find(k=>G[k].some(x=>x.n===v));if(g)v=g}const cs=G[v];if(v&&!cs){e.target.setCustomValidity('ບໍ່ພົບກຸ່ມລູກຄ້ານີ້');e.target.reportValidity();return}e.target.setCustomValidity('');
   DN.grp=cs?v:'';DN.cust=cs?grpMain(v,cs).id:'';DN.link='';const c=DN.cust?custOf(DN.cust):null;if(c&&!DN.asg.size)DN.asg.add(c.rm);dirModal(true)}});
 
 // ---------- @mentions ----------
