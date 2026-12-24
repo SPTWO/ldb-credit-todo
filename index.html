@@ -2776,7 +2776,7 @@ const LG_HTML=`<div class="pg v4"><div class="bg"><svg class="grid" viewBox="0 0
  <div class="sec"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11V8a6 6 0 0 1 12 0v3"></path><rect x="4" y="11" width="16" height="10" rx="2"></rect></svg><span>ສະເພາະພະນັກງານຝ່າຍສິນເຊື່ອ ທພລ ເທົ່ານັ້ນ.</span></div></div></main><footer><span>© 2026 ທະນາຄານ ພັດທະນາລາວ ຈຳກັດ</span><span>ໃຊ້ພາຍໃນເທົ່ານັ້ນ</span></footer></div>`;
 const LGI={eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',eyeoff:'<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a9.6 9.6 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>'};
 const lgIc=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${LGI[n]}</svg>`;
-const LG_TEMP='1234'; // temporary password Admin gives a new user (must be changed at first sign-in)
+let LG_TEMP=''; // the temporary password just used to sign in; the new one must differ
 function showLogin(){let host=document.getElementById('login');if(host)host.remove();
   host=document.createElement('div');host.id='login';host.style.cssText='position:fixed;inset:0;z-index:500;overflow:auto;background:#eef5fc';document.body.append(host);
   const R=host.attachShadow({mode:'open'});R.innerHTML=`<style>${LG_CSS}.lgbody{font-family:'Manrope','Noto Sans Lao',system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100%}</style><div class="lgbody">${LG_HTML}</div>`;
@@ -2799,7 +2799,7 @@ function showLogin(){let host=document.getElementById('login');if(host)host.remo
       try{$('lgRem').checked?localStorage.setItem('tt-lg-id',id):localStorage.removeItem('tt-lg-id')}catch(x){}
       return run('ກຳລັງກວດສອບ…',async()=>{const r=await APP.signIn(id,pw);
       if(r.err)return()=>{tries--;err(r.err);$('lgPw').select()};
-      if(r.mustChange)return()=>{step='new';$('lgH').textContent='ຕັ້ງລະຫັດຜ່ານໃໝ່';$('lgSub').textContent='ເຂົ້າລະບົບຄັ້ງທຳອິດ ກະລຸນາຕັ້ງລະຫັດຜ່ານຂອງທ່ານເອງ';
+      if(r.mustChange)return()=>{LG_TEMP=pw;step='new';$('lgH').textContent='ຕັ້ງລະຫັດຜ່ານໃໝ່';$('lgSub').textContent='ເຂົ້າລະບົບຄັ້ງທຳອິດ ກະລຸນາຕັ້ງລະຫັດຜ່ານຂອງທ່ານເອງ';
         $('lgForm').innerHTML=`<label class="fld">ລະຫັດຜ່ານໃໝ່<div class="pw"><input class="inp" id="lgN1" type="password" autocomplete="new-password" placeholder="ຢ່າງໜ້ອຍ 8 ຕົວ"><button type="button" data-eye aria-label="ສະແດງລະຫັດຜ່ານ">${lgIc('eye')}</button></div></label>
          <label class="fld">ຢືນຢັນລະຫັດຜ່ານໃໝ່<div class="pw"><input class="inp" id="lgN2" type="password" autocomplete="new-password" placeholder="ພິມອີກຄັ້ງ"><button type="button" data-eye aria-label="ສະແດງລະຫັດຜ່ານ">${lgIc('eye')}</button></div></label>
          <ul class="lrule" id="lgRule"><li data-r="len">ຢ່າງໜ້ອຍ 8 ຕົວ</li><li data-r="mix">ມີທັງຕົວອັກສອນ ແລະ ຕົວເລກ</li><li data-r="same">ບໍ່ຊ້ຳກັບລະຫັດຊົ່ວຄາວ</li></ul>
