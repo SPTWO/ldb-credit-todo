@@ -1620,7 +1620,8 @@ function staffD(){
     const byC={};its.filter(i=>i.cust&&i.cust!=='g').forEach(i=>{(byC[i.cust]??=[]).push(i)});
     const gen=its.filter(i=>i.cust==='g');
     const cids=new Set(Object.keys(byC));if(!filtered)assigned.forEach(c=>cids.add(String(c.id)));
-    const G={};[...cids].forEach(id=>{const c=custOf(id);if(!c)return;const k=grpOfName(c.n);const g=(G[k]??={n:k,cs:[],items:[]});g.cs.push(c);g.items.push(...(byC[id]||[]))});
+    const G={};[...cids].forEach(id=>{const c=custOf(id);if(!c)return;if(c.rm!==s.id&&(byC[id]||[]).every(i=>i.st==='ຍົກເລີກ'))return; // someone else's customer with only cancelled work: leave off
+      const k=grpOfName(c.n);const g=(G[k]??={n:k,cs:[],items:[]});g.cs.push(c);g.items.push(...(byC[id]||[]))});
     const gl=Object.values(G).map(g=>({...g,own:g.cs.some(c=>c.rm===s.id),m:sum(g.items),ld:g.cs.reduce((a,c)=>a+(+c.ld||0),0),lim:g.cs.reduce((a,c)=>a+(+c.lim||0),0)}))
       .sort((a,b)=>(!a.own)-(!b.own)||(!a.items.length)-(!b.items.length)||b.m.od-a.m.od||b.m.open-a.m.open||a.n.localeCompare(b.n));
     const aG=new Set(assigned.map(c=>grpOfName(c.n)));
