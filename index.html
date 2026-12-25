@@ -103,7 +103,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}
 th{font-weight:600;color:var(--muted);text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--surface-2);font-size:12px}
 td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
 tr:last-child td{border-bottom:0}
-tr.click{cursor:pointer}.gcar{display:inline-flex;margin-right:6px;color:var(--muted);transition:transform .18s}.ghr.op .gcar{transform:rotate(90deg)}.ghr td{background:var(--surface-2)}.gsub td.subj{padding-left:34px}.gind{color:var(--muted);margin-right:6px}.gsumm{display:flex;align-items:stretch;gap:0;padding:12px 16px;border-bottom:1px solid var(--line)}.gst{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:2px 22px;border-left:1px solid var(--line);min-width:96px}.gst:first-child{border-left:0;padding-left:4px}.gst span{font-size:12px;color:var(--muted);white-space:nowrap}.gst b{font-size:18px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.25}.gsumm .btn{margin-left:auto;align-self:center}@media(max-width:760px){.gtbl td.subj{white-space:nowrap}.gtbl .chips{flex-wrap:nowrap}.gtbl td,.gtbl th{padding-block:10px}.gsumm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 0;padding:12px}.gst{padding:2px 12px;min-width:0}.gst:nth-child(4){grid-column:1/-1;border-left:0;padding-left:4px;border-top:1px solid var(--line);padding-top:10px}.gsumm .btn{grid-column:1/-1;margin:0;justify-self:start}}tr.click:hover td{background:var(--surface-2)}
+tr.click{cursor:pointer}.updw{display:inline-flex;align-items:center;white-space:nowrap}.updok{display:inline-flex;align-items:center;gap:4px;color:var(--ok);font-weight:600;font-size:13px;margin-right:8px;white-space:nowrap}.gcar{display:inline-flex;margin-right:6px;color:var(--muted);transition:transform .18s}.ghr.op .gcar{transform:rotate(90deg)}.ghr td{background:var(--surface-2)}.gsub td.subj{padding-left:34px}.gind{color:var(--muted);margin-right:6px}.gsumm{display:flex;align-items:stretch;gap:0;padding:12px 16px;border-bottom:1px solid var(--line)}.gst{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:2px 22px;border-left:1px solid var(--line);min-width:96px}.gst:first-child{border-left:0;padding-left:4px}.gst span{font-size:12px;color:var(--muted);white-space:nowrap}.gst b{font-size:18px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.25}.gsumm .btn{margin-left:auto;align-self:center}@media(max-width:760px){.gtbl td.subj{white-space:nowrap}.gtbl .chips{flex-wrap:nowrap}.gtbl td,.gtbl th{padding-block:10px}.gsumm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 0;padding:12px}.gst{padding:2px 12px;min-width:0}.gst:nth-child(4){grid-column:1/-1;border-left:0;padding-left:4px;border-top:1px solid var(--line);padding-top:10px}.gsumm .btn{grid-column:1/-1;margin:0;justify-self:start}}tr.click:hover td{background:var(--surface-2)}
 tr.done td{color:var(--muted)}
 .num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--f-num)}
 th.num{text-align:right}
@@ -1065,6 +1065,10 @@ function fresh(i){
   if(last>=start)return 'ok';
   if(passed||last<prev)return 'bad';return 'warn';
 }
+const wkStart=()=>{const t=new Date(TODAY+'T00:00:00');return ad(-((t.getDay()+6)%7))};
+const lastU=i=>{const h=i.hist||[];for(let k=h.length-1;k>=0;k--)if(h[k].t==='u')return h[k].d>=wkStart()?h[k]:null;return null}; // this cycle's latest update
+const updDone=i=>{const w=WSid(i.ws);return open(i)&&!w.adv&&!w.dir&&!!lastU(i)};
+let EDITU=null; // item id whose latest update is being edited
 const FL={ok:'ອັບເດດແລ້ວຮອບນີ້',warn:'ຍັງບໍ່ອັບເດດ (ຍັງບໍ່ເຖິງກຳນົດ)',bad:'ຄ້າງອັບເດດ'};
 const dot=i=>{if(!open(i))return '<span class="note">—</span>';const s=fresh(i);return `<span class="dot d-${s}" title="${FL[s]}"></span>`};
 const stL=(w,s)=>(w&&w.stLabel&&w.stLabel[s])||s;
@@ -1487,7 +1491,7 @@ function itemRow(i,{showSubj=false,showOwner=false,check=false,n=''}={}){
    <td>${stPill(i.st,WSid(i.ws))}${dirBadge(i)}${xBadge(i)}${i.close&&i.close!=='ສຳເລັດຕາມປົກກະຕິ'&&i.close!==i.st&&i.close!==stL(WSid(i.ws),i.st)?` <span class="pill p-n">${i.close}</span>`:''}</td>${w.adv?`<td style="white-space:nowrap">${advLastPay(i)}</td>`:`<td style="white-space:nowrap" class="${overdue(i)?'late':''}">${w.stg?fdy(i.due):fd(i.due)}${overdue(i)?' {{i:clock}}':''}${xCount(i)}</td><td class="num">${daysLeft(i)}</td>
    <td style="white-space:nowrap">${dot(i)} <span class="note">${fd(i.last)}</span></td>`}
    <td class="note" style="min-width:180px;max-width:280px"><div class="cl2" title="${String(lastNote(i)||'').replace(/"/g,'&quot;')}">${lastNote(i)}</div></td>
-   <td><button class="btn ${mine&&open(i)?'pri':''}" data-upd="${i.id}">${mine&&open(i)?(w.adv?'ບັນທຶກຊຳລະ':'ອັບເດດ'):'ເບິ່ງ'}</button></td></tr>`;
+   <td>${mine&&updDone(i)?`<span class="updw"><span class="updok">{{i:check}}ອັບເດດແລ້ວ</span><button class="btn" data-uedit="${i.id}">ແກ້ໄຂ</button></span>`:`<button class="btn ${mine&&open(i)?'pri':''}" data-upd="${i.id}">${mine&&open(i)?(w.adv?'ບັນທຶກຊຳລະ':'ອັບເດດ'):'ເບິ່ງ'}</button>`}</td></tr>`;
 }
 // column sort like the credit tracker: 1st click ▲, 2nd ▼, 3rd back to the original order
 let SORT={k:null,dir:'asc'};
@@ -1975,7 +1979,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 })();
 
 function openItem(id){CREP=null;NOTIFS.forEach(n=>{if(n.to===me&&n.item===+id)n.read=true});renderBell();
-  const i=ITEMS.find(x=>x.id===+id),w=WSid(i.ws),mine=canEdit(i);if(w.stg)return openReview(i,w,mine);if(w.adv)return openAdv(i,w,mine);
+  const i=ITEMS.find(x=>x.id===+id),w=WSid(i.ws),mine=canEdit(i);if(w.stg){openReview(i,w,mine);return uPrefill(i,mine)}if(w.adv)return openAdv(i,w,mine);
   const lockD=w.dir&&!(i.f.by===me||isAdmin());
   const fields=w.adv?[['ld','ເລກ LD'],['cur','ສະກຸນເງິນ'],['amt','ວົງເງິນ'],['bal','ຍອດເຫຼືອໜີ້']].map(([k,l])=>`<label class="fld">${l}<input class="inp" data-f="${k}" value="${k==='amt'||k==='bal'?fm(i.f[k]||0):i.f[k]||''}" ${k==='amt'||k==='bal'?'style="text-align:right"':''} disabled></label>`).join(''):w.fl.map(x=>x.who?`<label class="fld">${x.l}<input class="inp" value="${SN(i.f[x.k])}" disabled></label>`:x.long?`<label class="fld" style="grid-column:1/-1">${x.l}<textarea data-f="${x.k}" ${mine&&!lockD?'':'disabled'} style="min-height:60px">${i.f[x.k]||''}</textarea></label>`:`<label class="fld">${x.l}${x.o?`<select data-f="${x.k}" ${mine&&!lockD?'':'disabled'}>${x.o.map(o=>`<option ${o===i.f[x.k]?'selected':''}>${o}</option>`).join('')}</select>`:`<input class="inp${x.mo?' money':''}" data-f="${x.k}" value="${x.mo?fm(i.f[x.k]??0):i.f[x.k]??''}" ${x.dt?'type="date"':x.mo?'inputmode="numeric" style="text-align:right"':''} ${mine?'':'disabled'}>`}</label>`).join('');
   modal(`<div class="modal${w.adv?' wide':''}" role="dialog" aria-modal="true" aria-label="ອັບເດດລາຍການ">
@@ -1986,6 +1990,7 @@ function openItem(id){CREP=null;NOTIFS.forEach(n=>{if(n.to===me&&n.item===+id)n.
     <label class="fld" ${mine?'':'hidden'}>ໝາຍເຫດການອັບເດດ *<textarea id="mnote" placeholder="${mine?'':''}"></textarea></label><div class="err" id="merr" hidden>ກະລຸນາຂຽນໝາຍເຫດກ່ອນບັນທຶກ</div>
     ${cmtBlock(i,w)}</div>
    <div class="mf">${isAdmin()?`<button class="btn" style="margin-right:auto;color:var(--bad)" data-idel="${i.id}">{{i:trash}}ລຶບລາຍການ</button>`:''}${canCancel(i)?`<button class="btn" ${isAdmin()?'':'style="margin-right:auto"'} data-icancel="${i.id}">${i.st==='ຍົກເລີກ'?'{{i:undo}}ເປີດວຽກຄືນ':'{{i:minus}}ຍົກເລີກວຽກ'}</button>`:''}<button class="btn" data-close>${mine?'ຍົກເລີກ':'ປິດ'}</button>${mine?`<button class="btn pri" data-save="${i.id}">{{i:save}}ບັນທຶກ</button>`:''}</div></div>`);
+  uPrefill(i,mine);
 }
 // review date is set by hand (updated for every case once a year); start = 3 months before, internal deadline = 7 days before
 function feeInp(x,v,i,w,dis,waived){const id=x.k==='feePct'?'mfeeP':'mfeeA';
@@ -2022,6 +2027,10 @@ function openReview(i,w,mine){const dis=mine?'':'disabled';MW=w;
    <div class="mf">${isAdmin()?`<button class="btn" style="margin-right:auto;color:var(--bad)" data-idel="${i.id}">{{i:trash}}ລຶບລາຍການ</button>`:''}${canCancel(i)?`<button class="btn" ${isAdmin()?'':'style="margin-right:auto"'} data-icancel="${i.id}">${i.st==='ຍົກເລີກ'?'{{i:undo}}ເປີດວຽກຄືນ':'{{i:minus}}ຍົກເລີກວຽກ'}</button>`:''}<button class="btn" data-close>${mine?'ຍົກເລີກ':'ປິດ'}</button>${mine?`<button class="btn pri" data-save="${i.id}">{{i:save}}ບັນທຶກ</button>`:''}</div></div>`);
 }
 const readStg=()=>[...document.querySelectorAll('#ov [data-stg]')].map(e=>e.value);
+function uPrefill(i,mine){const m=document.getElementById('mnote');if(!m||!mine)return;const h=lastU(i);
+  if(EDITU===i.id&&h){m.value=h.tx||'';const t=document.querySelector('#ov .mh h2');if(t)t.insertAdjacentHTML('beforeend',' <span class="pill p-n">ແກ້ໄຂອັບເດດ '+fd(h.d)+'</span>');
+    m.closest('label').insertAdjacentHTML('beforebegin','<div class="info">ກຳລັງແກ້ໄຂອັບເດດຂອງຮອບນີ້ ('+fd(h.d)+'). ບັນທຶກແລ້ວ ຈະແທນອັບເດດເກົ່າ, ບໍ່ເພີ່ມອັນໃໝ່.</div>');setTimeout(()=>m.focus(),60)}
+  else{EDITU=null;if(h&&updDone(i))m.closest('label').insertAdjacentHTML('beforebegin',`<div class="row" style="justify-content:space-between;align-items:center"><span class="updok">${ic('check',14)}ອັບເດດແລ້ວຮອບນີ້ (${fd(h.d)})</span><button class="btn" type="button" data-uedit="${i.id}">ແກ້ໄຂອັບເດດລ່າສຸດ</button></div>`)}}
 function saveItem(id){
   const i=ITEMS.find(x=>x.id===+id),mine=canEdit(i),tx=document.getElementById('mnote').value.trim();
   if(!tx){document.getElementById('merr').hidden=false;return}
@@ -2030,13 +2039,13 @@ function saveItem(id){
     if(w.ft){i.f.pct=i.f.pct===''||i.f.pct==null?null:Math.max(0,Math.min(100,Number(i.f.pct)));if(i.st==='ສຳເລັດ')i.f.pct=100}
     if(w.stg){const oldSign=i.f.sign;i.stg=readStg();if(w.doc)i.f.tr=[...document.querySelectorAll('#ov [data-tr]')].map(e=>e.checked);if(w.doc&&i.stg.length&&i.stg.every(isDone)&&open(i))i.st='ສຳເລັດ';i.close=i.st==='ສຳເລັດ'?document.getElementById('mclose').value:null;i.done=i.st==='ສຳເລັດ'?(i.done||TODAY):null;
       const rdEl=document.getElementById('mrdue');if(rdEl&&rdEl.value&&rdEl.value!==i.rdue){i.rdue=rdEl.value;i.due=revDue(i.rdue);var rdNew=1}}
-    i.last=TODAY;i.hist.push({t:'u',d:TODAY,by:me,st:i.st,tx,...(w.stg?{p:pctS(i.stg,WSid(i.ws))}:{})})}
+    const eh=EDITU===i.id&&lastU(i),ent={st:i.st,tx,...(w.stg?{p:pctS(i.stg,WSid(i.ws))}:{})};i.last=TODAY;if(eh)Object.assign(eh,ent,{ed:TODAY,eby:me});else i.hist.push({t:'u',d:TODAY,by:me,...ent})}
   else if(isLead(me))var sent=addComment(i,tx);else return;
   if(isAdmin()&&tx)adminApply(i);
   if(typeof rdNew!=='undefined'&&rdNew)i.due=revDue(i.rdue);
   if(mine){const ment=mentions(tx);ment.delete(me);ment.forEach(u=>NOTIFS.unshift({id:NID(),to:u,from:me,item:i.id,d:TODAY,tx,kind:'m',read:false}))}
   if(mine&&w0dir(i)&&i.f.by&&i.f.by!==me)NOTIFS.unshift({id:NID(),to:i.f.by,from:me,item:i.id,d:TODAY,tx,kind:i.st==='ສຳເລັດ'?'dd':'du',read:false});
-  closeM();render();renderBell();if(mine)flashRow([i.id]);toast(mine?'ບັນທຶກແລ້ວ':`ສົ່ງຄອມເມັ້ນແລ້ວ · ແຈ້ງເຕືອນ ${sent} ຄົນ`);
+  const wasEd=EDITU===i.id;EDITU=null;closeM();render();renderBell();if(mine)flashRow([i.id]);toast(mine?(wasEd?'ແກ້ໄຂອັບເດດແລ້ວ':'ບັນທຶກແລ້ວ'):`ສົ່ງຄອມເມັ້ນແລ້ວ · ແຈ້ງເຕືອນ ${sent} ຄົນ`);
 }
 function bulk(){
   modal(`<div class="modal" role="dialog" aria-modal="true" aria-label="ບໍ່ມີການປ່ຽນແປງ"><div class="mh"><h2>ບໍ່ມີການປ່ຽນແປງ · ${sel.size} ລາຍການ</h2><button class="x" data-close aria-label="ປິດ">×</button></div>
@@ -2251,11 +2260,12 @@ function doImport(){
 
 // ---------- events ----------
 document.addEventListener('click',e=>{
-  const t=e.target.closest('#zIn,#zOut,#zReset,#profBtn,#pfDel,#pfSave,[data-prof],[data-act],[data-btab],[data-nti],#addMore,[data-idel],[data-hdel],[data-cok],[data-add],[data-cadd],[data-cedit],[data-cdel],[data-sadd],[data-sedit],[data-sdel],[data-wadd],[data-wedit],[data-wdel],[data-feadd],[data-fedel],[data-restore],#addGo,#cSave,#sSave,#wSave,[data-nt],[data-cmt],#bellBtn,#bellAll,[data-sort],[data-ctab],[data-rmok],[data-go],[data-upd],[data-close],[data-save],[data-mode],[data-mock],[data-st],[data-export],[data-efmt],[data-import],[data-istep],#isample,#igo,#bulk,#bsave,#menuBtn,#themeBtn');
+  const t=e.target.closest('[data-uedit],#zIn,#zOut,#zReset,#profBtn,#pfDel,#pfSave,[data-prof],[data-act],[data-btab],[data-nti],#addMore,[data-idel],[data-hdel],[data-cok],[data-add],[data-cadd],[data-cedit],[data-cdel],[data-sadd],[data-sedit],[data-sdel],[data-wadd],[data-wedit],[data-wdel],[data-feadd],[data-fedel],[data-restore],#addGo,#cSave,#sSave,#wSave,[data-nt],[data-cmt],#bellBtn,#bellAll,[data-sort],[data-ctab],[data-rmok],[data-go],[data-upd],[data-close],[data-save],[data-mode],[data-mock],[data-st],[data-export],[data-efmt],[data-import],[data-istep],#isample,#igo,#bulk,#bsave,#menuBtn,#themeBtn');
   if(!e.target.closest('.bellw')){const bp=document.getElementById('bpanel');if(bp&&!bp.hidden){bp.hidden=true;document.getElementById('bellBtn').setAttribute('aria-expanded','false')}}
   if(!t){document.getElementById('sres').hidden=true;return}
   if(t.dataset.go){go(JSON.parse(t.dataset.go));document.getElementById('sres').hidden=true;document.getElementById('q').value=''}
-  else if(t.dataset.upd)openItem(t.dataset.upd);
+  else if(t.dataset.uedit){EDITU=+t.dataset.uedit;openItem(t.dataset.uedit)}
+  else if(t.dataset.upd){EDITU=null;openItem(t.dataset.upd)}
   else if(t.hasAttribute('data-close'))closeM();
   else if(t.dataset.save)saveItem(t.dataset.save);
   else if(t.dataset.mode){mode=t.dataset.mode;sel.clear();render()}
@@ -2591,7 +2601,7 @@ function itemCard(i,w,o){const op=open(i),late=overdue(i),f=i.f||{};
    <span class="ich"><span class="ics">${o.showSubj?subjOf(i):(f.ld||subjOf(i))}</span>${stPill(i.st,w)}</span>
    <span class="icm">${o.showOwner?`<span>${SN(ownerOf(i))}</span>`:''}${o.showSubj&&f.ld&&!w.adv?`<span>${f.ld}</span>`:''}${w.adv&&o.showSubj?`<span>${f.ld||''}</span>`:''}</span>
    <span class="ick">${key}</span>
-   <span class="icf">${when}${!w.adv&&op?`<span class="icd">${dot(i)}${fd(i.last)}</span>`:''}</span>
+   <span class="icf">${when}${!w.adv&&op?(canEdit(i)&&updDone(i)?`<span class="icd updok">{{i:check}}ອັບເດດແລ້ວ ${fd(i.last)}</span>`:`<span class="icd">${dot(i)}${fd(i.last)}</span>`):''}</span>
    ${note?`<span class="icn">${note}</span>`:''}</button>`}
 function pgRows(l,fn,key){pgSync(key,l.length);const p=pgCur(key,l.length),h=l.slice(p*PG,(p+1)*PG).map((i,x)=>fn(i,p*PG+x)).join('');if(l.length<=PG)return h;
   return h+`<tr><td colspan="99" class="more pgmore">${pgBar(key,l.length)}</td></tr>`}
