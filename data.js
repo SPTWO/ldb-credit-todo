@@ -51,7 +51,7 @@
     fill(CUST, cust.map(r => r.data)); cust.forEach(r => { SNAP.cust.set(r.id, J(r.data)); SNAP.cver.set(r.id, r.ver) });
     rebuildTeams();
     Object.keys(PLANS).forEach(k => delete PLANS[k]); (plans || []).forEach(r => PLANS[r.cust] = r.data);
-    fill(LDS, lds.map(r => r.row)); SNAP.lds = J(LDS);
+    fill(LDS, lds.map(r => r.row)); SNAP.lds = J(LDS); if (typeof applyGrp === 'function') { applyGrp(); }
     Object.keys(LDX).forEach(k => delete LDX[k]); LDS.forEach(r => LDX[r[1]] = r);
     fill(ITEMS, items.map(r => r.data)); items.forEach(r => { SNAP.items.set(r.id, J(r.data)); SNAP.ver.set(r.id, r.ver) });
     if (ws.length) fill(WS, ws.map(r => r.data));

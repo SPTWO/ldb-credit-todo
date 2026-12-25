@@ -1700,6 +1700,8 @@ function staffD(){
 
 // ---- follow-up plan per customer group (ແນວທາງການຕິດຕາມ); edited from the customer list only ----
 const PLST={'1':['ປົກກະຕິ','p-ok'],'2':['ຕ້ອງຕິດຕາມພິເສດ','p-warn'],'3':['ມີຄວາມສ່ຽງ','p-bad']};
+// customers.data.grp is a manual group that wins over the LDS file's group column (kept across LDS uploads)
+function applyGrp(){const m={};CUST.forEach(c=>{if(c.grp)m[nnC(c.n)]=c.grp});LDS.forEach(r=>{const g=m[nnC(r[0])];if(g)r[14]=g})}
 const grpOfName=n=>{const k=nnC(n),r=LDS.find(r=>r[0]===n)||LDS.find(r=>nnC(r[0])===k);return r&&r[14]?r[14]:n};
 const grpMembers=g=>{const ns=new Set(LDS.filter(r=>(r[14]||r[0])===g).map(r=>nnC(r[0])));ns.add(nnC(g));return CUST.filter(c=>ns.has(nnC(c.n)))};
 const canPlan=g=>isAdmin()||grpMembers(g).some(c=>[c.rm,c.head,c.coord].includes(me));
@@ -2535,7 +2537,7 @@ function ldsApply(){const nw=LDNEW;if(!nw)return;const D=ldsDiff(nw);
   D.newRM.forEach(n=>{let k=STAFF.length+100;while(STAFF.some(s=>s.id==='r'+k))k++;STAFF.push({id:'r'+k,n,team:TEAMS[0]})});
   const sid=n=>(STAFF.find(s=>s.n===n)||OLDSTAFF.find(s=>s.n===n)||{}).id;
   D.rm.forEach(x=>{const to=sid(x.to);MOVES.unshift({d:TODAY,by:me,c:x.c.n,from:x.from,to,n:x.n});x.c.rm=to});
-  const og=new Set(LDS.map(r=>nnC(r[0])));LDS.length=0;nw.forEach(r=>LDS.push(r));Object.keys(LDX).forEach(k=>delete LDX[k]);LDS.forEach(r=>LDX[r[1]]=r);
+  const og=new Set(LDS.map(r=>nnC(r[0])));LDS.length=0;nw.forEach(r=>LDS.push(r));applyGrp();Object.keys(LDX).forEach(k=>delete LDX[k]);LDS.forEach(r=>LDX[r[1]]=r);
   const g={};LDS.forEach(r=>(g[nnC(r[0])]??=[]).push(r));
   CUST.forEach(c=>{const rs=g[nnC(c.n)];if(!rs&&og.has(nnC(c.n)))c.gone=true;else if(c.gone)delete c.gone;if(rs){c.ld=rs.length;c.lim=rs.reduce((a,r)=>a+(r[13]??(r[3]||0)*(FX[r[2]]||1)),0)}});
   let cn=CUST.length;const nextId=()=>{let id;do id='C-'+String(++cn).padStart(3,'0');while(CUST.some(x=>x.id===id));return id};
