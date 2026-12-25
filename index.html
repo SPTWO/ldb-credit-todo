@@ -1299,7 +1299,8 @@ const sumHit=t=>{const q=SUMF.q.trim().toLowerCase();return !q||t.toLowerCase().
 function sumFilter(){const tb=document.querySelector('.sump tbody');if(!tb)return;let n=0;tb.querySelectorAll('tr[data-q]').forEach(r=>{const h=sumHit(r.dataset.q);r.hidden=!h;if(h)r.querySelector('td').textContent=p2(++n)});const e=tb.querySelector('.sumnone');if(e)e.hidden=!!n||!tb.querySelector('tr[data-q]')}
 document.addEventListener('input',e=>{if(e.target.id!=='sumQ')return;SUMF.q=e.target.value;sumFilter()});
 const ppl=l=>l.length?`<span title="${esc(l.map(PN).join(', '))}">${esc(PN(l[0]))}${l.length>1?` <span class="note">+${l.length-1}</span>`:''}</span>`:'<span class="note">—</span>';
-function sumPanel(){const inTeam=s=>!SUMF.team||inT(s,SUMF.team),st=STAFF.filter(inTeam);
+const isHeadOnly=s=>CUST.some(c=>c.head===s.id); // committee heads are not listed as staff rows
+function sumPanel(){const inTeam=s=>!SUMF.team||inT(s,SUMF.team),st=STAFF.filter(inTeam).filter(s=>!isHeadOnly(s));
   const teamSel=`<label class="sfl">${ic('filter',14)}<select id="sumTeam" aria-label="ຄະນະ"><option value="">ທຸກຄະນະ</option>${TEAMS.map(t=>`<option ${t===SUMF.team?'selected':''}>${t}</option>`).join('')}</select></label>`;
   const wsSel=SUMT==='staff'?`<label class="sfl">${ic('filter',14)}<select id="sumWs" aria-label="ໜ້າວຽກ"><option value="">ທຸກໜ້າວຽກ</option>${WS.map(w=>`<option value="${w.id}" ${String(w.id)===SUMF.ws?'selected':''}>${w.s}</option>`).join('')}</select></label>`:'';
   let tbl;
