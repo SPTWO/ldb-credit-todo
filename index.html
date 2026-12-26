@@ -2749,13 +2749,15 @@ function runTests(){const R=[],add=(g,n,r,d,ms)=>R.push({g,n,r,d,ms});const sv={
   const ba=ITEMS.filter(i=>i.due&&i.as&&i.due<i.as).length;add('ຂໍ້ມູນ','ວັນກຳນົດກ່ອນວັນມອບໝາຍ',ba?'warn':'ok',ba?ba+' ລາຍການ':'ບໍ່ມີ');
   const nt=STAFF.filter(s=>!s.team).length;add('ຂໍ້ມູນ','ພະນັກງານທີ່ບໍ່ມີຄະນະ',nt?'warn':'ok',nt?nt+' ຄົນ':'ບໍ່ມີ');
   // permissions, against the agreed role table
-  const it=ITEMS.find(x=>open(x)&&USER(ownerOf(x))&&(USER(ownerOf(x)).role||'staff')==='staff'),tm=USER(ownerOf(it)).team,ot=TEAMS.find(t=>t!==tm);
+  const it=ITEMS.find(x=>open(x)&&USER(ownerOf(x))&&(USER(ownerOf(x)).role||'staff')==='staff'&&x.cust&&(custOf(x.cust)||{}).head)||ITEMS.find(x=>open(x)&&USER(ownerOf(x))&&(USER(ownerOf(x)).role||'staff')==='staff'),tm=USER(ownerOf(it)).team,ot=TEAMS.find(t=>t!==tm);
   const EXP={dir:{add:0,cancel:0,approve:0,assign:1,admin:0,edit:0},mgmt:{add:1,cancel:1,approve:0,assign:1,admin:0,edit:0},head:{add:1,cancel:1,approve:1,assign:1,admin:0,edit:0},staff:{add:1,cancel:0,approve:0,assign:0,admin:0,edit:0},admin:{add:1,cancel:1,approve:1,assign:1,admin:1,edit:1}};
   const NM={add:'ເພີ່ມວຽກ',cancel:'ຍົກເລີກວຽກ',approve:'ອະນຸມັດເລື່ອນ',assign:'ມອບທິດຊີ້ນຳ',admin:'ລຶບ / Import / ບັນທຶກ',edit:'ແກ້ວຽກຄົນອື່ນ'};
   const tmp=[];const mk=(role,team)=>{const u={id:'__t'+tmp.length,n:'ທົດສອບ',role,team};STAFF.push(u);tmp.push(u);return u.id};
-  Object.entries(EXP).forEach(([role,e])=>{me=role==='admin'?ADMIN.id:mk(role,tm);const got={add:canAdd(),cancel:canCancel(it),approve:canApprove(it),assign:canAssign(),admin:isAdmin(),edit:canEdit(it)};
+  // heads act on their own customers only (the customer's head or coordinator), so test the head row as that person
+  const hc=(()=>{const c=it.cust&&custOf(it.cust);const u=c&&[c.coord,c.head].find(x=>x&&x!==ownerOf(it)&&(USER(x)||{}).role==='head');return u||null})();
+  Object.entries(EXP).forEach(([role,e])=>{me=role==='admin'?ADMIN.id:role==='head'&&hc?hc:mk(role,tm);const got={add:canAdd(),cancel:canCancel(it),approve:canApprove(it),assign:canAssign(),admin:isAdmin(),edit:canEdit(it)};
     const bad=Object.keys(e).filter(k=>!!got[k]!==!!e[k]);add('ສິດ',ROLE[role],bad.length?'fail':'ok',bad.length?'ບໍ່ກົງ: '+bad.map(k=>NM[k]).join(', '):'ກົງຕາມຕາຕະລາງ ('+Object.keys(e).length+' ຂໍ້)')});
-  me=mk('head',ot);add('ສິດ','ຄະນະຂະແໜງ ທີມອື່ນ ອະນຸມັດ ແລະ ຍົກເລີກບໍ່ໄດ້',!canApprove(it)&&!canCancel(it)?'ok':'fail',!canApprove(it)&&!canCancel(it)?'ຖືກຕ້ອງ':'ຍັງເຮັດໄດ້');
+  me=mk('head',ot);add('ສິດ','ຫົວໜ້າຄະນະອື່ນ ອະນຸມັດ ແລະ ຍົກເລີກບໍ່ໄດ້',!canApprove(it)&&!canCancel(it)?'ok':'fail',!canApprove(it)&&!canCancel(it)?'ຖືກຕ້ອງ':'ຍັງເຮັດໄດ້');
   tmp.forEach(u=>STAFF.splice(STAFF.indexOf(u),1));me=sv.me;
   // concurrent edits and drafts
   const v0=it.v;OPENV={id:it.id,v:it.v||0};it.v=(it.v||0)+1;const c1=hasConflict(it);it.v=v0;const c2=hasConflict(it);OPENV=null;
