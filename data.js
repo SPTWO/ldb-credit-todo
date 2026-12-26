@@ -260,9 +260,13 @@
   async function pushSync() { // show the real state of this device in the profile settings
     if (!pushOK()) return;
     try {
-      const sub = await currentSub();
+      let sub = await currentSub();
       if (Notification.permission === 'denied') PUSH.st = 'off';
-      else if (sub && Notification.permission === 'granted') { await saveSub(sub); PUSH.st = 'on'; pushOn = true }
+      else if (Notification.permission === 'granted' && (sub || PUSH.st === 'on')) {
+        // this device allowed notifications before: link it to whoever signed in, re-subscribing if the phone dropped it
+        if (!sub) { const r = await sw(), old = await r.pushManager.getSubscription(); if (old) await old.unsubscribe(); sub = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID) }) }
+        await saveSub(sub); PUSH.st = 'on'; PUSH.hide = false; pushOn = true; if (typeof pushRefresh === 'function') pushRefresh();
+      }
       else if (PUSH.st === 'on') PUSH.st = 'ask';
       pushSave();
     } catch (e) { console.warn('push sync', e) }
@@ -281,8 +285,9 @@
       await saveSub(sub); pushOn = true; PUSH.st = 'on'; PUSH.hide = false; pushSave(); pushRefresh(); toast('ເປີດແຈ້ງເຕືອນແລ້ວ · ກົດ "ທົດລອງສົ່ງ" ເພື່ອກວດ');
     } catch (e) { console.error(e); toast('ເປີດແຈ້ງເຕືອນບໍ່ສຳເລັດ ກະລຸນາລອງໃໝ່') }
   }
+  // quiet = signing out: stop sending to this device but keep its permission, so the next sign-in turns notifications back on by itself
   async function pushDisable(quiet) {
-    try { const sub = await currentSub(); if (sub) { await sb.from('push_subs').delete().eq('endpoint', sub.endpoint); await sub.unsubscribe() } } catch (e) { console.warn(e) }
+    try { const sub = await currentSub(); if (sub) { await sb.from('push_subs').delete().eq('endpoint', sub.endpoint); if (!quiet) await sub.unsubscribe() } } catch (e) { console.warn(e) }
     pushOn = false; if (quiet) return; PUSH.st = 'ask'; PUSH.hide = true; pushSave(); pushRefresh(); toast('ປິດແຈ້ງເຕືອນໃນເຄື່ອງນີ້ແລ້ວ');
   }
   async function pushPrefs() { try { const sub = await currentSub(); if (sub) await sb.from('push_subs').update({ prefs: PUSH.t }).eq('endpoint', sub.endpoint) } catch (e) { console.warn(e) } }
@@ -354,6 +359,7 @@
       if (!chan) live();
       pushSync();
       renderMe(); renderBell(); go({ v: 'dash' });
+      if (window.bootDone) window.bootDone();
     },
     async signOut() { await pushDisable(true); started = false; if (chan) { await sb.removeChannel(chan); chan = null } await sb.auth.signOut(); me0 = null },
     persist,
@@ -368,7 +374,9 @@
   addEventListener('beforeunload', e => { if (started && APP.pending()) { persist(); e.preventDefault(); e.returnValue = '' } });
 
   // auto sign-out after 30 min without use, on computers only (shared PCs); phones keep the session so Push keeps working
-  const IDLE = 30 * 60e3, ACT = 'tt-act', onPC = () => !matchMedia('(max-width:760px)').matches && !standalone;
+  // phones and tablets (by device, not screen width) stay signed in until the user signs out
+  const mobileDev = standalone || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) || (matchMedia('(pointer:coarse)').matches && !matchMedia('(hover:hover)').matches);
+  const IDLE = 30 * 60e3, ACT = 'tt-act', onPC = () => !mobileDev;
   const lastAct = () => { try { return +localStorage.getItem(ACT) || 0 } catch (e) { return 0 } };
   let actT = 0; const touch = () => { const n = Date.now(); if (n - actT < 15e3) return; actT = n; try { localStorage.setItem(ACT, n) } catch (e) {} };
   ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => addEventListener(ev, touch, { passive: true, capture: true }));
