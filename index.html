@@ -531,6 +531,7 @@ tr.saved>td{animation:saved 1.2s var(--ease) both}
 .xprev{display:grid;gap:8px;min-width:0}
 .paper .psec{font-weight:700;font-size:11.5px;margin:12px 0 5px}.paper td.num,.paper th.num{text-align:right}.paper td.wrap{min-width:180px}.paper td.more{text-align:center;color:var(--muted)}
 .paper td{white-space:nowrap}.paper td.wrap{white-space:normal}
+.paper table.xl{table-layout:fixed;min-width:1040px}.paper table.xl td{white-space:normal;overflow-wrap:anywhere;vertical-align:top}.paper table.xl td.num,.paper table.xl td.nw{white-space:nowrap;overflow-wrap:normal}.paper table.xl td.wrap{min-width:0}
 @media (max-width:900px){.xgrid{grid-template-columns:1fr}.xside{position:static}.modal.xwide{width:100%}}
 
 /* directives */
@@ -2123,7 +2124,24 @@ function bulk(){
 }
 
 // ---------- export ----------
-const EXP={type:'period',per:'month',from:'',to:'',team:'all',staff:'all',ws:'all',fmt:'pdf',off:null,offWs:null};
+const EXP={type:'period',per:'month',from:'',to:'',team:'all',staff:'all',ws:'all',st:'all',fmt:'pdf',off:null,offWs:null};
+// status filter for item lists (workstream and staff reports)
+const XST={all:'ທຸກສະຖານະ',open:'ຍັງບໍ່ສຳເລັດ (ຄ້າງ)',od:'ເກີນກຳນົດ',stale:'ຄ້າງອັບເດດ',done:'ສຳເລັດແລ້ວ'};
+const stOK=i=>EXP.st==='all'||(EXP.st==='open'?open(i):EXP.st==='od'?overdue(i):EXP.st==='stale'?open(i)&&fresh(i)==='bad':!open(i));
+const xStF=l=>(EXP.type==='ws'||EXP.type==='staff')?l.filter(stOK):l;
+// PDF column widths sized from the content: one-line columns (numbers, dates, codes) get exactly what they need,
+// the rest of the A4 width goes to text columns by how long their text is, so long text wraps inside its own column
+const hwOf=c=>Math.max(...xTxt(c.h).split(/\s+/).map(xLen),3);
+const xTxt=v=>String(v==null?'':v).replace(/<[^>]*>/g,'');
+function colg(spec,rows){if(EXP.fmt!=='pdf')return '';const W=270,ch=1.5,pad=2.4;
+  const L=spec.map((c,j)=>{const ls=rows.map(r=>xLen(xTxt(r[j]))).sort((a,b)=>a-b),hw=Math.max(...xTxt(c.h).split(/\s+/).map(xLen),3);
+    return c.nw?Math.max(ls[ls.length-1]||1,3)*ch+pad:null});
+  const fix=L.reduce((a,x)=>a+(x||0),0),rest=Math.max(W-fix,W*.35);
+  const tw=spec.map((c,j)=>{if(c.nw)return 0;const ls=rows.map(r=>xLen(xTxt(r[j]))).sort((a,b)=>a-b),p=ls[Math.floor(ls.length*.92)]||0;return Math.min(Math.max(Math.pow(p,.8),Math.min(p,13),Math.min(hwOf(c),9),7),60)});
+  const ts=tw.reduce((a,b)=>a+b,0)||1,mm=spec.map((c,j)=>c.nw?L[j]:rest*tw[j]/ts),tot=mm.reduce((a,b)=>a+b,0);
+  return `<colgroup>${mm.map(x=>`<col style="width:${(x*100/tot).toFixed(2)}%">`).join('')}</colgroup>`}
+const xCls=c=>['pct','left'].includes(c[0])||(c[2]&&c[2].mo)?'num':['due','last','grade','st'].includes(c[0])||(c[2]&&(c[2].dt||c[2].k==='ld'||c[2].k==='cur'))?'nw':'wrap';
+const xlT=()=>EXP.fmt==='pdf'?' class="xl"':'';
 const XTYPES={dash:['dash','ລາຍງານ Dashboard','ພາບລວມ ຕົວເລກສຳຄັນ ແລະ ກຣາຟ ໃນໜ້າດຽວ','pdf'],period:['calcheck','ລາຍງານປະຈຳໄລຍະ','ສະຫຼຸບຄວາມຄືບໜ້າ ທຽບກັບໄລຍະກ່ອນ','pdf'],staff:['users','ລາຍງານຕາມພະນັກງານ','ວຽກ, ສຳເລັດ ແລະ ເກີນກຳນົດ ຂອງແຕ່ລະຄົນ','pdf'],od:['alert','ລາຍງານວຽກເກີນກຳນົດ','ລາຍການທີ່ຕ້ອງຕິດຕາມ ຮຽງຕາມມື້ທີ່ເກີນ','xlsx'],ws:['folder','ລາຍງານຕາມໜ້າວຽກ','ລາຍລະອຽດ ພ້ອມຖັນສະເພາະຂອງໜ້າວຽກ','xlsx']};
 const isoD=d=>d.toISOString().slice(0,10),addD=(s,n)=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return isoD(d)};
 function expRange(){const t=new Date(TODAY+'T00:00:00Z'),y=t.getUTCFullYear(),m=t.getUTCMonth();let a,b;
@@ -2145,7 +2163,7 @@ function expVal(i,k){if(k==='subj')return subjOf(i);if(k==='grp')return i.cust&&
   if(k==='last')return i.last?fdy(i.last):'—';if(k==='note')return lastNote(i);
   const w=WSid(i.ws),x=w.fl.find(z=>'f:'+z.k===k),v=i.f[x.k];return v==null||v===''?'—':x.mo?fm(v):x.dt?fdy(v):v}
 const pctOf=i=>{const w=WSid(i.ws);if(w.stg&&i.stg)return pctS(i.stg,w);const v=i.f&&i.f.pct;return v!=null&&v!==''?+v:open(i)?null:100};
-function expInit(){EXP.team='all';EXP.staff='all';EXP.ws='all';
+function expInit(){EXP.team='all';EXP.staff='all';EXP.ws='all';EXP.st='all';
   if(S.v==='ws'){EXP.type='ws';EXP.ws=String(S.id)}else if(S.v==='staffD'){EXP.type='staff';EXP.staff=S.id}else EXP.type='dash';EXP.fmt=XTYPES[EXP.type][3]}
 function withItems(l,fn){const keep=ITEMS.slice();ITEMS.length=0;ITEMS.push(...l);try{return fn()}finally{ITEMS.length=0;ITEMS.push(...keep)}}
 function exportModal(keep){
@@ -2155,7 +2173,7 @@ function exportModal(keep){
   const dl=(v,p,good)=>{const d=v-p;if(!d)return '<small class="xd">= ໄລຍະກ່ອນ</small>';const up=d>0;return `<small class="xd ${(up===good)?'g':'b'}">${up?'▲':'▼'} ${Math.abs(d)} ທຽບໄລຍະກ່ອນ</small>`};
   const F={pdf:['file','PDF','A4 ແນວນອນ, ສັ່ງພິມ ຫຼື ບັນທຶກເປັນ PDF'],xlsx:['sheet','Excel','ກັ່ນຕອງ ແລະ ແກ້ຕໍ່ໄດ້, ໃຊ້ຕິດຕາມ']};if(!F[EXP.fmt])EXP.fmt='xlsx';
   const T=XTYPES[EXP.type],wsN=EXP.ws!=='all'?WSid(+EXP.ws).s:'',ttl=EXP.type==='ws'&&wsN?'ລາຍງານວຽກ'+(/^[A-Za-z]/.test(wsN)?' ':'')+wsN:T[1],lim=EXP.fmt==='pdf'?1e9:8,perTxt=`${PERN[EXP.per]} · ${fdy(R.a)} – ${fdy(R.b)}`;
-  const fl=[EXP.team!=='all'&&EXP.team,EXP.staff!=='all'&&SN(EXP.staff),EXP.ws!=='all'&&WSid(+EXP.ws).s].filter(Boolean).join(' · ')||'ທຸກຄະນະ, ທຸກໜ້າວຽກ';
+  const fl=[EXP.team!=='all'&&EXP.team,EXP.staff!=='all'&&SN(EXP.staff),EXP.ws!=='all'&&WSid(+EXP.ws).s,EXP.st!=='all'&&(EXP.type==='ws'||EXP.type==='staff')&&XST[EXP.st]].filter(Boolean).join(' · ')||'ທຸກຄະນະ, ທຸກໜ້າວຽກ';
   const kv=(l,v,s='',c='')=>`<div class="xk ${c}"><span>${l}</span><b>${v}</b>${s}</div>`;
   const head=`<div class="ph2"><img src="${LOGO}" alt=""><div style="flex:1"><b style="font-size:13px">${ttl} — ຝ່າຍສິນເຊື່ອ</b><div>${mA([null,EXP.type==='od'?'ສະຖານະ ນະ ວັນທີ '+fdy(TODAY):'ໄລຍະ: '+perTxt],[null,fl])}</div></div><div style="text-align:right">ວັນທີ ${fdy(TODAY)}<br>ໂດຍ: ${SN(me)}</div></div>`;
   let body='',cnt=L,side='';
@@ -2195,7 +2213,7 @@ function exportModal(keep){
     const dn=base.filter(i=>inR(i.done,R.a,R.b)).sort((a,b)=>b.done.localeCompare(a.done));cnt=dn.length;
     body=`<div class="xkk">${kv('ວຽກໃໝ່ໃນໄລຍະ',p2(per.nw),dl(per.nw,per.pnw,true))}${kv('ສຳເລັດໃນໄລຍະ',p2(per.dn),dl(per.dn,per.pdn,true),'ok')}${kv('ຄ້າງທັງໝົດ',p2(per.op))}${kv('ເກີນກຳນົດ',p2(per.od),'',per.od?'bad':'')}</div>
      <div class="xsec">ສະຫຼຸບຕາມໜ້າວຽກ</div><table>${sth('ໜ້າວຽກ')}<tbody>${byWs.map(x=>stRow(x.w.s,x.l)).join('')}${stRow('<b>ລວມ</b>',base,' class="xtot"')}</tbody></table>
-     <div class="xsec">ວຽກທີ່ສຳເລັດໃນໄລຍະ (${dn.length})</div><table><thead><tr><th>ລ/ດ</th><th>ລູກຄ້າ / ຫົວຂໍ້</th><th>ໜ້າວຽກ</th><th>ຜູ້ຮັບຜິດຊອບ</th><th>ວັນທີສຳເລັດ</th></tr></thead><tbody>${dn.slice(0,lim).map((i,n)=>`<tr><td>${n+1}</td><td>${subjOf(i)}</td><td>${WSid(i.ws).s}</td><td>${SN(ownerOf(i))}</td><td>${fdy(i.done)}</td></tr>`).join('')||'<tr><td colspan="5" class="more">ບໍ່ມີວຽກສຳເລັດໃນໄລຍະນີ້</td></tr>'}${dn.length>lim?`<tr><td colspan="5" class="more">… ອີກ ${dn.length-lim} ລາຍການ</td></tr>`:''}</tbody></table>`}
+     <div class="xsec">ວຽກທີ່ສຳເລັດໃນໄລຍະ (${dn.length})</div><table${xlT()}>${colg([{h:'ລ/ດ',nw:1},{h:'ລູກຄ້າ'},{h:'ໜ້າວຽກ'},{h:'ຜູ້ຮັບຜິດຊອບ'},{h:'ວັນທີສຳເລັດ',nw:1}],dn.slice(0,lim).map((i,n)=>[n+1,subjOf(i),WSid(i.ws).s,SN(ownerOf(i)),fdy(i.done)]))}<thead><tr><th>ລ/ດ</th><th>ລູກຄ້າ / ຫົວຂໍ້</th><th>ໜ້າວຽກ</th><th>ຜູ້ຮັບຜິດຊອບ</th><th>ວັນທີສຳເລັດ</th></tr></thead><tbody>${dn.slice(0,lim).map((i,n)=>`<tr><td>${n+1}</td><td class="wrap">${subjOf(i)}</td><td class="wrap">${WSid(i.ws).s}</td><td class="wrap">${SN(ownerOf(i))}</td><td class="nw">${fdy(i.done)}</td></tr>`).join('')||'<tr><td colspan="5" class="more">ບໍ່ມີວຽກສຳເລັດໃນໄລຍະນີ້</td></tr>'}${dn.length>lim?`<tr><td colspan="5" class="more">… ອີກ ${dn.length-lim} ລາຍການ</td></tr>`:''}</tbody></table>`}
   else if(EXP.type==='staff'){
     const teams=(EXP.team==='all'?TEAMS:[EXP.team]);let rows='';
     teams.forEach(tm=>{const ss=STAFF.filter(s=>inT(s,tm)&&(EXP.staff==='all'||s.id===EXP.staff)).map(s=>({s,l:base.filter(i=>ownerOf(i)===s.id&&itemComm(i)===tm)})).filter(x=>x.l.length);if(!ss.length)return;
@@ -2206,13 +2224,13 @@ function exportModal(keep){
     const l=base.filter(overdue).sort((a,b)=>a.due.localeCompare(b.due));cnt=l.length;
     const byO={};l.forEach(i=>{const o=ownerOf(i);byO[o]=(byO[o]||0)+1});
     body=`<div class="xkk">${kv('ເກີນກຳນົດທັງໝົດ',p2(l.length),'','bad')}${kv('ເກີນ 30 ວັນຂຶ້ນໄປ',p2(l.filter(i=>dayDiff(i.due,TODAY)<-30).length))}${kv('ຜູ້ຮັບຜິດຊອບ',p2(Object.keys(byO).length)+' ຄົນ')}</div>
-     <div class="xsec">ລາຍການເກີນກຳນົດ (${l.length}) · ເກີນດົນທີ່ສຸດຂຶ້ນກ່ອນ</div><table><thead><tr><th>ລ/ດ</th><th>ລູກຄ້າ / ຫົວຂໍ້</th><th>ໜ້າວຽກ</th><th>ຜູ້ຮັບຜິດຊອບ</th><th>ກຳນົດ</th><th class="num">ເກີນ (ວັນ)</th><th>ໝາຍເຫດລ່າສຸດ</th></tr></thead><tbody>${l.slice(0,lim).map((i,n)=>`<tr><td>${n+1}</td><td>${subjOf(i)}</td><td>${WSid(i.ws).s}</td><td>${SN(ownerOf(i))}</td><td>${fdy(i.due)}</td><td class="num" style="color:var(--bad);font-weight:600">${-dayDiff(i.due,TODAY)}</td><td class="wrap">${lastNote(i)||'—'}</td></tr>`).join('')||'<tr><td colspan="7" class="more">ບໍ່ມີວຽກເກີນກຳນົດ</td></tr>'}${l.length>lim?`<tr><td colspan="7" class="more">… ອີກ ${l.length-lim} ລາຍການ</td></tr>`:''}</tbody></table>`}
+     <div class="xsec">ລາຍການເກີນກຳນົດ (${l.length}) · ເກີນດົນທີ່ສຸດຂຶ້ນກ່ອນ</div><table${xlT()}>${colg([{h:'ລ/ດ',nw:1},{h:'ລູກຄ້າ'},{h:'ໜ້າວຽກ'},{h:'ຜູ້ຮັບຜິດຊອບ'},{h:'ກຳນົດ',nw:1},{h:'ເກີນ',nw:1},{h:'ໝາຍເຫດ'}],l.slice(0,lim).map((i,n)=>[n+1,subjOf(i),WSid(i.ws).s,SN(ownerOf(i)),fdy(i.due),String(-dayDiff(i.due,TODAY)),lastNote(i)]))}<thead><tr><th>ລ/ດ</th><th>ລູກຄ້າ / ຫົວຂໍ້</th><th>ໜ້າວຽກ</th><th>ຜູ້ຮັບຜິດຊອບ</th><th>ກຳນົດ</th><th class="num">ເກີນ (ວັນ)</th><th>ໝາຍເຫດລ່າສຸດ</th></tr></thead><tbody>${l.slice(0,lim).map((i,n)=>`<tr><td>${n+1}</td><td class="wrap">${subjOf(i)}</td><td class="wrap">${WSid(i.ws).s}</td><td class="wrap">${SN(ownerOf(i))}</td><td class="nw">${fdy(i.due)}</td><td class="num" style="color:var(--bad);font-weight:600">${-dayDiff(i.due,TODAY)}</td><td class="wrap">${lastNote(i)||'—'}</td></tr>`).join('')||'<tr><td colspan="7" class="more">ບໍ່ມີວຽກເກີນກຳນົດ</td></tr>'}${l.length>lim?`<tr><td colspan="7" class="more">… ອີກ ${l.length-lim} ລາຍການ</td></tr>`:''}</tbody></table>`}
   else{
     const cols=expCols(),wk=EXP.ws;if(EXP.offWs!==wk){EXP.offWs=wk;EXP.off=new Set(cols.filter(c=>c[2]).slice(3).map(c=>c[0]))}const on=cols.filter(c=>!EXP.off.has(c[0]));
-    const l=[...base].sort((a,b)=>(open(b)-open(a))||String(a.due||'9').localeCompare(String(b.due||'9')));cnt=l.length;
+    const l=xStF([...base]).sort((a,b)=>(open(b)-open(a))||String(a.due||'9').localeCompare(String(b.due||'9')));cnt=l.length;
     side=`<div class="xblk"><div class="xh">ຖັນທີ່ລວມ <span class="cnt">${p2(on.length+1)}</span></div><div class="xcols">${cols.map(c=>`<label class="xchk"><input type="checkbox" data-ecol="${c[0]}" ${EXP.off.has(c[0])?'':'checked'}>${c[1]}</label>`).join('')}</div></div>`;
     body=`<div class="xkk">${kv('ທັງໝົດ',p2(L))}${kv('ສຳເລັດໃນໄລຍະ',p2(per.dn),dl(per.dn,per.pdn,true),'ok')}${kv('ຄ້າງ',p2(per.op))}${kv('ເກີນກຳນົດ',p2(per.od),'',per.od?'bad':'')}</div>
-     <div class="xsec">ລາຍການ (${l.length})</div><table><thead><tr><th>ລ/ດ</th>${on.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${l.slice(0,lim).map((i,n)=>`<tr><td>${n+1}</td>${on.map(c=>`<td class="${c[0]==='note'?'wrap':''}">${expVal(i,c[0])}</td>`).join('')}</tr>`).join('')}${l.length>lim?`<tr><td colspan="${on.length+1}" class="more">… ອີກ ${l.length-lim} ລາຍການ</td></tr>`:''}</tbody></table>`}
+     <div class="xsec">ລາຍການ${EXP.st!=='all'?' · '+XST[EXP.st]:''} (${l.length})</div><table${xlT()}>${colg([{h:'ລ/ດ',nw:1},...on.map(c=>({h:c[1],nw:xCls(c)!=='wrap'}))],l.slice(0,lim).map((i,n)=>[n+1,...on.map(c=>expVal(i,c[0]))]))}<thead><tr><th>ລ/ດ</th>${on.map(c=>`<th class="${['pct','left'].includes(c[0])||(c[2]&&c[2].mo)?'num':''}">${c[1]}</th>`).join('')}</tr></thead><tbody>${l.slice(0,lim).map((i,n)=>`<tr><td>${n+1}</td>${on.map(c=>`<td class="${xCls(c)}">${expVal(i,c[0])}</td>`).join('')}</tr>`).join('')}${l.length>lim?`<tr><td colspan="${on.length+1}" class="more">… ອີກ ${l.length-lim} ລາຍການ</td></tr>`:''}</tbody></table>`}
   const sheets=xSheetNames();
   const foot=EXP.fmt==='pdf'?'':`<div class="tabs">${sheets.map((s,n)=>`<span class="${n?'':'on'}">${s}</span>`).join('')}</div>`;
   const opt=(v,l,cur)=>`<option value="${v}" ${String(cur)===String(v)?'selected':''}>${l}</option>`;
@@ -2226,7 +2244,8 @@ function exportModal(keep){
      <div class="xblk"><div class="xh">ກັ່ນຕອງ</div>
       <label class="fld">ຄະນະ<select id="eteam">${opt('all','ທຸກຄະນະ',EXP.team)}${TEAMS.map(t=>opt(t,t,EXP.team)).join('')}</select></label>
       <label class="fld">ພະນັກງານ<select id="estaff">${opt('all','ທຸກຄົນ',EXP.staff)}${stf.map(s=>opt(s.id,s.n,EXP.staff)).join('')}</select></label>
-      <label class="fld">ໜ້າວຽກ<select id="ews">${opt('all','ທຸກໜ້າວຽກ',EXP.ws)}${WS.filter(w=>!w.dir).map(w=>opt(w.id,w.s,EXP.ws)).join('')}</select></label></div>
+      <label class="fld">ໜ້າວຽກ<select id="ews">${opt('all','ທຸກໜ້າວຽກ',EXP.ws)}${WS.filter(w=>!w.dir).map(w=>opt(w.id,w.s,EXP.ws)).join('')}</select></label>
+      ${EXP.type==='ws'||EXP.type==='staff'?`<label class="fld">ສະຖານະວຽກ<select id="est">${Object.entries(XST).map(([k,n])=>opt(k,n,EXP.st)).join('')}</select></label>`:''}</div>
      <div class="xblk"><div class="xh">ຮູບແບບໄຟລ໌</div><div class="seg xfmt" role="group" aria-label="ຮູບແບບໄຟລ໌">${Object.entries(F).map(([k,[icn,a]])=>`<button class="${EXP.fmt===k?'on':''}" data-efmt="${k}">${ic(icn,15)}${a}</button>`).join('')}</div><div class="note">${F[EXP.fmt][2]}</div></div>
      ${side}
     </aside>
@@ -2236,7 +2255,7 @@ function exportModal(keep){
 }
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-etype],[data-eper]');if(!t)return;
   if(t.dataset.etype){EXP.type=t.dataset.etype;EXP.fmt=XTYPES[EXP.type][3];exportModal(true)}else{EXP.per=t.dataset.eper;exportModal(true)}});
-document.addEventListener('change',e=>{const t=e.target,id=t.id;if(!['eteam','estaff','ews','efrom','eto'].includes(id))return;
+document.addEventListener('change',e=>{const t=e.target,id=t.id;if(!['eteam','estaff','ews','efrom','eto','est'].includes(id))return;if(id==='est'){EXP.st=t.value;return exportModal(true)}
   if(id==='eteam'){EXP.team=t.value;if(EXP.staff!=='all'&&!inT(USER(EXP.staff),t.value)&&t.value!=='all')EXP.staff='all'}
   else if(id==='estaff')EXP.staff=t.value;else if(id==='ews')EXP.ws=t.value;else if(id==='efrom')EXP.from=t.value;else EXP.to=t.value;exportModal(true)});
 
@@ -3007,9 +3026,13 @@ const xState=i=>!open(i)?'done':overdue(i)?'od':fresh(i)==='bad'?'stale':'';
 // one sheet = title block + table. cols: [{h,w,k(kind)}], rows: [{v:[...], tag:'od'|'done'|'stale'|'grp'|'tot'}]
 function xSheet(X,meta,sec){
   const C=X.utils.encode_cell,ws={},nC=Math.max(2,...sec.map(t=>t.cols?t.cols.length:2)),bd={style:'thin',color:{rgb:'D5D9E3'}},B={top:bd,bottom:bd,left:bd,right:bd};
-  const put=(r,c,v,st,kind)=>{const cell={v:v==null?'':v,t:'s',s:st||{}};
+  const put=(r,c,v,st,kind)=>{st=st||{};st.font=Object.assign({sz:11},st.font||{});const str=typeof v==='string'?v:'',lao=XLAO.test(str);
+    st.font.name=lao?'Phetsarath OT':'Times New Roman';const cell={v:v==null?'':v,t:'s',s:st};
+    if(lao&&XLAT.test(str))rich[C({r,c})]=st.font;
+    if(st.alignment&&st.alignment.wrapText&&str){const w=(colW[c]||14),ln=str.split('\n').reduce((a,p)=>a+Math.max(1,Math.ceil(xLen(p)/(w*1.15))),0);rowL[r]=Math.max(rowL[r]||1,ln)}
     if(v instanceof Date){cell.t='d';cell.z='dd/mm/yyyy'}else if(typeof v==='number'){cell.t='n';cell.z=kind==='p'?'0%':kind==='m'?'#,##0':'0'}
     if(v==null||v===''){cell.t='s';cell.v=''}ws[C({r,c})]=cell};
+  const rich={},rowL={},colW=[];sec.forEach(t=>(t.cols||[{w:30},{w:16}]).forEach((c,j)=>{colW[j]=Math.max(colW[j]||0,c.w||14)}));
   let r=0;const merges=[];
   put(r,0,meta.title,{font:{bold:true,sz:15,color:{rgb:'1F2A6B'}}});merges.push({s:{r,c:0},e:{r,c:nC-1}});r++;
   meta.sub.forEach(t=>{put(r,0,t,{font:{sz:10,color:{rgb:'5B6275'}}});merges.push({s:{r,c:0},e:{r,c:nC-1}});r++});
@@ -3031,8 +3054,21 @@ function xSheet(X,meta,sec){
   const wid=[];sec.forEach(t=>(t.cols||[{w:30},{w:16}]).forEach((c,j)=>{wid[j]=Math.max(wid[j]||0,c.w||14)}));ws['!cols']=wid.map(w=>({wch:w}));
   if(first)ws['!autofilter']={ref:X.utils.encode_range({s:{r:first.h0,c:0},e:{r:first.last,c:first.n-1}})};
   ws['!margins']={left:.4,right:.4,top:.5,bottom:.5,header:.3,footer:.3};
-  ws['!rows']=[{hpt:24}];
+  // row heights: Phetsarath OT needs taller rows, and Excel does not grow rows for wrapped text by itself
+  const rows=[];for(let k=0;k<r;k++)rows[k]={hpt:k===0?26:Math.max(20,(rowL[k]||1)*18+4)};ws['!rows']=rows;ws['!rich']=rich;
   return {ws,freeze:hdr>=0&&sec.length===1&&!sec[0].kv?hdr+1:0}}
+const XLAO=/[\u0E80-\u0EFF]/,XLAT=/[A-Za-z0-9]/;
+// visible length: Lao vowel and tone marks above/below take no width
+function xLen(s){return String(s).replace(/[\u0EB1\u0EB4-\u0EBC\u0EC8-\u0ECD]/g,'').length}
+const xEsc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const xUnesc=s=>s.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&#x([0-9a-f]+);/gi,(m,h)=>String.fromCharCode(parseInt(h,16))).replace(/&amp;/g,'&');
+// mixed Lao + English cell -> rich text runs, each script in its own font
+function xRuns(text,f){const parts=[];let cur='',lao=null;
+  for(const ch of text){const isL=XLAO.test(ch),neutral=/\s/.test(ch);if(lao===null&&!neutral)lao=isL;
+    if(!neutral&&isL!==lao&&cur){parts.push([cur,lao]);cur='';lao=isL}cur+=ch}
+  if(cur)parts.push([cur,lao]);
+  const col=f.color&&f.color.rgb?`<color rgb="${f.color.rgb.length===6?'FF'+f.color.rgb:f.color.rgb}"/>`:'';
+  return parts.map(([t,l])=>`<r><rPr><rFont val="${l?'Phetsarath OT':'Times New Roman'}"/>${f.bold?'<b/>':''}${f.italic?'<i/>':''}${col}<sz val="${f.sz||11}"/></rPr><t xml:space="preserve">${xEsc(t)}</t></r>`).join('')}
 
 // item list section (used by several reports)
 function xItems(list,keys,label){const all=expCols(),cols=[{h:'ລ/ດ',w:6,k:'n'}];
@@ -3051,7 +3087,7 @@ function xSheetNames(){const tms=(EXP.team==='all'?TEAMS:[EXP.team]);
 // build every sheet of the chosen report: [[name, sections]]
 function xBuild(){const R=expRange(),base=expBase(),T=XTYPES[EXP.type],out=[];
   const wsN=EXP.ws!=='all'?WSid(+EXP.ws).s:'',ttl=EXP.type==='ws'&&wsN?'ລາຍງານວຽກ '+wsN:T[1];
-  const fl=[EXP.team!=='all'&&EXP.team,EXP.staff!=='all'&&SN(EXP.staff),EXP.ws!=='all'&&WSid(+EXP.ws).s].filter(Boolean).join(' · ')||'ທຸກຄະນະ, ທຸກໜ້າວຽກ';
+  const fl=[EXP.team!=='all'&&EXP.team,EXP.staff!=='all'&&SN(EXP.staff),EXP.ws!=='all'&&WSid(+EXP.ws).s,EXP.st!=='all'&&(EXP.type==='ws'||EXP.type==='staff')&&XST[EXP.st]].filter(Boolean).join(' · ')||'ທຸກຄະນະ, ທຸກໜ້າວຽກ';
   const meta={title:ttl+' — ຝ່າຍສິນເຊື່ອ',sub:[(EXP.type==='od'?'ສະຖານະ ນະ ວັນທີ '+fdy(TODAY):'ໄລຍະ: '+PERN[EXP.per]+' · '+fdy(R.a)+' – '+fdy(R.b)),'ກັ່ນຕອງ: '+fl,'Export ໂດຍ '+SN(me)+' · ວັນທີ '+fdy(TODAY)]};
   const nd=l=>l.filter(i=>inR(i.done,R.a,R.b)).length,nn=l=>l.filter(i=>inR(i.as,R.a,R.b)).length,pdn=base.filter(i=>inR(i.done,R.pa,R.pb)).length,pnw=base.filter(i=>inR(i.as,R.pa,R.pb)).length;
   const byWs=WS.filter(w=>!w.dir).map(w=>({w,l:base.filter(i=>i.ws===w.id)})).filter(x=>x.l.length);
@@ -3082,38 +3118,40 @@ function xBuild(){const R=expRange(),base=expBase(),T=XTYPES[EXP.type],out=[];
       rows.push(xStRow(tm,ss.flatMap(x=>x.l),R,'grp'),...ss.map(x=>xStRow('   '+SN(x.s.id),x.l,R)))});
     out.push(['ສະຫຼຸບ',[{cols:xStCols('ຄະນະ / ພະນັກງານ'),rows,filter:false}]]);
     tms.forEach(tm=>{const l=base.filter(i=>itemComm(i)===tm&&(EXP.staff==='all'||ownerOf(i)===EXP.staff)).sort((a,b)=>SN(ownerOf(a)).localeCompare(SN(ownerOf(b)))||(open(b)-open(a))||String(a.due||'9').localeCompare(String(b.due||'9')));
-      if(l.length)out.push([tm,[xItems(l,['own',...LIST_KEYS.filter(k=>k!=='own')])]])})}
+      if(l.length)out.push([tm,[xItems(xStF(l),['own',...LIST_KEYS.filter(k=>k!=='own')])]])})}
   else if(EXP.type==='od'){out.push(['ເກີນກຳນົດ',[odItems()]]);out.push(['ຕາມຜູ້ຮັບຜິດຊອບ',[byOwner()]])}
   else{const srt=l=>[...l].sort((a,b)=>(open(b)-open(a))||String(a.due||'9').localeCompare(String(b.due||'9')));
-    if(EXP.ws!=='all'){const on=expCols().filter(c=>!EXP.off.has(c[0])).map(c=>c[0]);out.push([wsN,[xItems(srt(base),on)]])}
+    if(EXP.ws!=='all'){const on=expCols().filter(c=>!EXP.off.has(c[0])).map(c=>c[0]);out.push([wsN,[xItems(srt(xStF(base)),on)]])}
     else{out.push(['ສະຫຼຸບ',[wsTable()]]);
       byWs.forEach(x=>{const keys=LIST_KEYS.filter(k=>k!=='ws');keys.splice(6,0,...x.w.fl.filter(f=>f.k!=='pct').map(f=>'f:'+f.k));
-        const keep=EXP.ws;EXP.ws=String(x.w.id);const t=xItems(srt(x.l),keys);EXP.ws=keep;out.push([x.w.s,[t]])})}}
+        const keep=EXP.ws;EXP.ws=String(x.w.id);const t=xItems(srt(xStF(x.l)),keys);EXP.ws=keep;out.push([x.w.s,[t]])})}}
   return {meta,out,file:'LDB-Credit_'+({dash:'Dashboard',period:'Period',staff:'By-Staff',od:'Overdue',ws:'Workstream'}[EXP.type])+(EXP.type==='ws'&&EXP.ws!=='all'?'-'+({1:'Annual-Review',15:'Interim-Review',17:'Restructuring',2:'Guarantee',4:'Family-Tree',6:'Advance',9:'New-Credit',11:'Loan-File',14:'Financial-Model',10:'Other-Incoming'}[+EXP.ws]||'WS'+EXP.ws):'')+'_'+TODAY.replace(/-/g,'')}}
 
 // write the workbook, then add what the writer lacks: frozen header row, A4 landscape fit-to-width page setup
-function xSave(X,wb,frz,name){const z=X.CFB.read(new Uint8Array(X.write(wb,{type:'array',bookType:'xlsx'})),{type:'array'}),te=new TextEncoder(),td=new TextDecoder();
+function xSave(X,wb,frz,name,rch){const z=X.CFB.read(new Uint8Array(X.write(wb,{type:'array',bookType:'xlsx'})),{type:'array'}),te=new TextEncoder(),td=new TextDecoder();
   frz.forEach((f,k)=>{const e=X.CFB.find(z,'/xl/worksheets/sheet'+(k+1)+'.xml');if(!e)return;let x=td.decode(e.content);
     x=x.replace('<dimension','<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension');
     x=x.replace('<sheetView workbookViewId="0"/>',f?`<sheetView workbookViewId="0" zoomScale="90"><pane ySplit="${f}" topLeftCell="A${f+1}" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A${f+1}" sqref="A${f+1}"/></sheetView>`:'<sheetView workbookViewId="0" zoomScale="90"/>');
     x=x.replace(/(<pageMargins[^>]*\/>)/,'$1<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>');
+    const rm=(rch||[])[k]||{};x=x.replace(/<c r="([A-Z]+\d+)"([^>]*?) t="str"([^>]*)><v[^>]*>([\s\S]*?)<\/v><\/c>/g,(m,a,p1,p2,v)=>rm[a]?`<c r="${a}"${p1} t="inlineStr"${p2}><is>${xRuns(xUnesc(v),rm[a])}</is></c>`:m);
     e.content=te.encode(x);e.size=e.content.length});
+  const se=X.CFB.find(z,'/xl/styles.xml');if(se){se.content=te.encode(td.decode(se.content).replace(/<name val="Calibri"\/>/g,'<name val="Times New Roman"/>'));se.size=se.content.length}
   const out=X.CFB.write(z,{fileType:'zip',type:'array'}),url=URL.createObjectURL(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),a=document.createElement('a');
   a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-xgo]');if(!t)return;
   const rows=expBase(),stamp=TODAY.replace(/-/g,'');
   if(EXP.fmt==='xlsx'){t.disabled=true;const lbl=t.innerHTML;t.textContent='ກຳລັງສ້າງ Excel…';
-    xLib().then(X=>{const {meta,out,file}=xBuild(),wb=X.utils.book_new(),used=new Set(),frz=[];
+    xLib().then(X=>{const {meta,out,file}=xBuild(),wb=X.utils.book_new(),used=new Set(),frz=[],rch=[];
       out.forEach(([name,sec])=>{let n=xSafe(name)||'Sheet',k=2;while(used.has(n))n=xSafe(name).slice(0,28)+' '+k++;used.add(n);
-        const {ws,freeze}=xSheet(X,meta,sec);X.utils.book_append_sheet(wb,ws,n);frz.push(freeze)});
-      xSave(X,wb,frz,file+'.xlsx');
+        const {ws,freeze}=xSheet(X,meta,sec);X.utils.book_append_sheet(wb,ws,n);frz.push(freeze);rch.push(ws['!rich'])});
+      xSave(X,wb,frz,file+'.xlsx',rch);
       audit('Export Excel',`${XTYPES[EXP.type][1]} · ${rows.length} ລາຍການ`);closeM();toast(`ດາວໂຫຼດ Excel ແລ້ວ · ${out.length} ແຜ່ນ`)})
     .catch(()=>{t.disabled=false;t.innerHTML=lbl;toast('ໂຫຼດຕົວສ້າງ Excel ບໍ່ໄດ້ ກະລຸນາໂຫຼດໜ້າໃໝ່')})}
   else{const paper=document.querySelector('#modalRoot .paper');if(!paper)return;
     const css=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n');
     const w=window.open('','_blank');if(!w)return toast('Browser ບລັອກໜ້າຕ່າງໃໝ່ ກະລຸນາອະນຸຍາດ pop-up');
     const T=XTYPES[EXP.type],wsN=EXP.ws!=='all'?WSid(+EXP.ws).s:'',ttl=EXP.type==='ws'&&wsN?'ລາຍງານວຽກ '+wsN:T[1];
-    w.document.write(`<!doctype html><html lang="lo"><meta charset="utf-8"><title>${esc(ttl)}_${stamp}</title><style>${css}@page{size:A4 landscape;margin:10mm}body{background:#fff}.paper{box-shadow:none;max-height:none;overflow:visible}.paper thead{display:table-header-group}.paper tr{break-inside:avoid}.paper table{width:100%}.paper td,.paper th{white-space:normal!important;word-break:break-word;font-size:8.5pt;padding:4px 5px}</style><body>${paper.outerHTML}</body></html>`);
+    w.document.write(`<!doctype html><html lang="lo"><meta charset="utf-8"><title>${esc(ttl)}_${stamp}</title><style>${css}@page{size:A4 landscape;margin:10mm}body{background:#fff}.paper{box-shadow:none;max-height:none;overflow:visible}.paper thead{display:table-header-group}.paper tr{break-inside:avoid}.paper table{width:100%}.paper td,.paper th{white-space:normal!important;overflow-wrap:anywhere;font-size:7.6pt;line-height:1.4;padding:3px 4px;vertical-align:top}.paper th{font-size:7.2pt;vertical-align:middle}.paper td.wrap{min-width:0}.paper table.xl{table-layout:fixed;width:100%;min-width:0}.paper td.num,.paper td.nw{white-space:nowrap!important;overflow-wrap:normal}.paper th{overflow-wrap:normal}.paper,.paper *{font-family:'Times New Roman','Phetsarath OT','Noto Sans Lao',serif}</style><body>${paper.outerHTML}</body></html>`);
     w.document.close();w.focus();setTimeout(()=>w.print(),400);audit('Export PDF',`${T[1]} · ${rows.length} ລາຍການ`)}});
 
 setZoom(ZOOM);
