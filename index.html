@@ -520,7 +520,7 @@ tr.saved>td{animation:saved 1.2s var(--ease) both}
 .ov.stay,.ov.stay .modal{animation:none}
 .modal.xwide{width:min(1240px,calc(100vw - 56px))}
 .xgrid{display:grid;grid-template-columns:310px minmax(0,1fr);gap:22px;align-items:start}
-.xside{display:grid;gap:18px;position:sticky;top:0}
+.xside{display:grid;gap:18px;position:sticky;top:0;max-height:calc(100dvh - 230px);overflow-y:auto;overscroll-behavior:contain;padding:0 6px 8px 0;align-content:start}
 .xblk{display:grid;gap:8px}.xh{font-size:12px;font-weight:600;color:var(--muted);display:flex;align-items:center}
 .xfmt{display:flex;width:100%;box-sizing:border-box}.xfmt button{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:6px 4px;white-space:nowrap;font-size:12px}.xfmt .ic{margin:0}
 .xstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -532,7 +532,7 @@ tr.saved>td{animation:saved 1.2s var(--ease) both}
 .paper .psec{font-weight:700;font-size:11.5px;margin:12px 0 5px}.paper td.num,.paper th.num{text-align:right}.paper td.wrap{min-width:180px}.paper td.more{text-align:center;color:var(--muted)}
 .paper td{white-space:nowrap}.paper td.wrap{white-space:normal}
 .paper table.xl{table-layout:fixed;min-width:1040px}.paper table.xl td{white-space:normal;overflow-wrap:anywhere;vertical-align:top}.paper table.xl td.num,.paper table.xl td.nw{white-space:nowrap;overflow-wrap:normal}.paper table.xl td.wrap{min-width:0}
-@media (max-width:900px){.xgrid{grid-template-columns:1fr}.xside{position:static}.modal.xwide{width:100%}}
+@media (max-width:900px){.xgrid{grid-template-columns:1fr}.xside{position:static;max-height:none;overflow:visible;padding:0}.modal.xwide{width:100%}}
 
 /* directives */
 .prio{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font:700 11px var(--f-num);color:#fff;flex:none}
@@ -2230,7 +2230,7 @@ function exportModal(keep){
     const l=xStF([...base]).sort((a,b)=>(open(b)-open(a))||String(a.due||'9').localeCompare(String(b.due||'9')));cnt=l.length;
     side=`<div class="xblk"><div class="xh">ຖັນທີ່ລວມ <span class="cnt">${p2(on.length+1)}</span></div><div class="xcols">${cols.map(c=>`<label class="xchk"><input type="checkbox" data-ecol="${c[0]}" ${EXP.off.has(c[0])?'':'checked'}>${c[1]}</label>`).join('')}</div></div>`;
     body=`<div class="xkk">${kv('ທັງໝົດ',p2(L))}${kv('ສຳເລັດໃນໄລຍະ',p2(per.dn),dl(per.dn,per.pdn,true),'ok')}${kv('ຄ້າງ',p2(per.op))}${kv('ເກີນກຳນົດ',p2(per.od),'',per.od?'bad':'')}</div>
-     <div class="xsec">ລາຍການ${EXP.st!=='all'?' · '+XST[EXP.st]:''} (${l.length})</div><table${xlT()}>${colg([{h:'ລ/ດ',nw:1},...on.map(c=>({h:c[1],nw:xCls(c)!=='wrap'}))],l.slice(0,lim).map((i,n)=>[n+1,...on.map(c=>expVal(i,c[0]))]))}<thead><tr><th>ລ/ດ</th>${on.map(c=>`<th class="${['pct','left'].includes(c[0])||(c[2]&&c[2].mo)?'num':''}">${c[1]}</th>`).join('')}</tr></thead><tbody>${l.slice(0,lim).map((i,n)=>`<tr><td>${n+1}</td>${on.map(c=>`<td class="${xCls(c)}">${expVal(i,c[0])}</td>`).join('')}</tr>`).join('')}${l.length>lim?`<tr><td colspan="${on.length+1}" class="more">… ອີກ ${l.length-lim} ລາຍການ</td></tr>`:''}</tbody></table>`}
+     <div class="xsec">ລາຍການ${EXP.st!=='all'?' · '+XST[EXP.st]:''} (${l.length})</div><table${xlT()}>${colg([{h:'ລ/ດ',nw:1},...on.map(c=>({h:c[1],nw:xCls(c)!=='wrap'}))],l.slice(0,lim).map((i,n)=>[n+1,...on.map(c=>expVal(i,c[0]))]))}<thead><tr><th>ລ/ດ</th>${on.map(c=>`<th class="${['pct','left'].includes(c[0])||(c[2]&&c[2].mo)?'num':''}">${c[1]}</th>`).join('')}</tr></thead><tbody>${l.slice(0,lim).map((i,n)=>`<tr><td class="nw">${n+1}</td>${on.map(c=>`<td class="${xCls(c)}">${expVal(i,c[0])}</td>`).join('')}</tr>`).join('')}${l.length>lim?`<tr><td colspan="${on.length+1}" class="more">… ອີກ ${l.length-lim} ລາຍການ</td></tr>`:''}</tbody></table>`}
   const sheets=xSheetNames();
   const foot=EXP.fmt==='pdf'?'':`<div class="tabs">${sheets.map((s,n)=>`<span class="${n?'':'on'}">${s}</span>`).join('')}</div>`;
   const opt=(v,l,cur)=>`<option value="${v}" ${String(cur)===String(v)?'selected':''}>${l}</option>`;
