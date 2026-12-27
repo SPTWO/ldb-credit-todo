@@ -2014,9 +2014,11 @@ function modal(html,keep){const ov=document.getElementById('ov');if(keep&&ov){co
 // ---------- comments (tab C): comment cards with one level of replies, update history in its own tab ----------
 Object.assign(ICONS,{send:'<path d="M4 12 20 4l-6 16-3-7z"/>',at:'<circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/>',reply:'<path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 6 6v4"/>',hist:'<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/>'});
 let CREP=null;
+// plain 'imported from file' lines are not shown in the history; an import line that carries a note from the file still shows
+const impLine=h=>h.t==='i'&&/^(ນຳເຂົ້າຈາກ|ອັບເດດຂໍ້ມູນຈາກ Excel)/.test(h.tx||'')&&!/: /.test(h.tx||'');
 function cmtBlock(i,w){i.hist.forEach((h,k)=>{if(h.cid==null)h.cid=i.id*1000+k});
   const H=i.hist.map((h,hx)=>({...h,hx})),cs=H.filter(h=>h.t==='c'),isTop=h=>h.re==null||!cs.some(p=>p.cid===h.re);
-  const top=cs.filter(isTop).reverse(),kids=p=>cs.filter(h=>h.re===p.cid),ups=H.filter(h=>h.t!=='c').reverse(),t0=cs.length||!ups.length?'c':'u',can=canComment(i);
+  const top=cs.filter(isTop).reverse(),kids=p=>cs.filter(h=>h.re===p.cid),ups=H.filter(h=>h.t!=='c'&&!impLine(h)).reverse(),t0=cs.length||!ups.length?'c':'u',can=canComment(i);
   const who=id=>USER(id)||{id:String(id||'x'),n:SN(id)},del=h=>isAdmin()?`<button class="x hx" title="ລຶບ (Admin)" aria-label="ລຶບ" data-hdel="${i.id}|${h.hx}">×</button>`:'';
   const ment=h=>{try{return mentions(h.tx,h.by).has(me)}catch(e){return false}};
   const head=h=>`<div class="cch"><b>${SN(h.by)}</b><span>${fdy(h.d)}</span></div>`;
@@ -2277,6 +2279,7 @@ function classify(){
       if(w.key&&f[w.key])ex=ITEMS.find(i=>i.ws===w.id&&i.f[w.key]===f[w.key]);
       cust=ex?custOf(ex.cust):CUST.find(c=>(cid&&c.id===cid)||(cn&&nn(c.n)===nn(cn)))||(cn?CUST.filter(c=>nn(c.n).length>4&&nn(cn).includes(nn(c.n))).sort((a,b)=>nn(b.n).length-nn(a.n).length)[0]:null);
       if(cust&&!ex)ex=w.ft?ITEMS.find(i=>i.ws===w.id&&i.cust===cust.id):w.stg?ITEMS.find(i=>i.ws===w.id&&i.cust===cust.id&&(i.rdue||'')===(toISO(val(r,'_rdue'))||'')):ITEMS.find(i=>i.ws===w.id&&i.cust===cust.id&&open(i));
+      if(w.rs&&cust&&cn&&nn(cn)!==nn(cust.n))subj=cn; // restructuring: the title column also says what is restructured, keep it
       res=ex?'upd':cust?'new':own?'newc':'bad';why=res==='bad'?(on?'ພະນັກງານບໍ່ຢູ່ໃນລະບົບ':'ບໍ່ພົບລູກຄ້າ'):''}
     const o={r,res,why,mis:!!(cust&&on&&nn(on)!==nn(SN(cust.rm))),cust,own:own&&own.id,ownName:on,subj,ex,f,due:toISO(val(r,'_due')),note:L(val(r,'_note')),label:w.gen?subj:(cust?cust.n:(L(val(r,'_cname'))||L(val(r,'_cid'))||'?'))};
     if(w.stg){o.stg=w.stages.map((_,k)=>normStage(val(r,'stg'+k)));o.ov=L(val(r,'_ov'));o.rdue=toISO(val(r,'_rdue'));o.as=toISO(val(r,'_as'));o.done=toISO(val(r,'_done'));
@@ -2320,7 +2323,7 @@ function doImport(){
     if(c.res==='newc'){const k=nn(c.label);c.cust=made[k];if(!c.cust){c.cust={id:'C-'+String(CUST.length+1).padStart(3,'0'),n:c.label,rm:c.own,ld:0,lim:null,src:'Excel '+w.s};CUST.push(c.cust);made[k]=c.cust;nc++}c.cust.ld++;c.res='new'}
     const extra=w.stg?{stg:c.stg,rdue:c.rdue,as:c.as||TODAY,done:c.st==='ສຳເລັດ'?(c.done||TODAY):null,close:c.st==='ສຳເລັດ'?(c.ov==='ປິດສູນ'||c.ov==='ຍົກເລີກ'?c.ov:'ສຳເລັດຕາມປົກກະຕິ'):null}:{};
     if(c.res==='new'){const st=w.stg?c.st:'ຍັງບໍ່ເລີ່ມ';ITEMS.push({id:NID(),ws:w.id,cust:c.cust?c.cust.id:null,own:c.own,subj:c.subj,st,due:c.due||(w.stg?(c.rdue?revDue(c.rdue):ad(14)):ad(14)),last:TODAY,f:c.f,...extra,hist:[{t:'i',d:TODAY,by:me,tx:'ນຳເຂົ້າຈາກ Excel'+(c.note?': '+c.note:'')}]});a++}
-    else if(c.res==='upd'){Object.assign(c.ex.f,c.f);if(c.due)c.ex.due=c.due;if(w.stg){Object.assign(c.ex,extra);c.ex.st=c.st}c.ex.hist.push({t:'i',d:TODAY,by:me,tx:'ອັບເດດຂໍ້ມູນຈາກ Excel'+(c.note?': '+c.note:'')});u++}});
+    else if(c.res==='upd'){Object.assign(c.ex.f,c.f);if(c.subj&&!c.ex.subj)c.ex.subj=c.subj;if(c.due)c.ex.due=c.due;if(w.stg){Object.assign(c.ex,extra);c.ex.st=c.st}c.ex.hist.push({t:'i',d:TODAY,by:me,tx:'ອັບເດດຂໍ້ມູນຈາກ Excel'+(c.note?': '+c.note:'')});u++}});
   audit('ນຳເຂົ້າ Excel',w.s,`ໃໝ່ ${a} · ອັບເດດ ${u}${nc?' · ລູກຄ້າໃໝ່ '+nc:''}`);
   if(IMP.save){w.tpl={...IMP.map};w.tplHdr=JSON.stringify(IMP.sheets[IMP.sheet][0])}
   closeM();render();toast(`ນຳເຂົ້າແລ້ວ: ໃໝ່ ${a}, ອັບເດດ ${u}${nc?`, ລູກຄ້າໃໝ່ ${nc}`:''}`);
