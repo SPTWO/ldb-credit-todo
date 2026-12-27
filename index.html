@@ -933,7 +933,7 @@ const ADMINS=()=>[ADMIN,...STAFF.filter(s=>s.role==='admin')];
 
 const SHORT=id=>{const m=SN(id).match(/^(ທ່ານ (?:ນ\. )?)?(\S+)/);return m?(m[1]||'')+m[2]:SN(id)}; // e.g. ທ່ານ ນ. ກັນລະຍາ
 const FREQ={d:'ລາຍວັນ',w:'ລາຍອາທິດ',m:'ລາຍເດືອນ'};
-const DL={d:'ພາຍໃນ 17:00',w:'ພາຍໃນວັນສຸກ',m:'ພາຍໃນວັນທີ 5'};
+const DL={d:'ພາຍໃນ 17:00',w:'ພາຍໃນວັນພະຫັດ 12:00',m:'ພາຍໃນວັນທີ 5'};
 let R=7;const rnd=()=>{R=(R*16807)%2147483647;return (R-1)/2147483646};
 const pick=a=>a[Math.floor(rnd()*a.length)];
 const money=(a,b)=>Math.round((a+rnd()*(b-a))/1e6)*1e6;
@@ -1077,7 +1077,8 @@ const wkStart=()=>{const t=new Date(TODAY+'T00:00:00');return ad(-((t.getDay()+6
 const lastU=i=>{const h=i.hist||[];for(let k=h.length-1;k>=0;k--)if(h[k].t==='u')return h[k].d>=wkStart()?h[k]:null;return null}; // this cycle's latest update
 const updDone=i=>{const w=WSid(i.ws);return open(i)&&!w.adv&&!w.dir&&!!lastU(i)};
 let EDITU=null; // item id whose latest update is being edited
-const FL={ok:'ອັບເດດແລ້ວຮອບນີ້',warn:'ຍັງບໍ່ອັບເດດ (ຍັງບໍ່ເຖິງກຳນົດ)',bad:'ຄ້າງອັບເດດ'};
+// weekly update window: Monday 08:00 to Thursday 12:00
+const FL={ok:'ອັບເດດແລ້ວຮອບນີ້',warn:'ຍັງບໍ່ອັບເດດ · ກຳນົດ ວັນພະຫັດ 12:00',bad:'ຄ້າງອັບເດດ (ກາຍ ວັນພະຫັດ 12:00)'};
 const dot=i=>{if(!open(i))return '<span class="note">—</span>';const s=fresh(i);return `<span class="dot d-${s}" title="${FL[s]}"></span>`};
 const stL=(w,s)=>(w&&w.stLabel&&w.stLabel[s])||s;
 const stPill=(s,w)=>`<span class="pill ${{'ສຳເລັດ':'p-ok','ພົບບັນຫາ':'p-bad','ກຳລັງດຳເນີນການ':'p-info'}[s]||'p-n'}">${{'ສຳເລັດ':'{{i:check}}','ພົບບັນຫາ':(w&&w.stLabel&&w.stLabel[s]?'{{i:undo}}':'{{i:alert}}')}[s]||''}${stL(w,s)}</span>`;
