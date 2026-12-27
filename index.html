@@ -998,13 +998,14 @@ const WSid=id=>WS.find(w=>w.id===+id);
 const STATUS=['ຍັງບໍ່ເລີ່ມ','ກຳລັງດຳເນີນການ','ພົບບັນຫາ','ສຳເລັດ'];
 // review pipelines: % = done (ສຳເລັດ/ຍົກເວັ້ນ) over the first pctN stages, same as the team's Excel (7/7 annual, 13/14 periodic: fee step not counted)
 const SSTL=['ຍັງ','ກຳລັງດຳເນີນການ','ລໍຖ້າຄຳເຫັນ','ຕີກັບໄປແກ້ໄຂ','ສຳເລັດ','ຍົກເວັ້ນ'];
-const sCls={'ຂໍສອດ':'wait','ຍັງ':'none','ກຳລັງດຳເນີນການ':'run','ລໍຖ້າຄຳເຫັນ':'wait','ຕີກັບໄປແກ້ໄຂ':'back','ສຳເລັດ':'ok','ຍົກເວັ້ນ':'skip'};
+const sCls={'ຂໍສອດ':'ok','ຍັງ':'none','ກຳລັງດຳເນີນການ':'run','ລໍຖ້າຄຳເຫັນ':'wait','ຕີກັບໄປແກ້ໄຂ':'back','ສຳເລັດ':'ok','ຍົກເວັ້ນ':'skip'};
 const CLOSE=['ສຳເລັດຕາມປົກກະຕິ','ປິດສູນ','ຍົກເລີກ'];
 const L=t=>String(t??'').replace(/\u200b/g,'').replace(/\u0ECD\u0EB2/g,'\u0EB3').replace(/\u0ECD\u0EC9\u0EB2/g,'\u0EC9\u0EB3').trim();
 const SYN={'ພ້ອມແລ້ວ':'ສຳເລັດ','ຜ່ານແລ້ວ':'ສຳເລັດ','ຍັງບໍ່ພ້ອມ':'ຍັງ','ຍັງບໍ່ທັນຜ່ານ':'ຍັງ'};
 const optL=(w,k,v)=>((w.sopts&&w.sopts[k]||[]).find(o=>o[0]===v)||[0,v])[1];
 const normStage=v=>{v=L(v);if(SYN[v])return SYN[v];if(v==='ຂໍສອດ')return v;if(v==='ປິດສູນ'||v==='ຍົກເລີກ')return 'ຍົກເວັ້ນ';if(SSTL.includes(v))return v;if(v.includes('ສຳເລັດ'))return 'ສຳເລັດ';return v&&v!=='-'?'ກຳລັງດຳເນີນການ':'ຍັງ'};
-const isDone=x=>x==='ສຳເລັດ'||x==='ຍົກເວັ້ນ';
+// ຂໍສອດ at the CCO step means it is through (green, counts as done)
+const isDone=x=>x==='ສຳເລັດ'||x==='ຍົກເວັ້ນ'||x==='ຂໍສອດ';
 const cntN=w=>w.nocount?w.stages.length-w.nocount.length:(w.pctN||w.stages.length);
 const nDone=(st,w)=>st.filter((x,k)=>(w.nocount?!w.nocount.includes(k):k<(w.pctN||st.length))&&isDone(x)).length;
 const pctS=(st,w)=>Math.round(nDone(st,w)/cntN(w)*100);
