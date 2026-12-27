@@ -1346,7 +1346,7 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#dm
 document.addEventListener('focusin',e=>{if(!e.target.matches||!e.target.matches('[data-af="ld"]'))return;const c=CUST.find(x=>x.id===(document.getElementById('acust')||{}).value),dl=document.getElementById('ldlist');
   if(dl)dl.innerHTML=(c&&c.lds||[]).map(l=>`<option value="${l}">${LDX[l][2]} ${fm(LDX[l][3])}</option>`).join('')});
 document.addEventListener('input',e=>{if(!e.target.matches||!e.target.matches('[data-af="ld"]'))return;const r=LDX[e.target.value.trim()];if(!r)return;const set=(k,v)=>{const el=document.querySelector(`#ov [data-af="${k}"]`);if(el&&v!=null)el.value=el.classList.contains('money')?fm(v):v};
-  set('cur',r[2]);set('amt',r[3]);set('bal',r[4])});
+  set('cur',r[2]);set('amt',r[3]);set('bal',r[4]);set('sign',r[7]);set('end',r[8])}); // LDS columns: 7 = contract signed, 8 = contract end
 let LASTV='',MXT='';
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mxt]');if(!b||b.dataset.mxt===MXT)return;MXT=b.dataset.mxt;render()});
 
