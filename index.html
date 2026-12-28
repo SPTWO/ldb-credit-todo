@@ -851,6 +851,7 @@ tr.saved>td{animation:saved 1.2s var(--ease) both}
   .icard:active{transform:scale(.985);background:color-mix(in srgb,var(--ink) 4%,var(--surface))}
   .icard.done{opacity:.72}
   .ich{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .icd{font-size:13px;line-height:1.45;color:var(--ink);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px}
   .ics{font-weight:700;font-size:15px;line-height:1.35;color:var(--link,var(--ink));display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .ich .pill{flex:none;margin-top:1px}
   .icm{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted)}.icm:empty{display:none}
@@ -1073,6 +1074,9 @@ const overdue=i=>open(i)&&!!i.due&&i.due<TODAY&&!WSid(i.ws).adv;
 const advMon=i=>{const [y,m]=i.due.split('-').map(Number),[ty,tm]=TODAY.split('-').map(Number);return Math.max(0,(ty-y)*12+(tm-m))};
 const custOf=id=>CUST.find(c=>c.id===id);
 const ownerOf=i=>i.asg||(i.cust?custOf(i.cust).rm:i.own);
+// restructuring: customer and what is restructured are shown apart
+const rsName=i=>i.cust?custOf(i.cust).n:'';
+const rsDesc=i=>{const t=(i.subj||'').trim();return t&&!(i.cust&&nn(t)===nn(custOf(i.cust).n))?t:''};
 const subjOf=i=>i.cust?custOf(i.cust).n+(i.subj?' · '+i.subj:''):i.subj;
 // go-live date: updates before it don't count against anyone (imported history)
 const GOLIVE={d:''};
@@ -1557,7 +1561,7 @@ function staff(){
 function itemRow(i,{showSubj=false,showOwner=false,check=false,n=''}={}){
   const w=WSid(i.ws),mine=canEdit(i);
   return `<tr class="${open(i)?'':'done'}">${check?`<td>${mine&&open(i)?`<input type="checkbox" aria-label="ເລືອກ" data-sel="${i.id}" ${sel.has(i.id)?'checked':''}>`:''}</td>`:''}<td class="num note">${p2(n)}</td>
-   ${showSubj?`<td class="subj">${i.cust?`<a style="color:var(--link);cursor:pointer" data-go='{"v":"cust","id":"${i.cust}"}'>${subjOf(i)}</a>`:`<span class="note cl2">${subjOf(i)}</span>`}</td>`:''}
+   ${showSubj&&w.rs?`<td class="subj">${i.cust?`<a style="color:var(--link);cursor:pointer" data-go='{"v":"cust","id":"${i.cust}"}'>${rsName(i)}</a>`:'<span class="note">—</span>'}</td><td class="subj rsd">${rsDesc(i)||'<span class="note">—</span>'}</td>`:showSubj?`<td class="subj">${i.cust?`<a style="color:var(--link);cursor:pointer" data-go='{"v":"cust","id":"${i.cust}"}'>${subjOf(i)}</a>`:`<span class="note cl2">${subjOf(i)}</span>`}</td>`:''}
    ${showOwner?`<td style="white-space:nowrap">${SN(ownerOf(i))}</td>`:''}
    ${w.ft?ftCells(i,w):w.fm?fmCells(i,w):w.doc?docCells(i,w):w.adv?advCells(i):w.loan?loanCells(i,w):w.stg?stgCells(i):w.fl.filter(x=>!x.det).map(x=>`<td class="${x.mo?'num':''}" style="${x.long?'min-width:240px;max-width:380px':'white-space:nowrap'}">${fval(w,i,x.k)}</td>`).join('')}
    <td>${stPill(i.st,WSid(i.ws))}${dirBadge(i)}${xBadge(i)}${i.close&&i.close!=='ສຳເລັດຕາມປົກກະຕິ'&&i.close!==i.st&&i.close!==stL(WSid(i.ws),i.st)?` <span class="pill p-n">${i.close}</span>`:''}</td>${w.adv?`<td style="white-space:nowrap">${advLastPay(i)}</td>`:`<td style="white-space:nowrap" class="${overdue(i)?'late':''}">${w.stg?fdy(i.due):fd(i.due)}${overdue(i)?' {{i:clock}}':''}${xCount(i)}</td><td class="num">${daysLeft(i)}</td>
@@ -1574,7 +1578,7 @@ function sortVal(i,k){const w=WSid(i.ws);if(!i.stg&&['stage','ftstg','prog','fee
   case 'st':return STATUS.indexOf(i.st);case 'due':return i.due||'';case 'left':return open(i)&&i.due?dayDiff(i.due,TODAY):1e9;case 'last':return i.last||'';case 'note':return lastNote(i);
   default:return k.startsWith('f:')?(i.f[k.slice(2)]??''):''}}
 const sortItems=l=>{if(!SORT.k)return l;const m=SORT.dir==='asc'?1:-1;return [...l].sort((a,b)=>{const x=sortVal(a,SORT.k),y=sortVal(b,SORT.k);return m*(typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y),'lo'))})};
-const itemHead=(w,o={})=>{const c=[];if(o.check)c.push(['','']);c.push(['#','ລ/ດ','num']);if(o.showSubj)c.push(['subj','ລູກຄ້າ / ຫົວຂໍ້','subj']);if(o.showOwner)c.push(['owner','ຜູ້ຮັບຜິດຊອບ']);
+const itemHead=(w,o={})=>{const c=[];if(o.check)c.push(['','']);c.push(['#','ລ/ດ','num']);if(o.showSubj)c.push(...(w.rs?[['subj','ລູກຄ້າ','subj'],['rsd','ເນື້ອໃນການປັບປຸງ','subj']]:[['subj','ລູກຄ້າ / ຫົວຂໍ້','subj']]));if(o.showOwner)c.push(['owner','ຜູ້ຮັບຜິດຊອບ']);
   if(w.ft)c.push(['ftstg','ຂັ້ນຕອນ (3)'],['pct','% ຕື່ມຂໍ້ມູນ'],['why','ສິ່ງທີ່ຍັງຄ້າງ']);
   else if(w.doc)c.push(['f:year','ປີ'],['ld','ເລກ LD'],['cur','ສະກຸນເງິນ'],['amt','ວົງເງິນ','num'],['stage','ຂັ້ນຕອນ ('+w.stages.length+')'],['prog','ຄວາມຄືບໜ້າ']);
   else if(w.adv)c.push(['ld','ເລກ LD'],['cur','ສະກຸນເງິນ'],['bal','ຍອດເຫຼືອໜີ້','num'],['f:grade','ເກຣດ'],['f:nOpen','ເດືອນຄ້າງ'],['f:intT','ດອກເບ້ຍອອກລ່ວງໜ້າ','num'],['f:paidT','ຈ່າຍແລ້ວ','num'],['f:remT','ຍັງເຫຼືອ','num'],['f:days','ວັນຄ້າງຊຳລະ','num']);
@@ -2168,10 +2172,10 @@ const teamOfU=id=>(USER(id)||{}).team||'';
 function expBase(){return ITEMS.filter(i=>i.st!=='ຍົກເລີກ'&&!w0dir(i)&&(EXP.team==='all'||itemComm(i)===EXP.team)&&(EXP.staff==='all'||ownerOf(i)===EXP.staff)&&(EXP.ws==='all'||i.ws===+EXP.ws))}
 const inR=(d,a,b)=>!!d&&d>=a&&d<=b;
 function expCols(){const w=EXP.ws!=='all'?WSid(+EXP.ws):null;
-  const c=[['subj','ລູກຄ້າ / ຫົວຂໍ້'],['grp','ກຸ່ມລູກຄ້າ'],['grade','Grade'],['head','ຫົວໜ້າຄະນະ'],['coord','ຜູ້ປະສານງານ'],['own','ຜູ້ຮັບຜິດຊອບ'],...(w?[]:[['ws','ໜ້າວຽກ']]),['st','ສະຖານະ'],['pct','ຄວາມຄືບໜ້າ'],['due','ກຳນົດ'],['left','ເຫຼືອ (ວັນ)'],['last','ອັບເດດລ່າສຸດ'],['note','ໝາຍເຫດລ່າສຸດ']];
-  if(w)c.splice(6,0,...w.fl.filter(x=>x.k!=='pct').map(x=>['f:'+x.k,x.l.replace(/ \(.*\)/,''),x]));return c}
+  const c=[...(w&&w.rs?[['rsn','ລູກຄ້າ'],['rsd','ເນື້ອໃນການປັບປຸງ']]:[['subj','ລູກຄ້າ / ຫົວຂໍ້']]),['grp','ກຸ່ມລູກຄ້າ'],['grade','Grade'],['head','ຫົວໜ້າຄະນະ'],['coord','ຜູ້ປະສານງານ'],['own','ຜູ້ຮັບຜິດຊອບ'],...(w?[]:[['ws','ໜ້າວຽກ']]),['st','ສະຖານະ'],['pct','ຄວາມຄືບໜ້າ'],['due','ກຳນົດ'],['left','ເຫຼືອ (ວັນ)'],['last','ອັບເດດລ່າສຸດ'],['note','ໝາຍເຫດລ່າສຸດ']];
+  if(w)c.splice(c.findIndex(x=>x[0]==='own')+1,0,...w.fl.filter(x=>x.k!=='pct').map(x=>['f:'+x.k,x.l.replace(/ \(.*\)/,''),x]));return c}
 const cOf=i=>i.cust?custOf(i.cust)||{}:{};
-function expVal(i,k){if(k==='subj')return subjOf(i);if(k==='grp')return i.cust&&cOf(i).n?grpOfName(cOf(i).n):'—';if(k==='grade')return cOf(i).grade||'—';if(k==='head')return cOf(i).head?PN(cOf(i).head):'—';if(k==='coord')return cOf(i).coord?PN(cOf(i).coord):'—';if(k==='own')return SN(ownerOf(i));if(k==='ws')return WSid(i.ws).s;if(k==='st')return i.st;
+function expVal(i,k){if(k==='subj')return subjOf(i);if(k==='rsn')return rsName(i)||'—';if(k==='rsd')return rsDesc(i)||'—';if(k==='grp')return i.cust&&cOf(i).n?grpOfName(cOf(i).n):'—';if(k==='grade')return cOf(i).grade||'—';if(k==='head')return cOf(i).head?PN(cOf(i).head):'—';if(k==='coord')return cOf(i).coord?PN(cOf(i).coord):'—';if(k==='own')return SN(ownerOf(i));if(k==='ws')return WSid(i.ws).s;if(k==='st')return i.st;
   if(k==='pct'){const p=pctOf(i);return p==null?'—':p+'%'}if(k==='due')return i.due?fdy(i.due):'—';if(k==='left')return daysLeft(i);
   if(k==='last')return i.last?fdy(i.last):'—';if(k==='note')return lastNote(i);
   const w=WSid(i.ws),x=w.fl.find(z=>'f:'+z.k===k),v=i.f[x.k];return v==null||v===''?'—':x.mo?fm(v):x.dt?fdy(v):v}
@@ -2701,7 +2705,8 @@ function itemCard(i,w,o){const op=open(i),late=overdue(i),f=i.f||{};
     :op&&i.due?`<span class="${late?'late':''}">${late?'{{i:clock}}':''}ກຳນົດ ${fdy(i.due)}</span>`:`<span class="note">${i.done?'ສຳເລັດ '+fdy(i.done):''}</span>`;
   const note=lastNote(i);
   return `<button class="icard${op?'':' done'}${late?' late':''}" data-upd="${i.id}" type="button">
-   <span class="ich"><span class="ics">${o.showSubj?subjOf(i):(f.ld||subjOf(i))}</span>${stPill(i.st,w)}</span>
+   <span class="ich"><span class="ics">${o.showSubj?(w.rs?(rsName(i)||rsDesc(i)):subjOf(i)):(f.ld||subjOf(i))}</span>${stPill(i.st,w)}</span>
+   ${w.rs&&o.showSubj&&i.cust&&rsDesc(i)?`<span class="icd">${esc(rsDesc(i))}</span>`:''}
    <span class="icm">${o.showOwner?`<span>${SN(ownerOf(i))}</span>`:''}${o.showSubj&&f.ld&&!w.adv?`<span>${f.ld}</span>`:''}${w.adv&&o.showSubj?`<span>${f.ld||''}</span>`:''}</span>
    <span class="ick">${key}</span>
    <span class="icf">${when}${!w.adv&&op?(canEdit(i)&&updDone(i)?`<span class="icd updok">{{i:check}}ອັບເດດແລ້ວ ${fd(i.last)}</span>`:`<span class="icd">${dot(i)}${fd(i.last)}</span>`):''}</span>
@@ -3033,7 +3038,7 @@ function xVal(i,k){
     if(x.mo&&!isNaN(+v))return [+v,'m'];if(x.dt&&/^\d{4}-\d\d-\d\d/.test(v))return [xD(String(v).slice(0,10)),'d'];return [xTx(v),'s']}
   const v=xTx(expVal(i,k));return [v==='—'?'':v,'s']}
 const xKind=k=>k==='pct'?'p':k==='due'||k==='last'?'d':k==='left'?'n':'s';
-const xW={subj:44,grp:28,grade:9,head:24,coord:24,own:24,ws:18,st:16,pct:12,due:12,left:10,last:13,note:42};
+const xW={rsn:34,rsd:50,subj:44,grp:28,grade:9,head:24,coord:24,own:24,ws:18,st:16,pct:12,due:12,left:10,last:13,note:42};
 const xState=i=>!open(i)?'done':overdue(i)?'od':fresh(i)==='bad'?'stale':'';
 
 // one sheet = title block + table. cols: [{h,w,k(kind)}], rows: [{v:[...], tag:'od'|'done'|'stale'|'grp'|'tot'}]
@@ -3086,7 +3091,7 @@ function xRuns(text,f){const parts=[];let cur='',lao=null;
 // item list section (used by several reports)
 function xItems(list,keys,label){const all=expCols(),cols=[{h:'ລ/ດ',w:6,k:'n'}];
   keys.forEach(k=>{const c=all.find(z=>z[0]===k)||[k,k];const kind=k.startsWith('f:')?(c[2]&&c[2].mo?'m':c[2]&&c[2].dt?'d':'s'):xKind(k);
-    cols.push({h:c[1],w:xW[k]||(kind==='m'?18:kind==='d'?12:20),k:kind,wrap:k==='note'||k==='subj',st:k==='st'||k==='left'})});
+    cols.push({h:c[1],w:xW[k]||(kind==='m'?18:kind==='d'?12:20),k:kind,wrap:k==='note'||k==='subj'||k==='rsn'||k==='rsd',st:k==='st'||k==='left'})});
   return {label,cols,rows:list.map((i,n)=>({v:[n+1,...keys.map(k=>xVal(i,k)[0])],tag:xState(i)})),empty:'ບໍ່ມີລາຍການ'}}
 const xStCols=f=>[{h:f,w:34,k:'s'},{h:'ທັງໝົດ',w:10,k:'n'},{h:'ໃໝ່ໃນໄລຍະ',w:11,k:'n'},{h:'ສຳເລັດໃນໄລຍະ',w:12,k:'n'},{h:'ຄ້າງ',w:9,k:'n'},{h:'ເກີນກຳນົດ',w:11,k:'n',bad:1},{h:'ຄ້າງອັບເດດ',w:11,k:'n'},{h:'% ສຳເລັດ',w:10,k:'p'}];
 function xStRow(lbl,l,R,tag){const m=sum(l);return {v:[lbl,m.tot,l.filter(i=>inR(i.as,R.a,R.b)).length,l.filter(i=>inR(i.done,R.a,R.b)).length,m.open,m.od,m.stale,m.pct/100],tag}}
@@ -3136,7 +3141,7 @@ function xBuild(){const R=expRange(),base=expBase(),T=XTYPES[EXP.type],out=[];
   else{const srt=l=>[...l].sort((a,b)=>(open(b)-open(a))||String(a.due||'9').localeCompare(String(b.due||'9')));
     if(EXP.ws!=='all'){const on=expCols().filter(c=>!EXP.off.has(c[0])).map(c=>c[0]);out.push([wsN,[xItems(srt(xStF(base)),on)]])}
     else{out.push(['ສະຫຼຸບ',[wsTable()]]);
-      byWs.forEach(x=>{const keys=LIST_KEYS.filter(k=>k!=='ws');keys.splice(6,0,...x.w.fl.filter(f=>f.k!=='pct').map(f=>'f:'+f.k));
+      byWs.forEach(x=>{const keys=LIST_KEYS.filter(k=>k!=='ws');if(x.w.rs)keys.splice(0,1,'rsn','rsd');keys.splice(keys.indexOf('own')+1,0,...x.w.fl.filter(f=>f.k!=='pct').map(f=>'f:'+f.k));
         const keep=EXP.ws;EXP.ws=String(x.w.id);const t=xItems(srt(xStF(x.l)),keys);EXP.ws=keep;out.push([x.w.s,[t]])})}}
   return {meta,out,file:'LDB-Credit_'+({dash:'Dashboard',period:'Period',staff:'By-Staff',od:'Overdue',ws:'Workstream'}[EXP.type])+(EXP.type==='ws'&&EXP.ws!=='all'?'-'+({1:'Annual-Review',15:'Interim-Review',17:'Restructuring',2:'Guarantee',4:'Family-Tree',6:'Advance',9:'New-Credit',11:'Loan-File',14:'Financial-Model',10:'Other-Incoming'}[+EXP.ws]||'WS'+EXP.ws):'')+'_'+TODAY.replace(/-/g,'')}}
 
