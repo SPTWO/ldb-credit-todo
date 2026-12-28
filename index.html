@@ -1746,8 +1746,9 @@ function cmtePanel(s){const RL={head:'ຫົວໜ້າຄະນະ',coord:'ຜ
 // ---- follow-up plan per customer group (ແນວທາງການຕິດຕາມ); edited from the customer list only ----
 const PLST={'1':['ປົກກະຕິ','p-ok'],'2':['ຕ້ອງຕິດຕາມພິເສດ','p-warn'],'3':['ມີຄວາມສ່ຽງ','p-bad']};
 // customers.data.grp is a manual group that wins over the LDS file's group column (kept across LDS uploads)
-function applyGrp(){const m={};CUST.forEach(c=>{if(c.grp)m[nnC(c.n)]=c.grp});LDS.forEach(r=>{const g=m[nnC(r[0])];if(g)r[14]=g})}
-const grpOfName=n=>{const k=nnC(n),r=LDS.find(r=>r[0]===n)||LDS.find(r=>nnC(r[0])===k);return r&&r[14]?r[14]:n};
+let GRPM={}; // manual groups by customer name; also covers customers that are not in the LDS file
+function applyGrp(){const m={};CUST.forEach(c=>{if(c.grp)m[nnC(c.n)]=c.grp});GRPM=m;LDS.forEach(r=>{const g=m[nnC(r[0])];if(g)r[14]=g})}
+const grpOfName=n=>{const k=nnC(n);if(GRPM[k])return GRPM[k];const r=LDS.find(r=>r[0]===n)||LDS.find(r=>nnC(r[0])===k);return r&&r[14]?r[14]:n};
 const grpMembers=g=>{const ns=new Set(LDS.filter(r=>(r[14]||r[0])===g).map(r=>nnC(r[0])));ns.add(nnC(g));return CUST.filter(c=>ns.has(nnC(c.n)))};
 const canPlan=g=>isAdmin()||grpMembers(g).some(c=>[c.rm,c.head,c.coord].includes(me));
 // list cell (edit allowed) or customer-page chip (view only, shown only when a plan exists)
