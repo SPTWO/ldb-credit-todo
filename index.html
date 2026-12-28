@@ -1696,7 +1696,7 @@ function staffD(){
     const filtered=!!(flt.ws||flt.stale||flt.st!=='all'),assigned=CUST.filter(c=>c.rm===s.id);
     const byC={};its.filter(i=>i.cust&&i.cust!=='g').forEach(i=>{(byC[i.cust]??=[]).push(i)});
     const gen=its.filter(i=>i.cust==='g');
-    const DORM=dormantCust(),cids=new Set(Object.keys(byC).filter(id=>byC[id].some(i=>i.st!=='ຍົກເລີກ')&&!DORM.has(id))); // customers with no work, or only cancelled work, are left off this page (they still show in each workstream)
+    const DORM=dormantCust(),opC=new Set(base.filter(open).map(i=>String(i.cust))),cids=new Set(Object.keys(byC).filter(id=>byC[id].some(i=>i.st!=='ຍົກເລີກ')&&!DORM.has(id)&&((custOf(id)||{}).rm===s.id||opC.has(id)))); // someone else's customer shows only while this person still has open work for it // customers with no work, or only cancelled work, are left off this page (they still show in each workstream)
     const isHeadS=CUST.some(c=>c.head===s.id);const G={};[...cids].forEach(id=>{const c=custOf(id);if(!c)return;if(c.rm!==s.id&&(byC[id]||[]).every(i=>i.st==='ຍົກເລີກ'))return;if(isHeadS&&!LDS.some(r=>nnC(r[0])===nnC(c.n))&&(byC[id]||[]).every(i=>!open(i)))return; // committee head: old non-LDS customers with only closed work are left off
        // someone else's customer with only cancelled work: leave off
       const k=grpOfName(c.n);const g=(G[k]??={n:k,cs:[],items:[]});g.cs.push(c);g.items.push(...(byC[id]||[]))});
