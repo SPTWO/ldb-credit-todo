@@ -1722,11 +1722,11 @@ function staffD(){
   return `<div class="crumb"><a data-go='{"v":"staff"}'>ພະນັກງານ</a>/<span>${s.n}</span></div>
    <div class="head"><div><h1 class="nm">${avatar(s,40)}${s.n}${mine?' <span class="pill p-n" style="vertical-align:middle">ຂ້ອຍ</span>':''}</h1>${statLine(sum(base))}</div>
      <div class="row">${mine?`<button class="btn pri" ${canAdd()?'':'hidden'} data-add='${JSON.stringify(s.id===me?{}:{rm:s.id})}'>{{i:plus}}ເພີ່ມລາຍການ</button>`:''}<div class="seg" role="group" aria-label="ມຸມມອງ"><button class="${mode==='cust'?'on':''}" data-mode="cust">ຕາມລູກຄ້າ</button><button class="${mode==='ws'?'on':''}" data-mode="ws">ຕາມໜ້າວຽກ</button></div>${exportBtn()}</div></div>
-   ${mine&&!base.length?cmtePanel(s).replace('style="margin-top:18px"','style="margin-bottom:18px"'):''}
+   ${!base.length?cmtePanel(s).replace('style="margin-top:18px"','style="margin-bottom:18px"'):''}
    <section class="panel"><div class="ph"><div class="row">${stSeg()}
       <select id="fws" aria-label="ໜ້າວຽກ"><option value="">ທຸກໜ້າວຽກ</option>${WS.map(w=>`<option value="${w.id}" ${flt.ws==w.id?'selected':''}>${w.s}</option>`).join('')}</select>
       <label class="row note"><input type="checkbox" id="fst" ${flt.stale?'checked':''}> ສະເພາະຄ້າງອັບເດດ</label></div></div>
-    ${body}</section>${mine&&base.length?cmtePanel(s):''}
+    ${body}</section>${base.length?cmtePanel(s):''}
 `;
 }
 // staff page: the team and cases of someone who is committee head or coordinator, across all committees
@@ -1788,7 +1788,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
 
 const cmteOf=(u,r)=>ITEMS.filter(i=>{const c=i.cust&&custOf(i.cust);return c&&((r!=='coord'&&c.head===u)||(r!=='head'&&c.coord===u))&&ownerOf(i)!==u});
 function cmte(){
-  const U=S.u&&isAdmin()?S.u:me,other=U!==me,uq=other?`,"u":"${U}"`:'',who=other?esc(SN(U)):'ຂ້ອຍ';
+  const U=S.u&&USER(S.u)?S.u:me,other=U!==me,uq=other?`,"u":"${U}"`:'',who=other?esc(SN(U)):'ຂ້ອຍ';
   const RL={head:'ຫົວໜ້າຄະນະ',coord:'ຜູ້ປະສານງານ'},roles=Object.keys(RL).filter(r=>cmteOf(U,r).length),cur=roles.includes(S.r)?S.r:roles[0]||'head';
   const base=cmteOf(U,cur);let its=bySt(base);if(flt.ws)its=its.filter(i=>i.ws===+flt.ws);if(flt.stale)its=its.filter(i=>open(i)&&fresh(i)==='bad');
   const nAp=other?0:base.filter(i=>xPend(i)&&canApprove(i)).length;let body;
