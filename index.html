@@ -1382,7 +1382,26 @@ function showSkeleton(){const sd=document.getElementById('side');
    <div class="skk">${'<div class="sk"></div>'.repeat(5)}</div><div class="skr"><div class="sk"></div><div class="sk"></div></div>
    <div class="sk" style="height:220px;border-radius:18px"></div></div>`;
   const b=document.getElementById('mvbar');if(b){b.classList.remove('go');void b.offsetWidth;b.classList.add('go')}}
-function render(){rebuildTeams();side();V.innerHTML=ICN(({dash,staff,staffD,cmte,cmteD,cust,custs,ws,cfg,ann})[S.v]());{const bb=document.getElementById('backBtn');if(bb)bb.hidden=!NAVS.length}if(S.v==='dash'&&SUMF.q)sumFilter();if(S.v==='cmteD'&&CMF.q)cmFilter();const h=V.querySelector('.head');if(h){let at=h;V.querySelectorAll('.head .ksec,.head .kgrid').forEach(e=>{at.after(e);at=e});tabs()}
+// every other table on a page: click a header 1st ▲, 2nd ▼, 3rd back to the original order (same as the work lists); kept per page and table
+const TSORT={},tsKey=n=>[S.v,S.id||S.t||S.u||'',S.v==='cmteD'?CMF.tab:'',n].join('|');
+const tsVal=td=>{const t=(td?td.textContent:'').replace(/\s+/g,' ').trim();if(!t||t==='—'||t==='-')return null;
+  let m=t.match(/^(\d{2})\/(\d{2})\/(\d{4})/);if(m)return +(m[3]+m[2]+m[1]);m=t.replace(/[,\s]/g,'').match(/^-?\d+(\.\d+)?/);if(m&&/^[-\d,.\s%]+/.test(t))return +m[0];return t};
+const tsCmp=(a,b,dir)=>{if(a===null&&b===null)return 0;if(a===null)return 1;if(b===null)return -1;const m=dir==='asc'?1:-1;const st=x=>String(x).replace(/^(ທ່ານ|ທ້າວ|ນາງ)\s*(ນາງ|ນ\.)?\s*/,'');return m*(typeof a==='number'&&typeof b==='number'?a-b:st(a).localeCompare(st(b),'lo'))};// names sort without the title (ທ່ານ, ທ່ານ ນ.)
+function tsTables(){return [...V.querySelectorAll('.tw table')].filter(t=>t.tHead&&t.tBodies[0]&&t.tHead.rows.length===1&&!t.tHead.querySelector('[data-sort]'))}
+function tsSort(t,st){const tb=t.tBodies[0],rows=[...tb.rows];let segs=[[]],tail=[];
+  rows.forEach(r=>{if(r.classList.contains('gsep')){segs.push(r,[]);return}if(r.classList.contains('foot')||r.classList.contains('sumnone')||r.classList.contains('xtot')||(r.cells.length===1&&r.cells[0].colSpan>1&&!r.classList.contains('gsub'))){tail.push(r);return}
+    const cur=segs[segs.length-1];if(r.classList.contains('gsub')&&cur.length)cur[cur.length-1].push(r);else cur.push([r])});
+  if(!t.dataset.tsi){let n=0;segs.forEach(g=>Array.isArray(g)&&g.forEach(b=>b[0].dataset.oi=n++));t.dataset.tsi=1}
+  const ths=[...t.tHead.rows[0].cells],num=/^(ລ\/ດ|#)$/.test((ths[0]||{}).textContent.trim());
+  segs.forEach(g=>{if(!Array.isArray(g))return;g.sort((a,b)=>st&&st.c!=null?(tsCmp(tsVal(a[0].cells[st.c]),tsVal(b[0].cells[st.c]),st.dir)||(+a[0].dataset.oi-b[0].dataset.oi)):(+a[0].dataset.oi-b[0].dataset.oi))});
+  const f=document.createDocumentFragment();segs.forEach(g=>Array.isArray(g)?g.forEach(b=>b.forEach(r=>f.appendChild(r))):f.appendChild(g));tail.forEach(r=>f.appendChild(r));tb.appendChild(f);
+  if(num){let n=0;segs.forEach(g=>Array.isArray(g)&&g.forEach(b=>{const c=b[0].cells[0];if(c&&/^\d+$/.test(c.textContent.trim()))c.textContent=p2(++n)}))}
+  ths.forEach((h,j)=>{if(j===0&&num)return;h.classList.add('sortable');h.title='ກົດເພື່ອຮຽງລຳດັບ';let a=h.querySelector(':scope>.arr');if(!a){a=document.createElement('span');a.className='arr';h.appendChild(a)}a.textContent=st&&st.c===j?(st.dir==='asc'?' ▲':' ▼'):''})}
+function tsApply(){tsTables().forEach((t,n)=>{t.dataset.tsk=tsKey(n);tsSort(t,TSORT[t.dataset.tsk])})}
+document.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('#view .tw thead th.sortable');if(!h||h.dataset.sort||e.target.closest('button,a,input,select'))return;const t=h.closest('table');if(!t||!t.dataset.tsk)return;
+  const j=h.cellIndex,o=TSORT[t.dataset.tsk],st=o&&o.c===j?(o.dir==='asc'?{c:j,dir:'desc'}:null):{c:j,dir:'asc'};if(st){st.h=h.firstChild?h.firstChild.textContent.trim():'';TSORT[t.dataset.tsk]=st}else delete TSORT[t.dataset.tsk];tsSort(t,st);
+  if(S.v==='dash'&&SUMF.q)sumFilter();if(S.v==='cmteD'&&CMF.q)cmFilter()});
+function render(){rebuildTeams();side();V.innerHTML=ICN(({dash,staff,staffD,cmte,cmteD,cust,custs,ws,cfg,ann})[S.v]());{const bb=document.getElementById('backBtn');if(bb)bb.hidden=!NAVS.length}tsApply();if(S.v==='dash'&&SUMF.q)sumFilter();if(S.v==='cmteD'&&CMF.q)cmFilter();const h=V.querySelector('.head');if(h){let at=h;V.querySelectorAll('.head .ksec,.head .kgrid').forEach(e=>{at.after(e);at=e});tabs()}
   const key=S.v+'|'+(S.id||'');motion(V,key!==LASTV);LASTV=key}
 const exportBtn=()=>'<button class="btn" data-export>{{i:upload}}Export</button>'; // export: every user, all work
 
@@ -2182,6 +2201,8 @@ const EXP={type:'period',per:'month',from:'',to:'',team:'all',staff:'all',ws:'al
 const XST={all:'ທຸກສະຖານະ',open:'ຍັງບໍ່ສຳເລັດ (ຄ້າງ)',od:'ເກີນກຳນົດ',stale:'ຄ້າງອັບເດດ',done:'ສຳເລັດແລ້ວ'};
 const stOK=i=>EXP.st==='all'||(EXP.st==='open'?open(i):EXP.st==='od'?overdue(i):EXP.st==='stale'?open(i)&&fresh(i)==='bad':!open(i));
 const xStF=l=>(EXP.type==='ws'||EXP.type==='staff')?l.filter(stOK):l;
+// default export order: open work first, earliest due first; a column sort chosen in the work list wins
+const xSrt=l=>SORT.k?sortItems([...l].sort((a,b)=>(open(b)-open(a))||String(a.due||'9').localeCompare(String(b.due||'9')))):[...l].sort((a,b)=>(open(b)-open(a))||String(a.due||'9').localeCompare(String(b.due||'9')));
 // PDF column widths sized from the content: one-line columns (numbers, dates, codes) get exactly what they need,
 // the rest of the A4 width goes to text columns by how long their text is, so long text wraps inside its own column
 const hwOf=c=>Math.max(...xTxt(c.h).split(/\s+/).map(xLen),3);
@@ -2202,7 +2223,10 @@ function grpData(){const its=ITEMS.filter(i=>i.st!=='ຍົກເລີກ'&&!w0
   const nm=l=>[...new Set(l.filter(Boolean))].map(PN).join(', ');
   return Object.entries(G).map(([n,l])=>{const it=l.flatMap(c=>byC[c.id]||[]);return {n,l,it,m:sum(it),ld:l.reduce((a,c)=>a+(+c.ld||0),0),lim:l.reduce((a,c)=>a+(+c.lim||0),0),gr:[...new Set(l.map(c=>c.grade).filter(Boolean))].join(', '),hd:nm(l.map(c=>c.head)),co:nm(l.map(c=>c.coord)),rm:nm(l.map(c=>c.rm))}})
     .filter(g=>EXP.st==='all'||(EXP.st==='open'?g.m.open:EXP.st==='od'?g.m.od:EXP.st==='stale'?g.m.stale:g.m.done))
-    .sort((a,b)=>b.m.od-a.m.od||b.m.open-a.m.open||a.n.localeCompare(b.n))}
+    .sort((a,b)=>b.m.od-a.m.od||b.m.stale-a.m.stale||b.m.open-a.m.open||a.n.localeCompare(b.n)).sort(grpPageSort())}
+// the order chosen on the committee page (column header click) carries into the export
+function grpPageSort(){const st=TSORT[['cmteD',EXP.team,'grp',0].join('|')],F={'ກຸ່ມລູກຄ້າ / ບໍລິສັດ':g=>g.n,'Grade':g=>g.gr,'ຜູ້ປະສານງານ':g=>g.co,'ຜູ້ຮັບຜິດຊອບ':g=>g.rm,'LD':g=>g.ld,'ວົງເງິນ (ກີບ)':g=>g.lim,'ທັງໝົດ':g=>g.m.tot,'ສຳເລັດ':g=>g.m.done,'ຄ້າງ':g=>g.m.open,'ເກີນ':g=>g.m.od,'ຄ້າງອັບເດດ':g=>g.m.stale}[st&&st.h];
+  const v=g=>{const x=F(g);return x===''||x==null?null:x};return F?(a,b)=>tsCmp(v(a),v(b),st.dir):()=>0}
 const isoD=d=>d.toISOString().slice(0,10),addD=(s,n)=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return isoD(d)};
 function expRange(){const t=new Date(TODAY+'T00:00:00Z'),y=t.getUTCFullYear(),m=t.getUTCMonth();let a,b;
   if(EXP.per==='week'){const wd=(t.getUTCDay()+6)%7;a=addD(TODAY,-wd);b=addD(a,6)}
@@ -2293,7 +2317,7 @@ function exportModal(keep){
      <div class="xsec">ລາຍການເກີນກຳນົດ (${l.length}) · ເກີນດົນທີ່ສຸດຂຶ້ນກ່ອນ</div><table${xlT()}>${colg([{h:'ລ/ດ',nw:1},{h:'ລູກຄ້າ'},{h:'ໜ້າວຽກ'},{h:'ຜູ້ຮັບຜິດຊອບ'},{h:'ກຳນົດ',nw:1},{h:'ເກີນ',nw:1},{h:'ໝາຍເຫດ'}],l.slice(0,lim).map((i,n)=>[n+1,subjOf(i),WSid(i.ws).s,SN(ownerOf(i)),fdy(i.due),String(-dayDiff(i.due,TODAY)),lastNote(i)]))}<thead><tr><th>ລ/ດ</th><th>ລູກຄ້າ / ຫົວຂໍ້</th><th>ໜ້າວຽກ</th><th>ຜູ້ຮັບຜິດຊອບ</th><th>ກຳນົດ</th><th class="num">ເກີນ (ວັນ)</th><th>ໝາຍເຫດລ່າສຸດ</th></tr></thead><tbody>${l.slice(0,lim).map((i,n)=>`<tr><td>${n+1}</td><td class="wrap">${subjOf(i)}</td><td class="wrap">${WSid(i.ws).s}</td><td class="wrap">${SN(ownerOf(i))}</td><td class="nw">${fdy(i.due)}</td><td class="num" style="color:var(--bad);font-weight:600">${-dayDiff(i.due,TODAY)}</td><td class="wrap">${lastNote(i)||'—'}</td></tr>`).join('')||'<tr><td colspan="7" class="more">ບໍ່ມີວຽກເກີນກຳນົດ</td></tr>'}${l.length>lim?`<tr><td colspan="7" class="more">… ອີກ ${l.length-lim} ລາຍການ</td></tr>`:''}</tbody></table>`}
   else{
     const cols=expCols(),wk=EXP.ws;if(EXP.offWs!==wk){EXP.offWs=wk;EXP.off=new Set(cols.filter(c=>c[2]).slice(3).map(c=>c[0]))}const on=cols.filter(c=>!EXP.off.has(c[0]));
-    const l=xStF([...base]).sort((a,b)=>(open(b)-open(a))||String(a.due||'9').localeCompare(String(b.due||'9')));cnt=l.length;
+    const l=xSrt(xStF(base));cnt=l.length;
     side=`<div class="xblk"><div class="xh">ຖັນທີ່ລວມ <span class="cnt">${p2(on.length+1)}</span></div><div class="xcols">${cols.map(c=>`<label class="xchk"><input type="checkbox" data-ecol="${c[0]}" ${EXP.off.has(c[0])?'':'checked'}>${c[1]}</label>`).join('')}</div></div>`;
     body=`<div class="xkk">${kv('ທັງໝົດ',p2(L))}${kv('ສຳເລັດໃນໄລຍະ',p2(per.dn),dl(per.dn,per.pdn,true),'ok')}${kv('ຄ້າງ',p2(per.op))}${kv('ເກີນກຳນົດ',p2(per.od),'',per.od?'bad':'')}</div>
      <div class="xsec">ລາຍການ${EXP.st!=='all'?' · '+XST[EXP.st]:''} (${l.length})</div><table${xlT()}>${colg([{h:'ລ/ດ',nw:1},...on.map(c=>({h:c[1],nw:xCls(c)!=='wrap'}))],l.slice(0,lim).map((i,n)=>[n+1,...on.map(c=>expVal(i,c[0]))]))}<thead><tr><th>ລ/ດ</th>${on.map(c=>`<th class="${['pct','left'].includes(c[0])||(c[2]&&c[2].mo)?'num':''}">${c[1]}</th>`).join('')}</tr></thead><tbody>${l.slice(0,lim).map((i,n)=>`<tr><td class="nw">${n+1}</td>${on.map(c=>`<td class="${xCls(c)}">${expVal(i,c[0])}</td>`).join('')}</tr>`).join('')}${l.length>lim?`<tr><td colspan="${on.length+1}" class="more">… ອີກ ${l.length-lim} ລາຍການ</td></tr>`:''}</tbody></table>`}
@@ -3193,7 +3217,7 @@ function xBuild(){const R=expRange(),base=expBase(),T=XTYPES[EXP.type],out=[];
     const T=sum(G.flatMap(g=>g.it));rows.push({v:['','ລວມ','','','','',G.reduce((a,g)=>a+g.ld,0),G.reduce((a,g)=>a+g.lim,0),T.tot,T.done,T.open,T.od,T.stale],tag:'tot'});
     out.push(['ຕາມກຸ່ມລູກຄ້າ',[{cols,rows,filter:false}]])}
   else if(EXP.type==='od'){out.push(['ເກີນກຳນົດ',[odItems()]]);out.push(['ຕາມຜູ້ຮັບຜິດຊອບ',[byOwner()]])}
-  else{const srt=l=>[...l].sort((a,b)=>(open(b)-open(a))||String(a.due||'9').localeCompare(String(b.due||'9')));
+  else{const srt=xSrt;
     if(EXP.ws!=='all'){const on=expCols().filter(c=>!EXP.off.has(c[0])).map(c=>c[0]);out.push([wsN,[xItems(srt(xStF(base)),on)]])}
     else{out.push(['ສະຫຼຸບ',[wsTable()]]);
       byWs.forEach(x=>{const keys=LIST_KEYS.filter(k=>k!=='ws');if(x.w.rs)keys.splice(0,1,'rsn','rsd');keys.splice(keys.indexOf('own')+1,0,...x.w.fl.filter(f=>f.k!=='pct').map(f=>'f:'+f.k));
