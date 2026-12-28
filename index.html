@@ -933,6 +933,8 @@ const canCancel=i=>{const U=USER(me)||{};return U.role==='admin'||U.role==='mgmt
 const isLead=id=>['head','mgmt','dir','admin'].includes((USER(id)||{}).role);
 const canComment=i=>isLead(me)||(ownerOf(i)===me&&(i.hist.some(h=>h.t==='c'&&isLead(h.by))||(w0dir(i)&&isLead(i.f.by))));
 const ROLE={dir:'ຄະນະ ຜອ',mgmt:'ຄະນະ ຝ່າຍ',head:'ຫົວໜ້າຄະນະ / ຜູ້ປະສານງານ',staff:'ຜູ້ຮັບຜິດຊອບ',admin:'ແອັດມິນ'};
+// display name of a role for one person: the head role shows as "ຜູ້ປະສານງານ" when the person is not head of any customer (rights are the same)
+const roleLbl=(id,k)=>k==='head'&&!CUST.some(c=>c.head===id)?'ຜູ້ປະສານງານ':ROLE[k];
 const canEdit=i=>isAdmin()||ownerOf(i)===me||(i.f&&i.f.by===me&&(WSid(i.ws)||{}).dir);
 // avatars: uploaded photo, else initials on a colour picked from the user id
 const initials=u=>{const n=(u.n||'?').replace(/^ທ່ານ\s+(ນ\.\s*)?/,'').trim();return /^[ເແໂໃໄ]/.test(n)?n.slice(0,2):n.slice(0,1)};
@@ -1906,7 +1908,7 @@ function cfg(only){if((cfgTab==='log'||cfgTab==='stab')&&!isAdmin())cfgTab='staf
   }else if(cfgTab==='staff'){
     body=`<section class="panel"><div class="ph"><span class="note">${mA(['users',STAFF.length+' ພະນັກງານ'],['lock','Admin '+(ADMINS().length-1)+' ຄົນ'])}</span><div class="row"><button class="btn" ${dis} data-xfer="1">${ic('users',15)}ໂອນວຽກ</button><button class="btn pri" ${dis} data-sadd="1">{{i:plus}}ເພີ່ມພະນັກງານ</button></div></div>
      <div class="tw"><table><thead><tr><th class="num">ລ/ດ</th><th>ຊື່</th><th>ຄະນະ</th><th>ສິດ</th><th class="num">ລູກຄ້າ</th><th class="num">LD</th><th class="num">ວົງເງິນ (ກີບ)</th><th></th></tr></thead><tbody>
-     ${STAFF.map((s,x)=>{const cs=CUST.filter(c=>c.rm===s.id);return `<tr><td class="num note">${p2(x+1)}</td><td><span class="nm">${avatar(s,26)}${s.n}</span></td><td class="note" style="max-width:260px;white-space:normal">${[...commsOf(s.id)].join(', ')||'—'}</td><td><select data-role="${s.id}" aria-label="ສິດ" ${dis}>${Object.entries(ROLE).map(([k,v])=>`<option value="${k}" ${(s.role||'staff')===k?'selected':''}>${v}</option>`).join('')}</select></td><td class="num">${cs.length}</td><td class="num">${cs.reduce((a,c)=>a+c.ld,0)}</td><td class="num">${fmB(cs.reduce((a,c)=>a+(c.lim||0),0))}</td><td><button class="btn" ${dis} data-sedit="${s.id}">ແກ້ໄຂ</button> <button class="btn" data-prof="${s.id}">ໂປຣໄຟລ໌</button></td></tr>`}).join('')}</tbody></table></div></section>`;
+     ${STAFF.map((s,x)=>{const cs=CUST.filter(c=>c.rm===s.id);return `<tr><td class="num note">${p2(x+1)}</td><td><span class="nm">${avatar(s,26)}${s.n}</span></td><td class="note" style="max-width:260px;white-space:normal">${[...commsOf(s.id)].join(', ')||'—'}</td><td><select data-role="${s.id}" aria-label="ສິດ" ${dis}>${Object.keys(ROLE).map(k=>`<option value="${k}" ${(s.role||'staff')===k?'selected':''}>${roleLbl(s.id,k)}</option>`).join('')}</select></td><td class="num">${cs.length}</td><td class="num">${cs.reduce((a,c)=>a+c.ld,0)}</td><td class="num">${fmB(cs.reduce((a,c)=>a+(c.lim||0),0))}</td><td><button class="btn" ${dis} data-sedit="${s.id}">ແກ້ໄຂ</button> <button class="btn" data-prof="${s.id}">ໂປຣໄຟລ໌</button></td></tr>`}).join('')}</tbody></table></div></section>`;
   }else{
     body=`<section class="panel"><div class="ph"><span></span><button class="btn pri" ${dis} data-wadd="1">{{i:plus}}ເພີ່ມໜ້າວຽກ</button></div><div class="tw"><table><thead><tr><th class="num">ລ/ດ</th><th>ໜ້າວຽກ</th><th>ຊ່ອງຂໍ້ມູນສະເພາະ</th><th>ແມ່ແບບນຳເຂົ້າ</th><th></th></tr></thead><tbody>
    ${WS.map((w,x)=>`<tr><td class="num note">${p2(x+1)}</td><td>${chip(w)}</td>
@@ -2430,7 +2432,7 @@ document.addEventListener('change',e=>{
   else if(t.id==='mst'&&document.getElementById('mclosew')){document.getElementById('mclosew').hidden=t.value!=='ສຳເລັດ'}
   else if(t.dataset.ldlink){shClose();const k=t.dataset.ldlink;if(t.value)LDLINK[k]=t.value;else delete LDLINK[k];audit('ວົງເງິນຮ່ວມ',k,t.value==='-'?'ບໍ່ຮ່ວມ':t.value?'ຮ່ວມກັບ '+t.value:'ໃຫ້ລະບົບເລືອກ');render();toast(t.value==='-'?`${k}: ບໍ່ຮ່ວມວົງເງິນ`:t.value?`${k} → ຮ່ວມ ${t.value}`:'ລ້າງການເລືອກແລ້ວ')}
   else if(t.dataset.team){const u=USER(t.dataset.team);audit('ຍ້າຍທີມ',u.n,(u.team||'-')+' → '+t.value);u.team=t.value;render();toast(`${u.n} → ${t.value}`)}
-  else if(t.dataset.role){const u=USER(t.dataset.role);u.role=t.value==='staff'?undefined:t.value;audit('ປ່ຽນສິດ',u.n,ROLE[t.value]);render();toast(`${u.n}: ສິດ${ROLE[t.value]}`)}
+  else if(t.dataset.role){const u=USER(t.dataset.role);u.role=t.value==='staff'?undefined:t.value;audit('ປ່ຽນສິດ',u.n,roleLbl(u.id,t.value));render();toast(`${u.n}: ສິດ${roleLbl(u.id,t.value)}`)}
   else if(t.dataset.mon){audit('ປ່ຽນຜູ້ຕິດຕາມ',WSid(t.dataset.mon).s,SN(WSid(t.dataset.mon).m)+' → '+SN(t.value));WSid(t.dataset.mon).m=t.value;render();toast('ປ່ຽນຜູ້ຕິດຕາມແລ້ວ')}
   else if(t.id==='escope'){EXP.scope=t.value;exportModal(true)}
   else if(t.dataset.ecol){const k=t.dataset.ecol;t.checked?EXP.off.delete(k):EXP.off.add(k);exportModal(true)}
