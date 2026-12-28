@@ -1695,7 +1695,7 @@ function staffD(){
     const filtered=!!(flt.ws||flt.stale||flt.st!=='all'),assigned=CUST.filter(c=>c.rm===s.id);
     const byC={};its.filter(i=>i.cust&&i.cust!=='g').forEach(i=>{(byC[i.cust]??=[]).push(i)});
     const gen=its.filter(i=>i.cust==='g');
-    const cids=new Set(Object.keys(byC).filter(id=>byC[id].some(i=>i.st!=='ຍົກເລີກ'))); // customers with no work, or only cancelled work, are left off this page (they still show in each workstream)
+    const DORM=dormantCust(),cids=new Set(Object.keys(byC).filter(id=>byC[id].some(i=>i.st!=='ຍົກເລີກ')&&!DORM.has(id))); // customers with no work, or only cancelled work, are left off this page (they still show in each workstream)
     const isHeadS=CUST.some(c=>c.head===s.id);const G={};[...cids].forEach(id=>{const c=custOf(id);if(!c)return;if(c.rm!==s.id&&(byC[id]||[]).every(i=>i.st==='ຍົກເລີກ'))return;if(isHeadS&&!LDS.some(r=>nnC(r[0])===nnC(c.n))&&(byC[id]||[]).every(i=>!open(i)))return; // committee head: old non-LDS customers with only closed work are left off
        // someone else's customer with only cancelled work: leave off
       const k=grpOfName(c.n);const g=(G[k]??={n:k,cs:[],items:[]});g.cs.push(c);g.items.push(...(byC[id]||[]))});
@@ -1953,7 +1953,9 @@ function restore(id){const b=BIN.find(x=>x.id===+id);if(!b)return;
 function delItem(id){const i=ITEMS.find(x=>x.id===+id);askConfirm(`ລຶບລາຍການ <b>${WSid(i.ws).s} · ${subjOf(i)}</b> ບໍ່?`,()=>{pull(x=>x===i);toBin('item',i,WSid(i.ws).s+' · '+subjOf(i));audit('ລຶບລາຍການ',WSid(i.ws).s+' · '+subjOf(i));closeM();render();toast('ລຶບແລ້ວ',undoBin())})}
 // manual add: one form with every field of the chosen workstream; "save & add another" keeps the form open
 let ADDO=null;
-const addCustList=w=>{const all=isAdmin();return CUST.filter(c=>(ADDO.rm?c.rm===ADDO.rm:all||c.rm===me)).sort((a,b)=>a.n.localeCompare(b.n,'lo'))};
+// customers not in the LDS file whose work is all closed: kept in the data and in each workstream, hidden from my-work and the add form (they come back with new open work or once in LDS)
+const dormantCust=()=>{const L=new Set(LDS.map(r=>nnC(r[0]))),op=new Set(ITEMS.filter(open).map(i=>String(i.cust)));return new Set(CUST.filter(c=>!L.has(nnC(c.n))&&!op.has(String(c.id))).map(c=>String(c.id)))};
+const addCustList=w=>{const all=isAdmin(),D=dormantCust();return CUST.filter(c=>!D.has(String(c.id))&&(ADDO.rm?c.rm===ADDO.rm:all||c.rm===me)).sort((a,b)=>a.n.localeCompare(b.n,'lo'))};
 function addFields(w){const fi=(x,v='')=>x.k==='ld'?`<label class="fld">${x.l}<input class="inp" data-af="ld" list="ldlist" autocomplete="off"><datalist id="ldlist"></datalist></label>`:`<label class="fld">${x.l}${x.o?`<select data-af="${x.k}"><option value="">—</option>${x.o.map((o,k)=>`<option value="${o}">${x.ol?x.ol[k]:o}</option>`).join('')}</select>`:`<input class="inp${x.mo?' money':''}" data-af="${x.k}" ${x.dt?'type="date"':x.mo?'inputmode="numeric" style="text-align:right"':''} value="${v}">`}</label>`;
   if(w.ft)return `<div class="fg"><label class="fld">% ຕື່ມຂໍ້ມູນ<input class="inp" type="number" min="0" max="100" step="5" data-af="pct"></label></div><label class="fld">ສິ່ງທີ່ຍັງຄ້າງ<textarea data-af="why" style="min-height:52px"></textarea></label>`;
   const main=w.fl.filter(x=>!x.grp),fee=w.fl.filter(x=>x.grp==='fee'),loc=w.fl.filter(x=>x.grp==='loc');
