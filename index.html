@@ -82,10 +82,10 @@ h2{font-size:15px;margin:0;font-weight:700}
 .crumb{font-size:12.5px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap}
 .crumb a{color:var(--link);cursor:pointer}
 .crumb{align-items:center}
-.backb{display:inline-flex;align-items:center;gap:5px;margin-right:6px;padding:5px 11px 5px 8px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s,transform .1s}
-.backb svg{width:15px;height:15px}
-.backb:hover{background:var(--soft,#f1f2f6)}
-.backb:active{transform:scale(.96)}
+.topback{flex:none;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer;transition:background .15s,color .15s,transform .1s;margin-right:-4px}
+.topback[hidden]{display:none}
+.topback:hover{background:var(--soft,#f1f2f6);color:var(--ink)}
+.topback:active{transform:scale(.92)}
 .head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
 .meta{color:var(--muted);font-size:13px}
 .btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 12px;cursor:pointer;white-space:nowrap}
@@ -886,6 +886,7 @@ input.inp,.pctin input{text-align:left!important}
   <div class="main">
     <header class="top">
       <button class="btn menu-btn" id="menuBtn" aria-label="ເມນູ"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <button class="topback" id="backBtn" data-back hidden aria-label="ກັບຄືນໜ້າກ່ອນ" title="ກັບຄືນໜ້າກ່ອນ"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
       <div class="search"><svg class="ic sic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="ຄົ້ນຫາ ວຽກ, ລູກຄ້າ, ພະນັກງານ…" autocomplete="off"><div class="sres" id="sres" hidden></div></div>
             <div class="zoomw" role="group" aria-label="ຂະໜາດໜ້າຈໍ"><button class="zb" id="zOut" aria-label="ຫຍໍ້ໜ້າຈໍ"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button class="zb zv" id="zReset" title="ກັບເປັນ 100%">100%</button><button class="zb" id="zIn" aria-label="ຂະຫຍາຍໜ້າຈໍ"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
       <div class="bellw" id="bellw"></div>
@@ -1372,7 +1373,7 @@ function showSkeleton(){const sd=document.getElementById('side');
    <div class="skk">${'<div class="sk"></div>'.repeat(5)}</div><div class="skr"><div class="sk"></div><div class="sk"></div></div>
    <div class="sk" style="height:220px;border-radius:18px"></div></div>`;
   const b=document.getElementById('mvbar');if(b){b.classList.remove('go');void b.offsetWidth;b.classList.add('go')}}
-function render(){rebuildTeams();side();V.innerHTML=ICN(({dash,staff,staffD,cmte,cmteD,cust,custs,ws,cfg,ann})[S.v]().replace('<div class="crumb">',NAVS.length?'<div class="crumb"><button class="backb" data-back aria-label="ກັບຄືນໜ້າກ່ອນ">{{i:arrowl}}ກັບຄືນ</button>':'<div class="crumb">'));if(S.v==='dash'&&SUMF.q)sumFilter();if(S.v==='cmteD'&&CMF.q)cmFilter();const h=V.querySelector('.head');if(h){let at=h;V.querySelectorAll('.head .ksec,.head .kgrid').forEach(e=>{at.after(e);at=e});tabs()}
+function render(){rebuildTeams();side();V.innerHTML=ICN(({dash,staff,staffD,cmte,cmteD,cust,custs,ws,cfg,ann})[S.v]());{const bb=document.getElementById('backBtn');if(bb)bb.hidden=!NAVS.length}if(S.v==='dash'&&SUMF.q)sumFilter();if(S.v==='cmteD'&&CMF.q)cmFilter();const h=V.querySelector('.head');if(h){let at=h;V.querySelectorAll('.head .ksec,.head .kgrid').forEach(e=>{at.after(e);at=e});tabs()}
   const key=S.v+'|'+(S.id||'');motion(V,key!==LASTV);LASTV=key}
 const exportBtn=()=>'<button class="btn" data-export>{{i:upload}}Export</button>'; // export: every user, all work
 
