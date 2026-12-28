@@ -1126,7 +1126,6 @@ function side(){
    <div class="brand"><img src="${APPLOGO}" alt="LDB"><div><b>ລະບົບ To-Do-List</b><small>ຝ່າຍສິນເຊື່ອ LDB</small></div></div>
    ${nav({v:'dash'},`${ic('dash')}ພາບລວມ`,'',S.v==='dash')}
    ${nav({v:'custs'},`${ic('users')}ລາຍຊື່ລູກຄ້າທັງໝົດ`,'',S.v==='custs')}
-   ${nav({v:'staff'},`${ic('user')}ພະນັກງານ`,'',S.v==='staff'||(S.v==='staffD'&&S.id!==me)||(S.v==='cmte'&&S.u&&S.u!==me))}
    ${!STAFF.some(s=>s.id===me)?'':nav({v:'staffD',id:me},`${ic('user')}ວຽກຂອງຂ້ອຍ`,mine.open?`<span class="n bad" title="ວຽກທີ່ຍັງບໍ່ສຳເລັດ">${p2(mine.open)}</span>`:'',S.v==='staffD'&&S.id===me)}
    ${(()=>{const l=cmteOf(me);if(!l.length)return '';const n=l.filter(open).length;return nav({v:'cmte'},`${ic('users')}ວຽກໃນຄະນະ`,n?`<span class="n" title="ວຽກທີ່ຍັງບໍ່ສຳເລັດ">${p2(n)}</span>`:'',S.v==='cmte')})()}
    ${nav({v:'ann'},`${ic('mega')}ແຈ້ງການ`,annUnread().length?`<span class="n bad">${p2(annUnread().length)}</span>`:'',S.v==='ann')}
