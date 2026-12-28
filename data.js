@@ -63,6 +63,7 @@
     NOTIFS.sort((a, b) => b.id - a.id); NOTIFS.forEach(n => SNAP.notifs.set(n.id, J(n)));
     const mv = meta.find(m => m.k === 'ldsv'); if (mv) Object.assign(LDSV, mv.v); SNAP.ldsv = J(LDSV);
     const lk = meta.find(m => m.k === 'ldlink'); Object.keys(LDLINK).forEach(k => delete LDLINK[k]); if (lk) Object.assign(LDLINK, lk.v); SNAP.ldlink = J(LDLINK);
+    const fx = meta.find(m => m.k === 'fx'); if (fx && fx.v) { Object.assign(FX, fx.v.r || {}); FXI.d = fx.v.d || ''; FXI.by = fx.v.by || '' } SNAP.fx = J({ FX, FXI });
     const gl = meta.find(m => m.k === 'golive'); GOLIVE.d = (gl && gl.v && gl.v.d) || '';
     AUDIT.length = 0; MOVES.length = 0; BIN.length = 0;
     if (['admin', 'mgmt', 'dir'].includes((USER(me) || {}).role)) {
@@ -213,6 +214,7 @@
       if (!error) SNAP.lds = J(LDS); else fail('ອັບເດດຖານ LDS ບໍ່ສຳເລັດ', error);
     }
     if (J(LDLINK) !== SNAP.ldlink) { const { error } = await sb.from('meta').upsert({ k: 'ldlink', v: LDLINK }); if (!error) SNAP.ldlink = J(LDLINK); else fail('ບັນທຶກວົງເງິນຮ່ວມບໍ່ສຳເລັດ', error) }
+    if (J({ FX, FXI }) !== SNAP.fx) { const snap = J({ FX, FXI }); const { error } = await sb.from('meta').upsert({ k: 'fx', v: { r: { USD: FX.USD, THB: FX.THB, CNY: FX.CNY }, d: FXI.d, by: FXI.by } }); if (!error) SNAP.fx = snap; else fail('ບັນທຶກອັດຕາແລກປ່ຽນບໍ່ສຳເລັດ', error) }
     if (J(LDSV) !== SNAP.ldsv) { const { error } = await sb.from('meta').upsert({ k: 'ldsv', v: LDSV }); if (!error) SNAP.ldsv = J(LDSV) }
     // recycle bin
     const bids = new Set();
