@@ -199,6 +199,8 @@ th.sortable{cursor:pointer;user-select:none}th.sortable:hover{color:var(--ink)}t
 .mf{padding:12px 18px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 .fg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .fld{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}
+.cbx{position:relative;display:block}.cbx .inp{width:100%;box-sizing:border-box;padding-right:38px}.cbxb{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;border-radius:8px}.cbxb:hover{background:var(--line,#eee);color:var(--ink)}
+#acustq::-webkit-calendar-picker-indicator{display:none!important;opacity:0}
 .fld .inp,.fld select,.fld textarea{color:var(--ink);border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 10px}
 .fld textarea{min-height:70px;resize:vertical}
 .ro{background:var(--warn-soft);color:var(--warn);padding:8px 12px;border-radius:8px;font-size:12.5px}
@@ -1958,28 +1960,37 @@ function addFields(w){const fi=(x,v='')=>x.k==='ld'?`<label class="fld">${x.l}<i
 function addItemModal(o){ADDO=o;const fixedWs=o.ws?WSid(o.ws):null,w0=fixedWs||WS.find(w=>!w.dir);
   modal(`<div class="modal wide" role="dialog" aria-modal="true" aria-label="ເພີ່ມລາຍການ"><div class="mh"><div><h2>{{i:plus}}ເພີ່ມລາຍການວຽກ</h2><div class="note">ປ້ອນເທື່ອລະລາຍການ ໂດຍບໍ່ຕ້ອງອັບໂຫຼດໄຟລ໌</div></div><button class="x" data-close aria-label="ປິດ">×</button></div><div class="mb">
    <div class="fg"><label class="fld">ໜ້າວຽກ<select id="aws" ${fixedWs?'disabled':''}>${(fixedWs?[fixedWs]:WS.filter(w=>!w.dir)).map(w=>`<option value="${w.id}" ${w.id===w0.id?'selected':''}>${w.n}</option>`).join('')}</select></label>
-   <label class="fld" id="acw">ລູກຄ້າ *<select id="acust"></select></label></div>
-   <div class="fg" id="anw" hidden><label class="fld">ຊື່ລູກຄ້າໃໝ່ *<input class="inp" id="anew" placeholder="ເຊັ່ນ ບໍລິສັດ ... ຈຳກັດ" autocomplete="off"></label><label class="fld">ຜູ້ຮັບຜິດຊອບ<select id="anown">${STAFF.filter(x=>isAdmin()||x.id===me).map(x=>`<option value="${x.id}" ${x.id===(o.rm||me)?'selected':''}>${x.n}</option>`).join('')}</select></label><div class="note" style="grid-column:1/-1">ລູກຄ້າທີ່ຍັງບໍ່ມີໃນລະບົບ (ເຊັ່ນ ສິນເຊື່ອໃໝ່). ເມື່ອລູກຄ້າມີໃນ LDS ແລ້ວ, Admin ຜູກກັບລູກຄ້າໄດ້ພາຍຫຼັງ.</div></div>
+   <label class="fld" id="acw">ລູກຄ້າ *<span class="cbx"><input class="inp" id="acustq" list="acustl" autocomplete="off" placeholder="ພິມຊື່ລູກຄ້າ ຫຼື ກົດ ⌄ ເພື່ອເລືອກ"><button type="button" class="cbxb" id="acustb" aria-label="ເລືອກຈາກລາຍການ" tabindex="-1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button></span><datalist id="acustl"></datalist><input type="hidden" id="acust"></label></div>
+   <div class="fg" id="anw" hidden><label class="fld">ຜູ້ຮັບຜິດຊອບ<select id="anown">${STAFF.filter(x=>isAdmin()||x.id===me).map(x=>`<option value="${x.id}" ${x.id===(o.rm||me)?'selected':''}>${x.n}</option>`).join('')}</select></label><div class="note" style="grid-column:1/-1">ຊື່ນີ້ຍັງບໍ່ມີໃນລະບົບ: ຈະບັນທຶກເປັນລູກຄ້າໃໝ່ ຕາມທີ່ພິມ.</div></div>
    <div class="fg" id="agw" hidden><label class="fld">ສາຂາ / ຂະແໜງ (ຫົວຂໍ້) *<input class="inp" id="asubj"></label><label class="fld">ຜູ້ຮັບຜິດຊອບ<select id="aown">${STAFF.filter(x=>isAdmin()||x.id===me).map(x=>`<option value="${x.id}" ${x.id===(o.own||o.rm||me)?'selected':''}>${x.n}</option>`).join('')}</select></label></div>
    <div id="afields"></div>
    <div class="fg"><label class="fld" id="aduew">ວັນກຳນົດສຳເລັດ *<input class="inp" type="date" id="adue" min="${TODAY}" required></label><label class="fld">ສະຖານະເລີ່ມຕົ້ນ<select id="ast">${STATUS.filter(x=>x!=='ສຳເລັດ').map(x=>`<option value="${x}">${stL(w0,x)}</option>`).join('')}</select></label></div>
    <label class="fld">ໝາຍເຫດ (ບໍ່ບັງຄັບ)<textarea id="anote" style="min-height:52px"></textarea></label><div class="err" id="aerr" hidden></div></div>
    <div class="mf"><button class="btn" data-close>ຍົກເລີກ</button><button class="btn" id="addMore">ບັນທຶກ ແລະ ເພີ່ມອີກ</button><button class="btn pri" id="addGo">{{i:save}}ບັນທຶກ</button></div></div>`);addToggle()}
 function addToggle(){const w=WSid(document.getElementById('aws').value);if(!w)return;document.getElementById('acw').hidden=!!w.gen;document.getElementById('agw').hidden=!w.gen;
-  const cl=addCustList(w);document.getElementById('acust').innerHTML=(cl.length?'':'<option value="">— ເລືອກລູກຄ້າ —</option>')+cl.map(c=>`<option value="${c.id}" ${c.id===ADDO.cust?'selected':''}>${c.n}</option>`).join('')+'<option value="__new">＋ ລູກຄ້າໃໝ່ (ພິມຊື່ເອງ)</option>';
+  const cl=addCustList(w);ADDCL=cl;document.getElementById('acustl').innerHTML=cl.map(c=>`<option value="${esc(c.n)}"></option>`).join('');
+  const q=document.getElementById('acustq'),pre=cl.find(c=>c.id===ADDO.cust)||(cl.length===1?cl[0]:null);if(q&&!q.value&&pre)q.value=pre.n;custResolve();
   newToggle(w);
   document.getElementById('afields').innerHTML=addFields(w);document.getElementById('aduew').hidden=autoDue(w)}
 // new customer typed by hand: show the name field instead of linking to a customer record
-function newToggle(w){const on=!w.gen&&(document.getElementById('acust')||{}).value==='__new';const b=document.getElementById('anw');if(b)b.hidden=!on;if(on)setTimeout(()=>{const x=document.getElementById('anew');if(x&&!x.value)x.focus()},50)}
-document.addEventListener('change',e=>{if(e.target.id==='acust'){const w=WSid(document.getElementById('aws').value);if(w)newToggle(w)}});
+// customer field: type to search; a name matching an existing customer links to it, any other name is a new customer
+let ADDCL=[];
+function custResolve(){const q=document.getElementById('acustq'),h=document.getElementById('acust');if(!q||!h)return;const t=q.value.trim();
+  const c=t&&(ADDCL.find(x=>nn(x.n)===nn(t))||CUST.find(x=>nn(x.n)===nn(t)));h.value=!t?'':c?c.id:'__new';const w=WSid(document.getElementById('aws').value);if(w)newToggle(w)}
+function newToggle(w){const on=!w.gen&&(document.getElementById('acust')||{}).value==='__new';const b=document.getElementById('anw');if(b)b.hidden=!on}
+document.addEventListener('input',e=>{if(e.target.id==='acustq')custResolve()});
+document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#acustb'))return;e.preventDefault();const q=document.getElementById('acustq');if(!q)return;
+  const keep=q.value;if(keep&&ADDCL.some(c=>c.n===keep))q.value=''; // show the whole list, not only the chosen name
+  q.focus();try{q.showPicker()}catch(_){}
+  if(keep&&!q.value)setTimeout(()=>{if(!q.value&&document.activeElement!==q){q.value=keep;custResolve()}},400);q.addEventListener('blur',()=>{if(!q.value&&keep){q.value=keep;custResolve()}},{once:true})});
 const autoDue=w=>!!(w.stg&&!w.ft&&!w.fm&&!w.doc);
 function nextAnniv(sign){if(!sign)return null;let r=TODAY.slice(0,4)+sign.slice(4);if(r<TODAY)r=(+TODAY.slice(0,4)+1)+sign.slice(4);return r}
 function addGo(more){const w=WSid(document.getElementById('aws').value),err=document.getElementById('aerr');let cust=null,own=null,subj=null;
   if(w.gen){subj=document.getElementById('asubj').value.trim();own=document.getElementById('aown').value;if(!subj){err.textContent='ກະລຸນາໃສ່ຫົວຂໍ້';err.hidden=false;return}}
   else{cust=document.getElementById('acust').value;
-    if(cust==='__new'){cust=null;subj=document.getElementById('anew').value.trim().replace(/\s+/g,' ');own=document.getElementById('anown').value;if(!subj){err.textContent='ກະລຸນາພິມຊື່ລູກຄ້າໃໝ່';err.hidden=false;document.getElementById('anew').focus();return}
+    if(cust==='__new'){cust=null;subj=document.getElementById('acustq').value.trim().replace(/\s+/g,' ');own=document.getElementById('anown').value;
       const same=CUST.find(c=>nn(c.n)===nn(subj));if(same){cust=same.id;subj=null;own=null}}
-    else if(!cust){err.textContent='ກະລຸນາເລືອກລູກຄ້າ';err.hidden=false;return}}
+    else if(!cust){err.textContent='ກະລຸນາພິມ ຫຼື ເລືອກລູກຄ້າ';err.hidden=false;document.getElementById('acustq').focus();return}}
   const f={};document.querySelectorAll('#ov [data-af]').forEach(e=>{const k=e.dataset.af,x=w.fl.find(z=>z.k===k),v=e.value.trim();if(v==='')return;f[k]=x&&x.mo?Number(v.replace(/,/g,'')):k==='pct'?Math.max(0,Math.min(100,+v)):v});
   const dEl=document.getElementById('adue'),dv=dEl.value;dEl.style.borderColor='';
   if(!autoDue(w)){const m=!dv?'ກະລຸນາເລືອກວັນກຳນົດສຳເລັດ':dv<TODAY?'ວັນກຳນົດຕ້ອງບໍ່ກ່ອນມື້ນີ້':'';if(m){err.textContent=m;err.hidden=false;dEl.style.borderColor='var(--bad)';dEl.focus();return}}
@@ -1987,7 +1998,7 @@ function addGo(more){const w=WSid(document.getElementById('aws').value),err=docu
   const it={id:NID(),ws:w.id,cust,own,subj,st,due:dv||ad(14),last:TODAY,as:TODAY,f,hist:[{t:'i',d:TODAY,by:me,tx:'ສ້າງລາຍການ (ປ້ອນເອງ)'},...(note?[{t:'u',d:TODAY,by:me,st,tx:note}]:[])]};
   if(w.stg){it.stg=w.stages.map(()=>'ຍັງ');it.rdue=w.ft||w.fm||w.doc?null:nextAnniv(f.sign);if(it.rdue)it.due=revDue(it.rdue)}
   ITEMS.push(it);render();toast(`ເພີ່ມແລ້ວ: ${w.s} · ${subjOf(it)}`);
-  if(more){document.querySelectorAll('#ov [data-af]').forEach(e=>e.value='');document.getElementById('anote').value='';document.getElementById('asubj').value='';const an=document.getElementById('anew');if(an)an.value='';document.getElementById('adue').value='';err.hidden=true}else closeM()}
+  if(more){document.querySelectorAll('#ov [data-af]').forEach(e=>e.value='');document.getElementById('anote').value='';document.getElementById('asubj').value='';const an=document.getElementById('acustq');if(an){an.value='';custResolve()}document.getElementById('adue').value='';err.hidden=true}else closeM()}
 const PRES='ທ່ານ ປະທານ',pSel=(v,pres)=>`<option value="">—</option>${pres?`<option ${v===PRES?'selected':''}>${PRES}</option>`:''}${STAFF.map(s=>`<option value="${s.id}" ${s.id===v?'selected':''}>${s.n}</option>`).join('')}`;
 function custModal(id){const c=id?custOf(id):{n:'',rm:STAFF[0].id,ld:0,lim:null},n=id?ITEMS.filter(i=>i.cust===id).length:0;
   modal(`<div class="modal" role="dialog" aria-modal="true" aria-label="ລູກຄ້າ"><div class="mh"><h2>${id?'ແກ້ໄຂລູກຄ້າ':'{{i:plus}}ເພີ່ມລູກຄ້າ'}</h2><button class="x" data-close aria-label="ປິດ">×</button></div><div class="mb">
