@@ -81,6 +81,11 @@ h1{font-size:21px;margin:0;font-weight:700;text-wrap:balance}
 h2{font-size:15px;margin:0;font-weight:700}
 .crumb{font-size:12.5px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap}
 .crumb a{color:var(--link);cursor:pointer}
+.crumb{align-items:center}
+.backb{display:inline-flex;align-items:center;gap:5px;margin-right:6px;padding:5px 11px 5px 8px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s,transform .1s}
+.backb svg{width:15px;height:15px}
+.backb:hover{background:var(--soft,#f1f2f6)}
+.backb:active{transform:scale(.96)}
 .head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
 .meta{color:var(--muted);font-size:13px}
 .btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 12px;cursor:pointer;white-space:nowrap}
@@ -1096,7 +1101,9 @@ const prog=p=>`<div class="prog"><div class="tr"><i style="width:${p}%"></i></di
 // ---------- state & routing ----------
 let me='',S={v:'dash'},mode='cust',flt={ws:'',stale:false,st:'all'},sel=new Set();
 const V=document.getElementById('view');
-const go=(o)=>{S=o;sel.clear();document.getElementById('side').classList.remove('open');render();window.scrollTo(0,0)};
+// page history: an in-app back button, and the browser / phone back gesture, return to the previous page
+const NAVS=[];
+const go=(o,back)=>{if(!back&&S&&JSON.stringify(o)!==JSON.stringify(S)){NAVS.push(S);if(NAVS.length>50)NAVS.shift();try{history.pushState({nav:NAVS.length},'')}catch(e){}}S=o;sel.clear();document.getElementById('side').classList.remove('open');render();window.scrollTo(0,0)};
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=String(m).replace(/\{\{i:\w+\}\}\s?/g,'');document.body.appendChild(t);setTimeout(()=>t.remove(),3000)}
 const bySt=list=>flt.st==='open'?list.filter(open):flt.st==='done'?list.filter(i=>!open(i)):list;
 const stSeg=()=>`<div class="seg" role="group" aria-label="ສະຖານະ">${[['all','ທັງໝົດ'],['open','ສະເພາະຄ້າງ'],['done','ສຳເລັດ']].map(([k,l])=>`<button class="${flt.st===k?'on':''}" data-st="${k}">${l}</button>`).join('')}</div>`;
@@ -1136,6 +1143,9 @@ function playAnim(el){if(RM()||!el.classList)return;el.classList.remove('anim');
 function motion(root,isNew){segThumbs(root);if(!isNew||RM()||!root.children)return;
   [...root.children].filter(c=>!c.classList.contains('gstage')).forEach((c,i)=>{c.style.setProperty('--i',Math.min(i,7));c.classList.add('rise');c.addEventListener('animationend',ev=>{if(ev.target===c)c.classList.remove('rise')},{once:false})});
   root.querySelectorAll('.glassk .kcard').forEach((c,i)=>c.style.setProperty('--j',i));playAnim(root);setTimeout(()=>countUp(root),150)}
+function goBack(){if(!NAVS.length)return;try{history.back()}catch(e){go(NAVS.pop(),true)}}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-back]')){e.preventDefault();goBack()}});
+window.addEventListener('popstate',()=>{if(document.querySelector('#modalRoot .modal')){try{closeM()}catch(e){}if(NAVS.length)try{history.pushState({nav:NAVS.length},'')}catch(e){}return}if(NAVS.length)go(NAVS.pop(),true)});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tmode]');if(!b||b.dataset.tmode===TMODE)return;TMODE=b.dataset.tmode;
   const pn=document.querySelector('.trendp');if(!pn)return;const tmp=document.createElement('div');tmp.innerHTML=ICN(S.v==='dash'?withYear(trendChart):trendChart());const fresh=tmp.firstElementChild;
   pn.querySelectorAll('[data-tmode]').forEach(x=>{const on=x.dataset.tmode===TMODE;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});segThumbs(pn);
@@ -1362,7 +1372,7 @@ function showSkeleton(){const sd=document.getElementById('side');
    <div class="skk">${'<div class="sk"></div>'.repeat(5)}</div><div class="skr"><div class="sk"></div><div class="sk"></div></div>
    <div class="sk" style="height:220px;border-radius:18px"></div></div>`;
   const b=document.getElementById('mvbar');if(b){b.classList.remove('go');void b.offsetWidth;b.classList.add('go')}}
-function render(){rebuildTeams();side();V.innerHTML=ICN(({dash,staff,staffD,cmte,cmteD,cust,custs,ws,cfg,ann})[S.v]());if(S.v==='dash'&&SUMF.q)sumFilter();if(S.v==='cmteD'&&CMF.q)cmFilter();const h=V.querySelector('.head');if(h){let at=h;V.querySelectorAll('.head .ksec,.head .kgrid').forEach(e=>{at.after(e);at=e});tabs()}
+function render(){rebuildTeams();side();V.innerHTML=ICN(({dash,staff,staffD,cmte,cmteD,cust,custs,ws,cfg,ann})[S.v]().replace('<div class="crumb">',NAVS.length?'<div class="crumb"><button class="backb" data-back aria-label="ກັບຄືນໜ້າກ່ອນ">{{i:arrowl}}ກັບຄືນ</button>':'<div class="crumb">'));if(S.v==='dash'&&SUMF.q)sumFilter();if(S.v==='cmteD'&&CMF.q)cmFilter();const h=V.querySelector('.head');if(h){let at=h;V.querySelectorAll('.head .ksec,.head .kgrid').forEach(e=>{at.after(e);at=e});tabs()}
   const key=S.v+'|'+(S.id||'');motion(V,key!==LASTV);LASTV=key}
 const exportBtn=()=>'<button class="btn" data-export>{{i:upload}}Export</button>'; // export: every user, all work
 
