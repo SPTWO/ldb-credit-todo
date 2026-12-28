@@ -1722,12 +1722,24 @@ function staffD(){
   return `<div class="crumb"><a data-go='{"v":"staff"}'>ພະນັກງານ</a>/<span>${s.n}</span></div>
    <div class="head"><div><h1 class="nm">${avatar(s,40)}${s.n}${mine?' <span class="pill p-n" style="vertical-align:middle">ຂ້ອຍ</span>':''}</h1>${statLine(sum(base))}</div>
      <div class="row">${mine?`<button class="btn pri" ${canAdd()?'':'hidden'} data-add='${JSON.stringify(s.id===me?{}:{rm:s.id})}'>{{i:plus}}ເພີ່ມລາຍການ</button>`:''}<div class="seg" role="group" aria-label="ມຸມມອງ"><button class="${mode==='cust'?'on':''}" data-mode="cust">ຕາມລູກຄ້າ</button><button class="${mode==='ws'?'on':''}" data-mode="ws">ຕາມໜ້າວຽກ</button></div>${exportBtn()}</div></div>
+   ${mine&&!base.length?cmtePanel(s).replace('style="margin-top:18px"','style="margin-bottom:18px"'):''}
    <section class="panel"><div class="ph"><div class="row">${stSeg()}
       <select id="fws" aria-label="ໜ້າວຽກ"><option value="">ທຸກໜ້າວຽກ</option>${WS.map(w=>`<option value="${w.id}" ${flt.ws==w.id?'selected':''}>${w.s}</option>`).join('')}</select>
       <label class="row note"><input type="checkbox" id="fst" ${flt.stale?'checked':''}> ສະເພາະຄ້າງອັບເດດ</label></div></div>
-    ${body}</section>
+    ${body}</section>${mine&&base.length?cmtePanel(s):''}
 `;
 }
+// staff page: the team and cases of someone who is committee head or coordinator, across all committees
+function cmtePanel(s){const RL={head:'ຫົວໜ້າຄະນະ',coord:'ຜູ້ປະສານງານ'},roles=Object.keys(RL).filter(r=>cmteOf(s.id,r).length);if(!roles.length)return '';
+  const all=cmteOf(s.id),per={};all.forEach(i=>{(per[ownerOf(i)]??=[]).push(i)});
+  const cs=CUST.filter(c=>c.head===s.id||c.coord===s.id),M=sum(all);
+  const keys=Object.keys(per).sort((a,b)=>per[b].filter(overdue).length-per[a].filter(overdue).length||per[b].filter(open).length-per[a].filter(open).length);
+  const go=r=>`data-go='{"v":"cmte","u":"${s.id}"${r?`,"r":"${r}"`:''}}'`;
+  return `<section class="panel" style="margin-top:18px"><div class="ph"><h2>${ic('users',18)} ເຄສທີ່ປະສານງານ <span class="cnt">${p2(all.length)}</span></h2><div class="row">${roles.map(r=>`<span class="pill p-n">${RL[r]}: ${p2(cmteOf(s.id,r).length)} ວຽກ</span>`).join('')}<button class="btn sm" ${go(roles[0])}>ເບິ່ງວຽກທັງໝົດ ${ic('arrowR',14)}</button></div></div>
+   <div class="note" style="padding:0 18px 10px">ລູກຄ້າ ${cs.length} ບໍລິສັດ ທີ່ ${esc(s.n)} ເປັນຫົວໜ້າຄະນະ ຫຼື ຜູ້ປະສານງານ, ທຸກຄະນະ · ຄ້າງ ${M.open} · ເກີນກຳນົດ ${M.od} · ຄ້າງອັບເດດ ${M.stale}</div>
+   <div class="tw"><table><thead><tr><th class="num">ລ/ດ</th><th>ຜູ້ຮັບຜິດຊອບ</th><th class="num">ລູກຄ້າ</th><th class="num">ທັງໝົດ</th><th class="num">ສຳເລັດ</th><th class="num">ຄ້າງ</th><th class="num">ເກີນ</th><th class="num">ຄ້າງອັບເດດ</th><th>ປະເພດວຽກ</th></tr></thead><tbody>
+   ${keys.map((k,x)=>{const g=per[k],m=sum(g),u=USER(k)||{id:k,n:SN(k)},ws=[...new Set(g.map(i=>i.ws))].map(WSid);
+     return `<tr class="click" data-go='{"v":"staffD","id":"${k}"}'><td class="num note">${p2(x+1)}</td><td><span class="nm">${avatar(u,24)}<b>${u.n}</b></span></td><td class="num">${new Set(g.map(i=>i.cust)).size}</td><td class="num">${p2(m.tot)}</td><td class="num" style="color:var(--ok)">${p2(m.done)}</td><td class="num"><b>${p2(m.open)}</b></td><td class="num">${m.od?`<span class="pill p-bad">${p2(m.od)}</span>`:'0'}</td><td class="num">${m.stale||'0'}</td><td><div class="chips">${ws.map(chip).join('')}</div></td></tr>`}).join('')||empty(9)}</tbody></table></div></section>`}
 
 // ---- follow-up plan per customer group (ແນວທາງການຕິດຕາມ); edited from the customer list only ----
 const PLST={'1':['ປົກກະຕິ','p-ok'],'2':['ຕ້ອງຕິດຕາມພິເສດ','p-warn'],'3':['ມີຄວາມສ່ຽງ','p-bad']};
@@ -1776,9 +1788,10 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
 
 const cmteOf=(u,r)=>ITEMS.filter(i=>{const c=i.cust&&custOf(i.cust);return c&&((r!=='coord'&&c.head===u)||(r!=='head'&&c.coord===u))&&ownerOf(i)!==u});
 function cmte(){
-  const RL={head:'ຫົວໜ້າຄະນະ',coord:'ຜູ້ປະສານງານ'},roles=Object.keys(RL).filter(r=>cmteOf(me,r).length),cur=roles.includes(S.r)?S.r:roles[0]||'head';
-  const base=cmteOf(me,cur);let its=bySt(base);if(flt.ws)its=its.filter(i=>i.ws===+flt.ws);if(flt.stale)its=its.filter(i=>open(i)&&fresh(i)==='bad');
-  const nAp=base.filter(i=>xPend(i)&&canApprove(i)).length;let body;
+  const U=S.u&&isAdmin()?S.u:me,other=U!==me,uq=other?`,"u":"${U}"`:'',who=other?esc(SN(U)):'ຂ້ອຍ';
+  const RL={head:'ຫົວໜ້າຄະນະ',coord:'ຜູ້ປະສານງານ'},roles=Object.keys(RL).filter(r=>cmteOf(U,r).length),cur=roles.includes(S.r)?S.r:roles[0]||'head';
+  const base=cmteOf(U,cur);let its=bySt(base);if(flt.ws)its=its.filter(i=>i.ws===+flt.ws);if(flt.stale)its=its.filter(i=>open(i)&&fresh(i)==='bad');
+  const nAp=other?0:base.filter(i=>xPend(i)&&canApprove(i)).length;let body;
   if(mode!=='ws'){
     const per={};its.forEach(i=>{(per[ownerOf(i)]??=[]).push(i)});
     const keys=Object.keys(per).sort((a,b)=>per[b].filter(overdue).length-per[a].filter(overdue).length||per[b].filter(open).length-per[a].filter(open).length);
@@ -1791,7 +1804,7 @@ function cmte(){
     body=wsl.map(w=>{const g=its.filter(i=>i.ws===w.id);return `<div class="group"><div class="gh"><span class="gi">${ic(w.ic,17)}</span>${w.n}</div>
       ${itemList(w,g,{showSubj:1})}</div>`}).join('')||EMPTY;
   }
-  return `<div class="head"><div><div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><h1 class="nm" style="margin:0">${ic('users',26)} ວຽກໃນຄະນະ</h1>${roles.length<2?`<span class="pill p-n">${RL[cur]}</span>`:''}${roles.length>1?`<div class="seg" role="tablist" aria-label="ບົດບາດ">${roles.map(r=>`<button role="tab" aria-selected="${r===cur}" class="${r===cur?'on':''}" data-go='{"v":"cmte","r":"${r}"}'>${RL[r]} <span class="note">${p2(cmteOf(me,r).filter(open).length)}</span></button>`).join('')}</div>`:''}</div><div class="note" style="margin-top:6px">ວຽກຂອງລູກຄ້າທີ່ຂ້ອຍເປັນ${RL[cur]} (ບໍ່ລວມວຽກທີ່ຂ້ອຍຮັບຜິດຊອບເອງ)${nAp?` · <b>ລໍຖ້າຂ້ອຍອະນຸມັດ ${nAp} ລາຍການ</b>`:''}</div>${statLine(sum(base))}</div>
+  return `${other?`<div class="crumb"><a data-go='{"v":"staff"}'>ພະນັກງານ</a>/<a data-go='{"v":"staffD","id":"${U}"}'>${who}</a>/<span>ເຄສທີ່ປະສານງານ</span></div>`:''}<div class="head"><div><div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><h1 class="nm" style="margin:0">${ic('users',26)} ${other?'ເຄສທີ່ປະສານງານ · '+who:'ວຽກໃນຄະນະ'}</h1>${roles.length<2?`<span class="pill p-n">${RL[cur]}</span>`:''}${roles.length>1?`<div class="seg" role="tablist" aria-label="ບົດບາດ">${roles.map(r=>`<button role="tab" aria-selected="${r===cur}" class="${r===cur?'on':''}" data-go='{"v":"cmte","r":"${r}"${uq}}'>${RL[r]} <span class="note">${p2(cmteOf(U,r).filter(open).length)}</span></button>`).join('')}</div>`:''}</div><div class="note" style="margin-top:6px">ວຽກຂອງລູກຄ້າທີ່${who}ເປັນ${RL[cur]}, ທຸກຄະນະ (ບໍ່ລວມວຽກທີ່${who}ຮັບຜິດຊອບເອງ)${nAp?` · <b>ລໍຖ້າຂ້ອຍອະນຸມັດ ${nAp} ລາຍການ</b>`:''}</div>${statLine(sum(base))}</div>
      <div class="row"><div class="seg" role="group" aria-label="ມຸມມອງ"><button class="${mode!=='ws'?'on':''}" data-mode="cust">ຕາມຜູ້ຮັບຜິດຊອບ</button><button class="${mode==='ws'?'on':''}" data-mode="ws">ຕາມໜ້າວຽກ</button></div></div></div>
    <section class="panel"><div class="ph"><div class="row">${stSeg()}
       <select id="fws" aria-label="ໜ້າວຽກ"><option value="">ທຸກໜ້າວຽກ</option>${WS.map(w=>`<option value="${w.id}" ${flt.ws==w.id?'selected':''}>${w.s}</option>`).join('')}</select>
