@@ -931,6 +931,8 @@ const SN=id=>id?(USER(id)||{n:'?'}).n:'—';
 const RMT=c=>c&&c.rm?SN(c.rm):'—'; // assistant now holds the case, helping the former responsible person
 const isAdmin=()=>(USER(me)||{}).role==='admin';
 const canAssign=()=>['admin','head','mgmt','dir'].includes((USER(me)||{}).role);
+// anyone may record a directive they were given (choosing who gave it); assigners give their own
+const canDir=()=>canAssign()||canAdd(),dirBtnTx=()=>canAssign()?'ມອບທິດຊີ້ນຳ':'ເພີ່ມທິດຊີ້ນຳ',DIRBY=()=>STAFF.filter(s=>s.active!==false&&['head','mgmt','dir'].includes(s.role||'staff')||s.id===me&&canAssign());
 const canAdd=()=>(USER(me)||{}).role!=='dir'; // ຄະນະ ຜອ: follow and direct, no own items
 const canCancel=i=>{const U=USER(me)||{};return U.role==='admin'||U.role==='mgmt'||(U.role==='head'&&headOK(me,i))};
 // comments are a channel between leaders (head/admin) and staff: leaders comment anywhere, staff only reply where a leader has written to them
@@ -1174,7 +1176,7 @@ const dirBadge=i=>{const d=dirOf(i);return d.length?` <span class="pill p-dir" t
 const dirSort=(a,b)=>overdue(b)-overdue(a)||(+a.f.pri)-(+b.f.pri)||a.due.localeCompare(b.due);
 function dirPanel(){const l=ITEMS.filter(i=>w0dir(i)&&open(i)).sort(dirSort),N=6;
   const dl=i=>{const n=dayDiff(i.due,TODAY);return `<span class="dleft ${n<0?'bad':n<=3?'warn':''}">${n<0?`ເກີນ ${-n} ວັນ`:n===0?'ມື້ນີ້':`ອີກ ${n} ວັນ`}</span>`};
-  return `<section class="panel dirp"><div class="ph"><h2>{{i:flag}}ທິດຊີ້ນຳຄ້າງ <span class="cnt">${p2(l.length)}</span></h2><div class="row">${canAssign()?'<button class="btn pri" data-dnew="{}">{{i:plus}}ມອບທິດຊີ້ນຳ</button>':''}<button class="btn ghost" data-go='{"v":"ws","id":16}'>ເບິ່ງທັງໝົດ{{i:arrowR}}</button></div></div>
+  return `<section class="panel dirp"><div class="ph"><h2>{{i:flag}}ທິດຊີ້ນຳຄ້າງ <span class="cnt">${p2(l.length)}</span></h2><div class="row">${canDir()?`<button class="btn pri" data-dnew="{}">{{i:plus}}${dirBtnTx()}</button>`:''}<button class="btn ghost" data-go='{"v":"ws","id":16}'>ເບິ່ງທັງໝົດ{{i:arrowR}}</button></div></div>
    <div class="dlist">${l.slice(0,N).map((i,n)=>`<div class="drow${overdue(i)?' late':''}"><span class="note dn">${n+1}</span>${dprio(i.f.pri)}
      <div class="dmain"><div class="dtx">${i.f.txt}</div><div class="note">${i.cust?`<a data-go='{"v":"cust","id":"${i.cust}"}'>${subjOf(i)}</a>`:'ວຽກທົ່ວໄປ'} · ມອບໂດຍ ${SHORT(i.f.by)} · ${fd(i.as)}</div></div>
      <span class="nm dwho">${avatar(USER(ownerOf(i)),24)}${SHORT(ownerOf(i))}</span>${stPill(i.st,WSid(i.ws))}
@@ -1190,7 +1192,7 @@ function grpInfo(g,cs){const ns=new Set(cs.map(c=>c.n)),rs=LDS.filter(r=>ns.has(
     ${cs.length>1?`<div class="note dgm">${cs.map(c=>esc(c.n)).join(' · ')}</div>`:''}`}
 function dirModal(keep){const G=custGroups(),c=DN.cust?custOf(DN.cust):null,gcs=DN.grp?G[DN.grp]||[]:c?[c]:[],selV=DN.grp?DN.grp:c?(Object.keys(G).find(g=>G[g].some(x=>x.id===c.id))||c.n):'',gids=new Set(gcs.map(x=>x.id)),links=c?ITEMS.filter(i=>gids.has(i.cust)&&open(i)&&!w0dir(i)):[];
   const team=t=>STAFF.filter(s=>inT(s,t));
-  modal(`<div class="modal wide" role="dialog" aria-modal="true" aria-label="ມອບທິດຊີ້ນຳ"><div class="mh"><div><h2>{{i:flag}}ມອບທິດຊີ້ນຳ</h2><div class="note">${mA(['user','ໂດຍ '+SN(me)],['cal',fdy(TODAY)])}</div></div><button class="x" data-close aria-label="ປິດ">×</button></div>
+  modal(`<div class="modal wide" role="dialog" aria-modal="true" aria-label="${dirBtnTx()}"><div class="mh"><div><h2>{{i:flag}}${dirBtnTx()}</h2><div class="note">${mA(['user','ບັນທຶກໂດຍ '+SN(me)],['cal',fdy(TODAY)])}</div></div><button class="x" data-close aria-label="ປິດ">×</button></div>
    <div class="mb">
     <div class="fg"><label class="fld">ກຸ່ມລູກຄ້າ ຫຼື ບໍລິສັດ<input class="inp" id="dgrp" list="dgrpl" autocomplete="off" placeholder="ພິມຄົ້ນຫາກຸ່ມ ຫຼື ປະວ່າງ = ວຽກທົ່ວໄປ" value="${esc(selV)}"><datalist id="dgrpl">${Object.keys(G).sort((a,b)=>a.localeCompare(b,'lo')).map(g=>`<option value="${esc(g)}"${G[g].length>1?` label="${G[g].length} ບໍລິສັດ"`:''}></option>`).join('')}</datalist></label>
      <label class="fld">ຫົວຂໍ້${c?'':' *'}<input class="inp" id="dsubj" value="${esc(DN.subj||'')}"></label></div>
@@ -1198,23 +1200,25 @@ function dirModal(keep){const G=custGroups(),c=DN.cust?custOf(DN.cust):null,gcs=
     <label class="fld">ເນື້ອໃນທິດຊີ້ນຳ *<textarea id="dtxt" style="min-height:76px">${DN.txt||''}</textarea></label>
     <div class="fg"><div class="fld">ຄວາມສຳຄັນ<div class="seg dpri" role="group" aria-label="ຄວາມສຳຄັນ">${['1','2','3','4'].map(v=>`<button class="${DN.pri===v?'on':''}" data-dpri="${v}">${dprio(v)}</button>`).join('')}</div></div>
      <label class="fld">ກຳນົດສຳເລັດ *<input class="inp" type="date" id="ddue" value="${DN.due||''}"></label></div>
+    <label class="fld">ຜູ້ມອບທິດຊີ້ນຳ *<select id="dby"><option value="">ເລືອກ ຜູ້ທີ່ມອບທິດຊີ້ນຳນີ້</option>${DIRBY().map(x=>`<option value="${x.id}" ${DN.by===x.id?'selected':''}>${esc(x.n)}${x.id===me?' (ຂ້ອຍ)':''}</option>`).join('')}</select></label>
     <div class="fld"><span>ມອບໃຫ້ *</span><div class="msel" id="dms"><div class="msel-box">${dmsChips()}<input class="msel-in" id="dsearch" autocomplete="off" aria-label="ຄົ້ນຫາຜູ້ຮັບ"></div><div class="msel-dd" id="ddd" hidden></div></div></div>
-    <div class="err" id="derr" hidden>ກະລຸນາປ້ອນ ເນື້ອໃນ, ກຳນົດສຳເລັດ, ຜູ້ຮັບ${c?'':' ແລະ ຫົວຂໍ້'}</div>
+    <div class="err" id="derr" hidden>ກະລຸນາປ້ອນ ເນື້ອໃນ, ກຳນົດສຳເລັດ, ຜູ້ມອບ, ຜູ້ຮັບ${c?'':' ແລະ ຫົວຂໍ້'}</div>
    </div>
-   <div class="mf"><button class="btn" data-close>ຍົກເລີກ</button><button class="btn pri" id="dsave">{{i:flag}}ມອບທິດຊີ້ນຳ</button></div></div>`,keep)}
-const readDN=()=>{const g=id=>document.getElementById(id);if(!g('dtxt'))return;DN.txt=g('dtxt').value;DN.due=g('ddue').value;if(g('dsubj'))DN.subj=g('dsubj').value;if(g('dlink'))DN.link=g('dlink').value};
+   <div class="mf"><button class="btn" data-close>ຍົກເລີກ</button><button class="btn pri" id="dsave">{{i:flag}}${canAssign()?'ມອບທິດຊີ້ນຳ':'ບັນທຶກ'}</button></div></div>`,keep)}
+const readDN=()=>{const g=id=>document.getElementById(id);if(!g('dtxt'))return;DN.txt=g('dtxt').value;DN.due=g('ddue').value;if(g('dsubj'))DN.subj=g('dsubj').value;if(g('dlink'))DN.link=g('dlink').value;if(g('dby'))DN.by=g('dby').value};
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-dnew],[data-dpri],[data-dasg],[data-dteam],[data-drm],#dsave');if(!t)return;
-  if(t.dataset.dnew!=null){const o=JSON.parse(t.dataset.dnew||'{}'),c=o.cust?custOf(o.cust):null;DN={cust:o.cust||'',pri:'2',due:ad(7),asg:new Set(c?[c.rm]:[])};dirModal();return}
+  if(t.dataset.dnew!=null){const o=JSON.parse(t.dataset.dnew||'{}'),c=o.cust?custOf(o.cust):null;DN={cust:o.cust||'',pri:'2',due:ad(7),by:canAssign()?me:'',asg:new Set(canAssign()?(c?[c.rm]:[]):[me])};dirModal();return}
   readDN();
   if(t.dataset.dpri){DN.pri=t.dataset.dpri;dirModal(true)}
   else if(t.dataset.dasg){const k=t.dataset.dasg;DN.asg.has(k)?DN.asg.delete(k):DN.asg.add(k);dmsRefresh()}
   else if(t.dataset.drm){DN.asg.delete(t.dataset.drm);dmsRefresh()}
   else if(t.dataset.dteam){const m=STAFF.filter(s=>inT(s,t.dataset.dteam)),all=m.every(s=>DN.asg.has(s.id));m.forEach(s=>all?DN.asg.delete(s.id):DN.asg.add(s.id));dmsRefresh()}
-  else if(t.id==='dsave'){const txt=(DN.txt||'').trim();if(!txt||!DN.due||!DN.asg.size||(!DN.cust&&!(DN.subj||'').trim())){document.getElementById('derr').hidden=false;return}
+  else if(t.id==='dsave'){const txt=(DN.txt||'').trim();if(!txt||!DN.due||!DN.by||!DN.asg.size||(!DN.cust&&!(DN.subj||'').trim())){document.getElementById('derr').hidden=false;return}
     const grp='D'+Date.now(),ids=[];DN.asg.forEach(a=>{const it={id:NID(),ws:16,cust:DN.cust||null,own:a,asg:a,subj:(DN.subj||'').trim()||null,st:'ຍັງບໍ່ເລີ່ມ',as:TODAY,due:DN.due,last:TODAY,grp,
-      f:{pri:DN.pri,txt,by:me,link:DN.link?+DN.link:null,grp:DN.grp||null},hist:[{t:'u',d:TODAY,by:me,st:'ຍັງບໍ່ເລີ່ມ',tx:'ມອບທິດຊີ້ນຳ: '+txt}]};ITEMS.push(it);ids.push(it.id);
+      f:{pri:DN.pri,txt,by:DN.by,rec:DN.by!==me?me:null,link:DN.link?+DN.link:null,grp:DN.grp||null},hist:[{t:'u',d:TODAY,by:me,st:'ຍັງບໍ່ເລີ່ມ',tx:'ມອບທິດຊີ້ນຳ'+(DN.by!==me?' (ຈາກ '+SN(DN.by)+')':'')+': '+txt}]};ITEMS.push(it);ids.push(it.id);
       if(a!==me)NOTIFS.unshift({id:NID(),to:a,from:me,item:it.id,d:TODAY,tx:txt,kind:'d',read:false})});
-    audit('ມອບທິດຊີ້ນຳ',DN.cust?custOf(DN.cust).n:DN.subj,`ຄວາມສຳຄັນ: ${DPRI[DN.pri]} · ${[...DN.asg].map(SHORT).join(', ')}`);const n=DN.asg.size;DN=null;closeM();render();renderBell();flashRow(ids);toast(`ມອບທິດຊີ້ນຳແລ້ວ · ${n} ຄົນ`)}});
+    if(DN.by!==me&&!DN.asg.has(DN.by))NOTIFS.unshift({id:NID(),to:DN.by,from:me,item:ids[0],d:TODAY,tx:'ບັນທຶກທິດຊີ້ນຳ ທີ່ທ່ານມອບ: '+txt,kind:'d',read:false});
+    audit('ມອບທິດຊີ້ນຳ',DN.cust?custOf(DN.cust).n:DN.subj,`ຄວາມສຳຄັນ: ${DPRI[DN.pri]} · ${[...DN.asg].map(SHORT).join(', ')}`);const n=DN.asg.size;DN=null;closeM();render();renderBell();flashRow(ids);toast(canAssign()?`ມອບທິດຊີ້ນຳແລ້ວ · ${n} ຄົນ`:'ບັນທຶກທິດຊີ້ນຳແລ້ວ')}});
 document.addEventListener('change',e=>{if(e.target.id==='dgrp'&&DN){readDN();const v=e.target.value.trim(),G=custGroups(),g0=v.startsWith('ກຸ່ມ: ')?v.slice(6):v,gk=G[g0]&&G[g0].length>1?g0:null,one=!gk&&(G[g0]?G[g0][0]:CUST.find(x=>x.n===v)),cs=gk?G[gk]:null;
   if(v&&!cs&&!one){e.target.setCustomValidity('ບໍ່ພົບກຸ່ມນີ້');e.target.reportValidity();return}e.target.setCustomValidity('');
   DN.grp=cs?gk:'';DN.cust=cs?grpMain(gk,cs).id:one?one.id:'';DN.link='';const c=DN.cust?custOf(DN.cust):null;if(c&&!DN.asg.size)DN.asg.add(c.rm);dirModal(true)}});
@@ -1855,7 +1859,7 @@ function cust(){
     if(mine.length)shared=`<section class="panel shpan"><div class="ph"><h2>ວົງເງິນຮ່ວມ</h2><span class="note">ວົງເງິນດຽວ ຖອນໄດ້ຫຼາຍສະກຸນ ແຕ່ລວມກັນຫ້າມເກີນວົງເງິນອະນຸມັດ</span></div>${mine.map(poolCard).join('')}</section>`}
   return `<div class="crumb"><a data-go='{"v":"staff"}'>ພະນັກງານ</a>/<a data-go='{"v":"staffD","id":"${ownId}"}'>${SN(ownId)}</a>/<span>${title}</span></div>
    <div class="head"><div><h1>${title}</h1><div class="meta">${mB(...(sub||[]),['user','ຜູ້ຮັບຜິດຊອບ: '+SN(ownId)],S.id!=='g'?planBtn(grpOfName(custOf(S.id).n),1):'')}</div>${statLine(sum(base))}</div>
-    <div class="row">${canAssign()&&S.id!=='g'?`<button class="btn" data-dnew='${JSON.stringify({cust:S.id})}'>{{i:flag}}ມອບທິດຊີ້ນຳ</button>`:''}${ownId===me||isAdmin()?`<button class="btn pri" ${canAdd()?'':'hidden'} data-add='${JSON.stringify(S.id==='g'?{own:ownId}:{cust:S.id})}'>{{i:plus}}ເພີ່ມລາຍການ</button>`:''}${exportBtn()}</div></div>
+    <div class="row">${canDir()&&S.id!=='g'?`<button class="btn" data-dnew='${JSON.stringify({cust:S.id})}'>{{i:flag}}${dirBtnTx()}</button>`:''}${ownId===me||isAdmin()?`<button class="btn pri" ${canAdd()?'':'hidden'} data-add='${JSON.stringify(S.id==='g'?{own:ownId}:{cust:S.id})}'>{{i:plus}}ເພີ່ມລາຍການ</button>`:''}${exportBtn()}</div></div>
    ${shared}<section class="panel"><div class="ph">${stSeg()}</div>${wsl.map(w=>{const g=its.filter(i=>i.ws===w.id);return `<div class="group"><div class="gh"><span class="gi">${ic(w.ic,17)}</span>${w.n}</div>
      ${itemList(w,g,{})}</div>`}).join('')||EMPTY}</section>`;
 }
@@ -1877,7 +1881,7 @@ function ws(){
   const per=STAFF.map(s=>({s,m:sum(base.filter(i=>ownerOf(i)===s.id))})).filter(x=>x.m.tot);
   return `<div class="crumb"><span>ໜ້າວຽກ</span>/<span>${RVW.includes(w.id)?'ທົບທວນ':w.s}</span></div>${RVW.includes(w.id)?`<div class="seg rvtabs" role="tablist" aria-label="ທົບທວນ">${RVW.map(id=>`<button role="tab" aria-selected="${id===w.id}" class="${id===w.id?'on':''}" data-go='{"v":"ws","id":${id}}'>${WSid(id).s}</button>`).join('')}</div>`:''}
    <div class="head"><div><h1>${w.n}</h1>${statLine(sum(base))}</div>
-    <div class="row">${w.dir?(canAssign()?'<button class="btn pri" data-dnew="{}">{{i:flag}}ມອບທິດຊີ້ນຳ</button>':''):`<button class="btn pri" ${canAdd()?'':'hidden'} data-add='{"ws":${w.id}}'>{{i:plus}}ເພີ່ມລາຍການ</button>`}${w.dir?'':isAdmin()?`<button class="btn gold" data-import="${w.id}">{{i:download}}ນຳເຂົ້າ Excel</button>`:''}${exportBtn()}</div></div>
+    <div class="row">${w.dir?(canDir()?`<button class="btn pri" data-dnew="{}">{{i:flag}}${dirBtnTx()}</button>`:''):`<button class="btn pri" ${canAdd()?'':'hidden'} data-add='{"ws":${w.id}}'>{{i:plus}}ເພີ່ມລາຍການ</button>`}${w.dir?'':isAdmin()?`<button class="btn gold" data-import="${w.id}">{{i:download}}ນຳເຂົ້າ Excel</button>`:''}${exportBtn()}</div></div>
    
    <div class="seg wstabs" role="tablist" aria-label="ມຸມມອງໜ້າວຽກ"><button role="tab" aria-selected="${WSTAB==='list'}" class="${WSTAB==='list'?'on':''}" data-wstab="list">ລາຍການວຽກ</button><button role="tab" aria-selected="${WSTAB==='sum'}" class="${WSTAB==='sum'?'on':''}" data-wstab="sum">ສະຫຼຸບ</button></div>
    ${WSTAB==='sum'?wsSum(w,per):wsList(w,its)}`;
