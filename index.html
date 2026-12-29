@@ -201,7 +201,7 @@ th.sortable{cursor:pointer;user-select:none}th.sortable:hover{color:var(--ink)}t
 .fg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .fld{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}
 .cbx{position:relative;display:block}.cbx .inp{width:100%;box-sizing:border-box;padding-right:38px}.cbxb{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;border-radius:8px}.cbxb:hover{background:var(--line,#eee);color:var(--ink)}
-#acustq::-webkit-calendar-picker-indicator{display:none!important;opacity:0}
+#acustq::-webkit-calendar-picker-indicator,#dbyq::-webkit-calendar-picker-indicator{display:none!important;opacity:0}
 .fld .inp,.fld select,.fld textarea{color:var(--ink);border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 10px}
 .fld textarea{min-height:70px;resize:vertical}
 .ro{background:var(--warn-soft);color:var(--warn);padding:8px 12px;border-radius:8px;font-size:12.5px}
@@ -1200,12 +1200,12 @@ function dirModal(keep){const G=custGroups(),c=DN.cust?custOf(DN.cust):null,gcs=
     <label class="fld">ເນື້ອໃນທິດຊີ້ນຳ *<textarea id="dtxt" style="min-height:76px">${DN.txt||''}</textarea></label>
     <div class="fg"><div class="fld">ຄວາມສຳຄັນ<div class="seg dpri" role="group" aria-label="ຄວາມສຳຄັນ">${['1','2','3','4'].map(v=>`<button class="${DN.pri===v?'on':''}" data-dpri="${v}">${dprio(v)}</button>`).join('')}</div></div>
      <label class="fld">ກຳນົດສຳເລັດ *<input class="inp" type="date" id="ddue" value="${DN.due||''}"></label></div>
-    <label class="fld">ຜູ້ມອບທິດຊີ້ນຳ *<select id="dby"><option value="">ເລືອກ ຜູ້ທີ່ມອບທິດຊີ້ນຳນີ້</option>${DIRBY().map(x=>`<option value="${x.id}" ${DN.by===x.id?'selected':''}>${esc(x.n)}${x.id===me?' (ຂ້ອຍ)':''}</option>`).join('')}</select></label>
+    <label class="fld">ຜູ້ມອບທິດຊີ້ນຳ *<span class="cbx"><input class="inp" id="dbyq" list="dbyl" autocomplete="off" placeholder="ພິມຊື່ ຫຼື ກົດ ⌄ ເພື່ອເລືອກ" value="${DN.by?esc(SN(DN.by)):''}"><button type="button" class="cbxb" id="dbyb" aria-label="ເລືອກຈາກລາຍການ" tabindex="-1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button></span><datalist id="dbyl">${DIRBY().map(x=>`<option value="${esc(x.n)}"></option>`).join('')}</datalist></label>
     <div class="fld"><span>ມອບໃຫ້ *</span><div class="msel" id="dms"><div class="msel-box">${dmsChips()}<input class="msel-in" id="dsearch" autocomplete="off" aria-label="ຄົ້ນຫາຜູ້ຮັບ"></div><div class="msel-dd" id="ddd" hidden></div></div></div>
-    <div class="err" id="derr" hidden>ກະລຸນາປ້ອນ ເນື້ອໃນ, ກຳນົດສຳເລັດ, ຜູ້ມອບ, ຜູ້ຮັບ${c?'':' ແລະ ຫົວຂໍ້'}</div>
+    <div class="err" id="derr" hidden>ກະລຸນາປ້ອນ ເນື້ອໃນ, ກຳນົດສຳເລັດ, ຜູ້ມອບ (ເລືອກຊື່ຈາກລາຍການ), ຜູ້ຮັບ${c?'':' ແລະ ຫົວຂໍ້'}</div>
    </div>
    <div class="mf"><button class="btn" data-close>ຍົກເລີກ</button><button class="btn pri" id="dsave">{{i:flag}}${canAssign()?'ມອບທິດຊີ້ນຳ':'ບັນທຶກ'}</button></div></div>`,keep)}
-const readDN=()=>{const g=id=>document.getElementById(id);if(!g('dtxt'))return;DN.txt=g('dtxt').value;DN.due=g('ddue').value;if(g('dsubj'))DN.subj=g('dsubj').value;if(g('dlink'))DN.link=g('dlink').value;if(g('dby'))DN.by=g('dby').value};
+const readDN=()=>{const g=id=>document.getElementById(id);if(!g('dtxt'))return;DN.txt=g('dtxt').value;DN.due=g('ddue').value;if(g('dsubj'))DN.subj=g('dsubj').value;if(g('dlink'))DN.link=g('dlink').value;if(g('dbyq')){const v=nn(g('dbyq').value);DN.by=(DIRBY().find(x=>nn(x.n)===v)||{}).id||''}};
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-dnew],[data-dpri],[data-dasg],[data-dteam],[data-drm],#dsave');if(!t)return;
   if(t.dataset.dnew!=null){const o=JSON.parse(t.dataset.dnew||'{}'),c=o.cust?custOf(o.cust):null;DN={cust:o.cust||'',pri:'2',due:ad(7),by:canAssign()?me:'',asg:new Set(canAssign()?(c?[c.rm]:[]):[me])};dirModal();return}
   readDN();
@@ -2030,6 +2030,7 @@ function custResolve(){const q=document.getElementById('acustq'),h=document.getE
   const c=t&&(ADDCL.find(x=>nn(x.n)===nn(t))||CUST.find(x=>nn(x.n)===nn(t)));h.value=!t?'':c?c.id:'__new';const w=WSid(document.getElementById('aws').value);if(w)newToggle(w)}
 function newToggle(w){const on=!w.gen&&(document.getElementById('acust')||{}).value==='__new';const b=document.getElementById('anw');if(b)b.hidden=!on}
 document.addEventListener('input',e=>{if(e.target.id==='acustq')custResolve()});
+document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#dbyb'))return;e.preventDefault();const q=document.getElementById('dbyq');if(!q)return;if(DIRBY().some(x=>x.n===q.value))q.value='';q.focus();try{q.showPicker()}catch(_){}});
 document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#acustb'))return;e.preventDefault();const q=document.getElementById('acustq');if(!q)return;
   const keep=q.value;if(keep&&ADDCL.some(c=>c.n===keep))q.value=''; // show the whole list, not only the chosen name
   q.focus();try{q.showPicker()}catch(_){}
