@@ -2228,7 +2228,7 @@ function bulk(){
 }
 
 // ---------- export ----------
-const EXP={type:'period',per:'month',from:'',to:'',team:'all',staff:'all',ws:'all',st:'all',fmt:'pdf',off:null,offWs:null};
+const EXP={sgrp:'team',type:'period',per:'month',from:'',to:'',team:'all',staff:'all',ws:'all',st:'all',fmt:'pdf',off:null,offWs:null};
 // status filter for item lists (workstream and staff reports)
 const XST={all:'ທຸກສະຖານະ',open:'ຍັງບໍ່ສຳເລັດ (ຄ້າງ)',od:'ເກີນກຳນົດ',stale:'ຄ້າງອັບເດດ',done:'ສຳເລັດແລ້ວ'};
 const stOK=i=>EXP.st==='all'||(EXP.st==='open'?open(i):EXP.st==='od'?overdue(i):EXP.st==='stale'?open(i)&&fresh(i)==='bad':!open(i));
@@ -2257,6 +2257,8 @@ function grpData(){const its=ITEMS.filter(i=>i.st!=='ຍົກເລີກ'&&!w0
     .filter(g=>EXP.st==='all'||(EXP.st==='open'?g.m.open:EXP.st==='od'?g.m.od:EXP.st==='stale'?g.m.stale:g.m.done))
     .sort((a,b)=>b.m.od-a.m.od||b.m.stale-a.m.stale||b.m.open-a.m.open||a.n.localeCompare(b.n)).sort(grpPageSort())}
 // the order chosen on the committee page (column header click) carries into the export
+// by-staff report without committees: one row per person (all their work in the chosen committee/filters), by name
+function xStaffFlat(base){return STAFF.filter(s=>EXP.staff==='all'||s.id===EXP.staff).map(s=>({s,l:base.filter(i=>ownerOf(i)===s.id)})).filter(x=>x.l.length).sort((a,b)=>String(a.s.n).replace(/^(ທ່ານ|ທ້າວ|ນາງ)\s*(ນາງ|ນ\.)?\s*/,'').localeCompare(String(b.s.n).replace(/^(ທ່ານ|ທ້າວ|ນາງ)\s*(ນາງ|ນ\.)?\s*/,''),'lo'))}
 function grpPageSort(){const st=TSORT[['cmteD',EXP.team,'grp',0].join('|')],F={'ກຸ່ມລູກຄ້າ / ບໍລິສັດ':g=>g.n,'Grade':g=>g.gr,'ຜູ້ປະສານງານ':g=>g.co,'ຜູ້ຮັບຜິດຊອບ':g=>g.rm,'LD':g=>g.ld,'ວົງເງິນ (ກີບ)':g=>g.lim,'ທັງໝົດ':g=>g.m.tot,'ສຳເລັດ':g=>g.m.done,'ຄ້າງ':g=>g.m.open,'ເກີນ':g=>g.m.od,'ຄ້າງອັບເດດ':g=>g.m.stale}[st&&st.h];
   const v=g=>{const x=F(g);return x===''||x==null?null:x};return F?(a,b)=>tsCmp(v(a),v(b),st.dir):()=>0}
 const isoD=d=>d.toISOString().slice(0,10),addD=(s,n)=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return isoD(d)};
@@ -2332,10 +2334,11 @@ function exportModal(keep){
      <div class="xsec">ວຽກທີ່ສຳເລັດໃນໄລຍະ (${dn.length})</div><table${xlT()}>${colg([{h:'ລ/ດ',nw:1},{h:'ລູກຄ້າ'},{h:'ໜ້າວຽກ'},{h:'ຜູ້ຮັບຜິດຊອບ'},{h:'ວັນທີສຳເລັດ',nw:1}],dn.slice(0,lim).map((i,n)=>[n+1,subjOf(i),WSid(i.ws).s,SN(ownerOf(i)),fdy(i.done)]))}<thead><tr><th>ລ/ດ</th><th>ລູກຄ້າ / ຫົວຂໍ້</th><th>ໜ້າວຽກ</th><th>ຜູ້ຮັບຜິດຊອບ</th><th>ວັນທີສຳເລັດ</th></tr></thead><tbody>${dn.slice(0,lim).map((i,n)=>`<tr><td>${n+1}</td><td class="wrap">${subjOf(i)}</td><td class="wrap">${WSid(i.ws).s}</td><td class="wrap">${SN(ownerOf(i))}</td><td class="nw">${fdy(i.done)}</td></tr>`).join('')||'<tr><td colspan="5" class="more">ບໍ່ມີວຽກສຳເລັດໃນໄລຍະນີ້</td></tr>'}${dn.length>lim?`<tr><td colspan="5" class="more">… ອີກ ${dn.length-lim} ລາຍການ</td></tr>`:''}</tbody></table>`}
   else if(EXP.type==='staff'){
     const teams=(EXP.team==='all'?TEAMS:[EXP.team]);let rows='';
-    teams.forEach(tm=>{const ss=STAFF.filter(s=>inT(s,tm)&&(EXP.staff==='all'||s.id===EXP.staff)).map(s=>({s,l:base.filter(i=>ownerOf(i)===s.id&&itemComm(i)===tm)})).filter(x=>x.l.length);if(!ss.length)return;
+    if(EXP.sgrp==='flat'){const ss=xStaffFlat(base);rows=ss.map(x=>stRow(SN(x.s.id),x.l)).join('')+(ss.length?stRow('<b>ລວມ</b>',ss.flatMap(x=>x.l),' class="xtot"'):'')}
+    else teams.forEach(tm=>{const ss=STAFF.filter(s=>inT(s,tm)&&(EXP.staff==='all'||s.id===EXP.staff)).map(s=>({s,l:base.filter(i=>ownerOf(i)===s.id&&itemComm(i)===tm)})).filter(x=>x.l.length);if(!ss.length)return;
       rows+=stRow(`<b>${tm}</b>`,ss.flatMap(x=>x.l),' class="xgrp"')+ss.map(x=>stRow(SN(x.s.id),x.l)).join('')});
     body=`<div class="xkk">${kv('ສຳເລັດໃນໄລຍະ',p2(per.dn),dl(per.dn,per.pdn,true),'ok')}${kv('ຄ້າງທັງໝົດ',p2(per.op))}${kv('ເກີນກຳນົດ',p2(per.od),'',per.od?'bad':'')}${kv('ຄ້າງອັບເດດ',p2(per.stale),'',per.stale?'warn':'')}</div>
-     <div class="xsec">ສະຫຼຸບຕາມຄະນະ ແລະ ພະນັກງານ</div><table>${sth('ທີມ / ພະນັກງານ')}<tbody>${rows||'<tr><td colspan="8" class="more">ບໍ່ມີຂໍ້ມູນ</td></tr>'}</tbody></table>`}
+     <div class="xsec">${EXP.sgrp==='flat'?'ສະຫຼຸບຕາມພະນັກງານ':'ສະຫຼຸບຕາມຄະນະ ແລະ ພະນັກງານ'}</div><table>${sth(EXP.sgrp==='flat'?'ພະນັກງານ':'ທີມ / ພະນັກງານ')}<tbody>${rows||'<tr><td colspan="8" class="more">ບໍ່ມີຂໍ້ມູນ</td></tr>'}</tbody></table>`}
   else if(EXP.type==='grp'){
     const G=grpData(),all=G.flatMap(g=>g.it),M=sum(all);cnt=G.length;
     const gcols=[{h:'ລ/ດ',nw:1},{h:'ກຸ່ມລູກຄ້າ / ບໍລິສັດ'},{h:'Grade',nw:1},{h:'ຫົວໜ້າຄະນະ'},{h:'ຜູ້ປະສານງານ'},{h:'ຜູ້ຮັບຜິດຊອບ'},{h:'LD',nw:1},{h:'ວົງເງິນ (ກີບ)',nw:1},{h:'ທັງໝົດ',nw:1},{h:'ສຳເລັດ',nw:1},{h:'ຄ້າງ',nw:1},{h:'ເກີນ',nw:1}];
@@ -2363,6 +2366,7 @@ function exportModal(keep){
      <div class="xblk"><div class="xh">ປະເພດລາຍງານ</div><div class="xtypes">${Object.entries(XTYPES).map(([k,[icn,n,d]])=>`<button class="xtype ${EXP.type===k?'on':''}" data-etype="${k}" aria-pressed="${EXP.type===k}">${ic(icn,16)}<span><b>${n}</b><small>${d}</small></span></button>`).join('')}</div></div>
      ${EXP.type!=='od'?`<div class="xblk"><div class="xh">ໄລຍະເວລາ</div><div class="seg xfmt" role="group" aria-label="ໄລຍະເວລາ">${Object.entries(PERN).map(([k,n])=>`<button class="${EXP.per===k?'on':''}" data-eper="${k}">${n}</button>`).join('')}</div>
       ${EXP.per==='custom'?`<div class="xdates"><label class="fld">ແຕ່<input class="inp" type="date" id="efrom" value="${R.a}"></label><label class="fld">ຫາ<input class="inp" type="date" id="eto" value="${R.b}"></label></div>`:`<div class="note">${fdy(R.a)} – ${fdy(R.b)} · ທຽບກັບ ${fdy(R.pa)} – ${fdy(R.pb)}</div>`}</div>`:''}
+     ${EXP.type==='staff'?`<div class="xblk"><div class="xh">ຮູບແບບ</div><div class="seg xfmt" role="group" aria-label="ຮູບແບບ">${[['team','ແບ່ງຕາມຫົວໜ້າຄະນະ'],['flat','ລາຍຊື່ພະນັກງານ']].map(([k,n])=>`<button class="${(EXP.sgrp||'team')===k?'on':''}" data-esg="${k}">${n}</button>`).join('')}</div></div>`:''}
      <div class="xblk"><div class="xh">ກັ່ນຕອງ</div>
       <label class="fld">ຄະນະ<select id="eteam">${opt('all','ທຸກຄະນະ',EXP.team)}${TEAMS.map(t=>opt(t,t,EXP.team)).join('')}</select></label>
       <label class="fld">ພະນັກງານ<select id="estaff">${opt('all','ທຸກຄົນ',EXP.staff)}${stf.map(s=>opt(s.id,s.n,EXP.staff)).join('')}</select></label>
@@ -2375,7 +2379,8 @@ function exportModal(keep){
    </div></div>
    <div class="mf"><button class="btn" data-close>ຍົກເລີກ</button><button class="btn pri" data-xgo="1">{{i:upload}}Export ${F[EXP.fmt][1]}</button></div></div>`,keep);
 }
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-etype],[data-eper]');if(!t)return;
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-etype],[data-eper],[data-esg]');if(!t)return;
+  if(t.dataset.esg){EXP.sgrp=t.dataset.esg;exportModal(true);return}
   if(t.dataset.etype){EXP.type=t.dataset.etype;EXP.fmt=XTYPES[EXP.type][3];exportModal(true)}else{EXP.per=t.dataset.eper;exportModal(true)}});
 document.addEventListener('change',e=>{const t=e.target,id=t.id;if(!['eteam','estaff','ews','efrom','eto','est'].includes(id))return;if(id==='est'){EXP.st=t.value;return exportModal(true)}
   if(id==='eteam'){EXP.team=t.value;if(EXP.staff!=='all'&&!inT(USER(EXP.staff),t.value)&&t.value!=='all')EXP.staff='all'}
@@ -3204,7 +3209,7 @@ const LIST_KEYS=['subj','grp','grade','head','coord','own','ws','st','pct','due'
 const xSafe=n=>String(n).replace(/[\[\]\*\?\/\\:]/g,' ').slice(0,31);
 
 function xSheetNames(){const tms=(EXP.team==='all'?TEAMS:[EXP.team]);
-  return {dash:['ຕົວເລກສຳຄັນ','ຕາມໜ້າວຽກ','ຕາມຄະນະ','ເກີນກຳນົດ','ພະນັກງານຕ້ອງຕິດຕາມ'],period:['ສະຫຼຸບ','ຕາມໜ້າວຽກ','ວຽກສຳເລັດໃນໄລຍະ'],staff:['ສະຫຼຸບ',...tms],
+  return {dash:['ຕົວເລກສຳຄັນ','ຕາມໜ້າວຽກ','ຕາມຄະນະ','ເກີນກຳນົດ','ພະນັກງານຕ້ອງຕິດຕາມ'],period:['ສະຫຼຸບ','ຕາມໜ້າວຽກ','ວຽກສຳເລັດໃນໄລຍະ'],staff:EXP.sgrp==='flat'?['ສະຫຼຸບ','ລາຍການວຽກ']:['ສະຫຼຸບ',...tms],
     od:['ເກີນກຳນົດ','ຕາມຜູ້ຮັບຜິດຊອບ'],grp:['ຕາມກຸ່ມລູກຄ້າ'],ws:EXP.ws==='all'?['ສະຫຼຸບ',...WS.filter(w=>!w.dir).map(w=>w.s)]:[WSid(+EXP.ws).s]}[EXP.type]}
 
 // build every sheet of the chosen report: [[name, sections]]
@@ -3236,6 +3241,10 @@ function xBuild(){const R=expRange(),base=expBase(),T=XTYPES[EXP.type],out=[];
     const dn=base.filter(i=>inR(i.done,R.a,R.b)).sort((a,b)=>b.done.localeCompare(a.done));
     const t=xItems(dn,['subj','grp','head','coord','own','ws','due','note']);t.cols.splice(8,0,{h:'ວັນທີສຳເລັດ',w:13,k:'d'});t.rows.forEach((r,n)=>r.v.splice(8,0,xD(dn[n].done)));t.empty='ບໍ່ມີວຽກສຳເລັດໃນໄລຍະນີ້';
     out.push(['ວຽກສຳເລັດໃນໄລຍະ',[t]])}
+  else if(EXP.type==='staff'&&EXP.sgrp==='flat'){const ss=xStaffFlat(base),all=ss.flatMap(x=>x.l);
+    out.push(['ສະຫຼຸບ',[{cols:xStCols('ພະນັກງານ'),rows:[...ss.map(x=>xStRow(SN(x.s.id),x.l,R)),xStRow('ລວມ',all,R,'tot')],filter:false}]]);
+    const l=all.sort((a,b)=>SN(ownerOf(a)).localeCompare(SN(ownerOf(b)),'lo')||(open(b)-open(a))||String(a.due||'9').localeCompare(String(b.due||'9')));
+    if(l.length)out.push(['ລາຍການວຽກ',[xItems(xStF(l),['own',...LIST_KEYS.filter(k=>k!=='own')])]])}
   else if(EXP.type==='staff'){const tms=(EXP.team==='all'?TEAMS:[EXP.team]);const rows=[];
     tms.forEach(tm=>{const ss=STAFF.filter(s=>inT(s,tm)&&(EXP.staff==='all'||s.id===EXP.staff)).map(s=>({s,l:base.filter(i=>ownerOf(i)===s.id&&itemComm(i)===tm)})).filter(x=>x.l.length);if(!ss.length)return;
       rows.push(xStRow(tm,ss.flatMap(x=>x.l),R,'grp'),...ss.map(x=>xStRow('   '+SN(x.s.id),x.l,R)))});
