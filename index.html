@@ -1727,11 +1727,13 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
   const h=e.target.closest&&e.target.closest('tr[data-gx]');if(!h)return;const k=h.dataset.gx,op=!GX.has(k);op?GX.add(k):GX.delete(k);h.classList.toggle('op',op);document.querySelectorAll('tr.gsub').forEach(r=>{if(r.dataset.gp===k)r.hidden=!op})});
 function staffD(){
   const s=STAFF.find(x=>x.id===S.id);if(S.ws){flt.ws=String(S.ws);mode='ws';flt.st='open';delete S.ws}
-  const base=ITEMS.filter(i=>ownerOf(i)===s.id);
+  // opened from the committee-work page: only the cases that coordinator (or committee head) is responsible for
+  const CU=S.cu&&USER(S.cu)?S.cu:null,CR=S.cr==='head'?'head':'coord',inCU=c=>!CU||(c&&(CR==='head'?c.head===CU:c.coord===CU));
+  const base=ITEMS.filter(i=>ownerOf(i)===s.id&&(!CU||inCU(i.cust&&custOf(i.cust))));
   let its=bySt(base);if(flt.ws)its=its.filter(i=>i.ws===+flt.ws);if(flt.stale)its=its.filter(i=>open(i)&&fresh(i)==='bad');
   const mine=s.id===me||isAdmin();let body;
   if(mode==='cust'){
-    const DORM=dormantCust(),filtered=!!(flt.ws||flt.stale||flt.st!=='all'),assigned=CUST.filter(c=>c.rm===s.id&&!DORM.has(String(c.id))); // counts match the table: hidden (non-LDS, no open work) customers are not counted
+    const DORM=dormantCust(),filtered=!!(flt.ws||flt.stale||flt.st!=='all'),assigned=CUST.filter(c=>c.rm===s.id&&!DORM.has(String(c.id))&&inCU(c)); // counts match the table: hidden (non-LDS, no open work) customers are not counted
     const byC={};its.filter(i=>i.cust&&i.cust!=='g').forEach(i=>{(byC[i.cust]??=[]).push(i)});
     const gen=its.filter(i=>i.cust==='g');
     const opC=new Set(base.filter(open).map(i=>String(i.cust))),cids=new Set(Object.keys(byC).filter(id=>byC[id].some(i=>i.st!=='ຍົກເລີກ')&&!DORM.has(id)&&((custOf(id)||{}).rm===s.id||opC.has(id)))); // someone else's customer shows only while this person still has open work for it // customers with no work, or only cancelled work, are left off this page (they still show in each workstream)
@@ -1762,7 +1764,8 @@ function staffD(){
     body=wsl.map(w=>{const g=its.filter(i=>i.ws===w.id),m=sum(g),cc=[...new Set(g.filter(i=>i.cust&&i.cust!=='g').map(i=>String(i.cust)))].map(custOf).filter(Boolean),ng=new Set(cc.map(c=>grpOfName(c.n))).size;return `<div class="group"><div class="gh"><span class="gi">${ic(w.ic,17)}</span>${w.n}${cc.length?`<span class="pill p-n">${ng} ກຸ່ມ · ${cc.length} ບໍລິສັດ</span>`:''}</div>
       ${itemList(w,g,{showSubj:1})}</div>`}).join('')||EMPTY;
   }
-  return `<div class="crumb"><a data-go='{"v":"staff"}'>ພະນັກງານ</a>/<span>${s.n}</span></div>
+  const cuBar=CU?`<div class="info row" style="justify-content:space-between;align-items:center;margin-bottom:14px"><span>ສະແດງສະເພາະເຄສທີ່ <b>${esc(PN(CU))}</b> ເປັນ${CR==='head'?'ຫົວໜ້າຄະນະ':'ຜູ້ປະສານງານ'}</span><button class="btn sm" data-go='{"v":"staffD","id":"${s.id}"}'>ເບິ່ງເຄສທັງໝົດຂອງ ${esc(s.n)}</button></div>`:'';
+  return `<div class="crumb">${CU?`<a data-go='{"v":"cmte"${CU!==me?`,"u":"${CU}"`:''},"r":"${CR}"}'>${CU===me?'ວຽກໃນຄະນະ':'ເຄສທີ່ປະສານງານ · '+esc(SN(CU))}</a>`:`<a data-go='{"v":"staff"}'>ພະນັກງານ</a>`}/<span>${s.n}</span></div>${cuBar}
    <div class="head"><div><h1 class="nm">${avatar(s,40)}${s.n}${mine?' <span class="pill p-n" style="vertical-align:middle">ຂ້ອຍ</span>':''}</h1>${statLine(sum(base))}</div>
      <div class="row">${mine?`<button class="btn pri" ${canAdd()?'':'hidden'} data-add='${JSON.stringify(s.id===me?{}:{rm:s.id})}'>{{i:plus}}ເພີ່ມລາຍການ</button>`:''}<div class="seg" role="group" aria-label="ມຸມມອງ"><button class="${mode==='cust'?'on':''}" data-mode="cust">ຕາມລູກຄ້າ</button><button class="${mode==='ws'?'on':''}" data-mode="ws">ຕາມໜ້າວຽກ</button></div>${exportBtn()}</div></div>
    ${!base.length?cmtePanel(s).replace('style="margin-top:18px"','style="margin-bottom:18px"'):''}
@@ -1841,7 +1844,7 @@ function cmte(){
     const keys=Object.keys(per).sort((a,b)=>per[b].filter(overdue).length-per[a].filter(overdue).length||per[b].filter(open).length-per[a].filter(open).length);
     body=`<div class="tw"><table><thead><tr><th class="num">ລ/ດ</th><th>ຜູ້ຮັບຜິດຊອບ</th><th class="num">ລູກຄ້າ</th><th class="num">ທັງໝົດ</th><th class="num">ສຳເລັດ</th><th class="num">ຄ້າງ</th><th class="num">ເກີນ</th><th class="num">ຄ້າງອັບເດດ</th><th class="num">ລໍຖ້າອະນຸມັດ</th><th>ປະເພດວຽກ</th></tr></thead><tbody>
      ${keys.map((k,x)=>{const g=per[k],m=sum(g),u=USER(k)||{id:k,n:SN(k)},ws=[...new Set(g.map(i=>i.ws))].map(WSid),ap=g.filter(i=>xPend(i)&&canApprove(i)).length;
-       return `<tr class="click" data-go='{"v":"staffD","id":"${k}"}'><td class="num note">${p2(x+1)}</td><td><span class="nm">${avatar(u,24)}<b>${u.n}</b></span></td><td class="num">${new Set(g.map(i=>i.cust)).size}</td>
+       return `<tr class="click" data-go='{"v":"staffD","id":"${k}","cu":"${U}","cr":"${cur}"}'><td class="num note">${p2(x+1)}</td><td><span class="nm">${avatar(u,24)}<b>${u.n}</b></span></td><td class="num">${new Set(g.map(i=>i.cust)).size}</td>
         <td class="num">${p2(m.tot)}</td><td class="num" style="color:var(--ok)">${p2(m.done)}</td><td class="num"><b>${p2(m.open)}</b></td><td class="num">${m.od?`<span class="pill p-bad">${p2(m.od)}</span>`:'0'}</td><td class="num">${m.stale||'0'}</td><td class="num">${ap?`<span class="pill p-warn">${p2(ap)}</span>`:'0'}</td><td><div class="chips">${ws.map(chip).join('')}</div></td></tr>`}).join('')||empty(10)}</tbody></table></div>`;
   }else{
     const wsl=WS.filter(w=>its.some(i=>i.ws===w.id));
