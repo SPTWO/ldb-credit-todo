@@ -35,13 +35,13 @@
   }
   const fill = (arr, rows) => { arr.length = 0; rows.forEach(r => arr.push(r)); };
 
-  const staffObj = r => ({ ...(r.data || {}), id: r.id, n: r.n, team: r.team, role: r.role, code: r.emp_code });
-  const staffRow = s => { const { id, n, team, role, code, ...data } = s; return { id, n, team: team || null, role: role || 'staff', data }; };
+  const staffObj = r => ({ ...(r.data || {}), id: r.id, n: r.n, team: r.team, role: r.role, code: r.emp_code, div: r.div || 'corp', both: !!r.both_div });
+  const staffRow = s => { const { id, n, team, role, code, div, both, ...data } = s; return { id, n, team: team || null, role: role || 'staff', div: div === 'sme' ? 'sme' : 'corp', both_div: !!both, data }; };
   const itemRow = i => ({ id: i.id, ws: i.ws, cust: i.cust ?? null, own: i.own ?? null, asg: i.asg ?? null, data: i });
 
   async function load() {
     const [staff, cust, lds, items, ws, ann, reads, notifs, meta, plans] = await Promise.all([
-      all('staff', 'id,emp_code,n,team,role,active,data'), all('customers', 'id,ver,data'), all('lds', 'id,row'),
+      all('staff', 'id,emp_code,n,team,role,active,div,both_div,data'), all('customers', 'id,ver,div,data'), all('lds', 'id,row,div'),
       all('items', 'id,ver,data'), all('workspaces', 'id,pos,data', 'pos'), all('ann', 'id,data'),
       all('ann_reads', 'ann_id,staff_id', 'ann_id'), all('notifs', 'id,data,read'), all('meta', 'k,v', 'k'),
       all('cust_plans', 'cust,data', 'cust').catch(() => [])]);
@@ -49,6 +49,8 @@
     fill(OLDSTAFF, staff.filter(r => r.id !== ADMIN.id && r.active === false).map(staffObj));
     STAFF.forEach(s => SNAP.staff.set(s.id, J(s)));
     fill(CUST, cust.map(r => r.data)); cust.forEach(r => { SNAP.cust.set(r.id, J(r.data)); SNAP.cver.set(r.id, r.ver) });
+    Object.keys(CDV).forEach(k => delete CDV[k]); cust.forEach(r => CDV[r.id] = r.div || 'corp');
+    Object.keys(LDV).forEach(k => delete LDV[k]); lds.forEach(r => { if (r.row && r.row[1] != null) LDV[r.row[1]] = r.div || 'corp' });
     rebuildTeams();
     Object.keys(PLANS).forEach(k => delete PLANS[k]); (plans || []).forEach(r => PLANS[r.cust] = r.data);
     fill(LDS, lds.map(r => r.row)); SNAP.lds = J(LDS); if (typeof applyGrp === 'function') { applyGrp(); }
@@ -118,6 +120,7 @@
 
   async function persist() {
     if (!started) return;
+    if (window.divBusy && window.divBusy()) { setTimeout(persist, 50); return } // a screen is showing one division only: save from the full lists
     if (busy) { again = true; return }
     busy = true;
     try {
@@ -210,7 +213,9 @@
     }
     // customer master (LD level)
     if (J(LDS) !== SNAP.lds) {
-      const { error } = await sb.rpc('replace_lds', { p: LDS });
+      const M = divMaps(CUST), d = LDS.map(r => ldDivOf(r, M));
+      const { error } = await sb.rpc('replace_lds', { p: LDS, d });
+      if (!error) LDS.forEach((r, k) => { if (r[1] != null) LDV[r[1]] = d[k] });
       if (!error) SNAP.lds = J(LDS); else fail('ອັບເດດຖານ LDS ບໍ່ສຳເລັດ', error);
     }
     if (J(LDLINK) !== SNAP.ldlink) { const { error } = await sb.from('meta').upsert({ k: 'ldlink', v: LDLINK }); if (!error) SNAP.ldlink = J(LDLINK); else fail('ບັນທຶກວົງເງິນຮ່ວມບໍ່ສຳເລັດ', error) }

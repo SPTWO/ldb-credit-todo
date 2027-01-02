@@ -877,6 +877,14 @@ tr.saved>td{animation:saved 1.2s var(--ease) both}
 @keyframes sheetDown{to{transform:translateY(100%)}}
 @media (prefers-reduced-motion:reduce){.ov:not(.stay)>.modal,.ov.mvout>.modal{animation:none!important}.tb,.icard,.side{transition:none}}
 input.inp,.pctin input{text-align:left!important}
+/* divisions: Corporate / SME switch */
+.divsw{display:flex;gap:3px;margin:0 4px 10px;padding:3px;border-radius:11px;background:color-mix(in srgb,currentColor 9%,transparent)}
+.divsw button,.divsw span{all:unset;flex:1;text-align:center;cursor:pointer;font-size:13px;font-weight:600;padding:7px 6px;border-radius:8px;opacity:.72;transition:background .18s cubic-bezier(.2,0,0,1),color .18s,opacity .18s}
+.divsw button:hover{opacity:1}.divsw button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.divsw .on{opacity:1;color:#fff}.divsw .on.d-corp{background:#2563eb}.divsw .on.d-sme{background:#16a34a}
+.divsw.one span{cursor:default}
+.dtag{display:inline-block;font-size:10.5px;font-weight:700;line-height:1.5;padding:0 6px;border-radius:6px;margin-right:6px;vertical-align:1px;white-space:nowrap}
+.dtag.d-corp{background:#dbeafe;color:#1d4ed8}.dtag.d-sme{background:#dcfce7;color:#15803d}
 </style>
 <div id="boot" role="status" aria-label="ກຳລັງໂຫຼດ"><style>#boot{position:fixed;inset:0;z-index:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(120% 80% at 50% 35%,#fffdf8 0%,#f7f3ea 60%,#f1ebdf 100%);color-scheme:light;font-family:'Noto Sans Lao','Phetsarath OT',system-ui,sans-serif;transition:opacity .35s ease}#boot.out{opacity:0;pointer-events:none}
 #boot .bl{position:relative;width:104px;height:104px;display:grid;place-items:center}#boot .bl img{width:76px;height:76px;border-radius:50%;animation:bspin 1.6s linear infinite;box-shadow:0 10px 30px -10px rgba(11,61,110,.45)}
@@ -918,7 +926,36 @@ const TEAMS=[];
 const ADMIN={id:'adm',n:'Admin',role:'admin'}; // admin account without customers; staff can also be given the admin role
 const PLANS={}; // follow-up plan per customer group name (cust_plans table)
 const OLDSTAFF=[]; // closed accounts: their names still show on old work
-const USER=id=>STAFF.find(s=>s.id===id)||(id===ADMIN.id?ADMIN:null)||OLDSTAFF.find(s=>s.id===id)||null;
+const USER=id=>STAFF.find(s=>s.id===id)||(DIVF&&DIVF.staff.find(s=>s.id===id))||(id===ADMIN.id?ADMIN:null)||OLDSTAFF.find(s=>s.id===id)||null;
+// ---- divisions: Corporate and SME. Each person belongs to one; a customer follows its responsible person, work follows its customer.
+// The database only sends what a person may read; people who see both divisions switch between them in the menu.
+// While a screen is drawn (or a click is handled) the lists below hold only the chosen division; DIVF keeps the full lists.
+const DIVN={corp:'Corporate',sme:'SME'},CDV={},LDV={};let DIVF=null,CUSTDV='';
+let DIVV=(()=>{try{return localStorage.getItem('tt-div')||'corp'}catch(e){return 'corp'}})();
+const setDivV=d=>{DIVV=d==='sme'?'sme':'corp';try{localStorage.setItem('tt-div',DIVV)}catch(e){}};
+const canBoth=()=>{const u=USER(me)||{};return me===ADMIN.id||u.role==='admin'||!!u.both};
+const sDiv=id=>(USER(id)||{}).div||'corp';
+const cDiv=c=>!c?'corp':(c.rm&&USER(c.rm)?sDiv(c.rm):CDV[c.id]||'corp');
+const curDiv=()=>canBoth()?DIVV:sDiv(me);
+const viewDiv=()=>S.v==='custs'&&canBoth()&&CUSTDV?CUSTDV:curDiv();
+function divMaps(cust){const cm={},nm={};cust.forEach(c=>{const v=cDiv(c);cm[c.id]=v;nm[c.n]=v;const k=nnC(c.n);if(!(k in nm))nm[k]=v});return {cm,nm}}
+const ldDivOf=(r,M)=>{M=M||divMaps(DIVF?DIVF.cust:CUST);return M.nm[r[0]]||M.nm[nnC(r[0])]||LDV[r[1]]||'corp'};
+const iDivM=(i,M)=>i.cust&&M.cm[i.cust]?M.cm[i.cust]:sDiv(i.asg||i.own);
+const divTag=d=>`<span class="dtag d-${d}">${d==='sme'?'SME':'Corp'}</span>`;
+function withDiv(fn,d){
+  if(DIVF)return fn();d=d||viewDiv();if(d==='all')return fn();
+  const F={d,items:ITEMS.slice(),cust:CUST.slice(),staff:STAFF.slice(),lds:LDS.slice()},M=divMaps(F.cust);
+  const V={items:F.items.filter(i=>iDivM(i,M)===d),cust:F.cust.filter(c=>M.cm[c.id]===d),staff:F.staff.filter(s=>(s.div||'corp')===d||s.id===me),lds:F.lds.filter(r=>ldDivOf(r,M)===d)};
+  if(V.items.length===F.items.length&&V.cust.length===F.cust.length&&V.staff.length===F.staff.length&&V.lds.length===F.lds.length)return fn();
+  const put=(A,l)=>{A.length=0;l.forEach(x=>A.push(x))};
+  const back=(A,full,vis)=>{const vs=new Set(vis),cur=A.slice(),cs=new Set(cur),out=full.filter(x=>!vs.has(x)||cs.has(x));cur.forEach(x=>{if(!vs.has(x))out.push(x)});put(A,out)};
+  put(ITEMS,V.items);put(CUST,V.cust);put(STAFF,V.staff);put(LDS,V.lds);DIVF=F;
+  try{return fn()}finally{DIVF=null;back(ITEMS,F.items,V.items);back(CUST,F.cust,V.cust);back(STAFF,F.staff,V.staff);back(LDS,F.lds,V.lds)}
+}
+window.divBusy=()=>!!DIVF;
+// clicks, typing and other input are handled inside the chosen division too, so what a handler finds matches what the screen showed
+const _ael=EventTarget.prototype.addEventListener,DIVEV=new Set(['click','change','input','keydown','submit','focusin','mousedown','touchend','dblclick']);
+document.addEventListener=function(t,f,o){if(DIVEV.has(t)&&typeof f==='function'){const g=function(e){return withDiv(()=>f.call(this,e))};return _ael.call(this,t,g,o)}return _ael.call(this,t,f,o)};
 // committees (ຄະນະ) come from each customer's ຫົວໜ້າຄະນະ; a person may sit in several
 const PN=x=>x?(USER(x)||{n:x}).n:'—'; // staff id, or a plain name such as ທ່ານ ປະທານ
 const commName=h=>{if(!h)return '';const t=PN(h).replace(/^ທ່ານ\s+/,''),f=/^ນ\.\s*/.test(t),w=t.replace(/^ນ\.\s*/,'').split(/\s+/);return 'ຄະນະ ທ່ານ '+(f?'ນ. ':'')+w[0]};
@@ -1126,11 +1163,15 @@ const sc=(label,val,cls='',extra='',tip='')=>`<div class="sc" ${tip?`title="${ti
 const KC=(c,icn,label,val,sub='',chip='')=>`<div class="kcard" style="--kc:var(${c})"><div class="kl">${label}${chip}</div><div class="kv">${p2(val)}</div><div class="ks">${sub}</div><span class="kic">${ic(icn,30)}</span></div>`;
 const statLine=m=>`<div class="kgrid kmini">${KC('--navy','sheet','ທັງໝົດ',m.tot,'ລາຍການ')}${KC('--ok','check','ສຳເລັດ',m.done,`<span class="kbar"><i style="width:${m.pct}%"></i></span>${m.pct}%`)}${KC('--c-open','filesearch','ຄ້າງ',m.open,'ຍັງບໍ່ສຳເລັດ')}${KC('--bad','alert','ເກີນກຳນົດ',`<span class="${m.od?'c-bad':''}">${p2(m.od)}</span>`,'ເລີຍວັນກຳນົດ')}${KC('--warn','clock','ຄ້າງອັບເດດ',`<span class="${m.stale?'c-warn':''}">${p2(m.stale)}</span>`,'ເລີຍຮອບອັບເດດ')}</div>`;
 
+const divSw=()=>canBoth()?`<div class="divsw" role="group" aria-label="ສາຍງານ">${['corp','sme'].map(d=>`<button class="d-${d} ${DIVV===d?'on':''}" data-div="${d}" aria-pressed="${DIVV===d}">${DIVN[d]}</button>`).join('')}</div>`:`<div class="divsw one"><span class="d-${sDiv(me)} on">${DIVN[sDiv(me)]}</span></div>`;
+_ael.call(document,'click',e=>{const b=e.target.closest('[data-div]');if(b){setDivV(b.dataset.div);CUSTDV='';if(['dash','custs','ws','ann','cfg'].includes(S.v)||(S.v==='staffD'&&S.id===me))render();else go({v:'dash'});return}
+  const c=e.target.closest('[data-cdv]');if(c){CUSTDV=c.dataset.cdv==='all'?'all':c.dataset.cdv;render()}});
 function side(){
   const mine=sum(ITEMS.filter(i=>ownerOf(i)===me));
   const nav=(v,label,extra='',on=false)=>`<button class="nav ${on?'on':''}" data-go='${JSON.stringify(v)}'>${label}${extra}</button>`;
   document.getElementById('side').innerHTML=`
    <div class="brand"><img src="${APPLOGO}" alt="LDB"><div><b>ລະບົບ To-Do-List</b><small>ຝ່າຍສິນເຊື່ອ LDB</small></div></div>
+   ${divSw()}
    ${nav({v:'dash'},`${ic('dash')}ພາບລວມ`,'',S.v==='dash')}
    ${nav({v:'custs'},`${ic('users')}ລາຍຊື່ລູກຄ້າທັງໝົດ`,'',S.v==='custs')}
    ${!STAFF.some(s=>s.id===me)?'':nav({v:'staffD',id:me},`${ic('user')}ວຽກຂອງຂ້ອຍ`,mine.open?`<span class="n bad" title="ວຽກທີ່ຍັງບໍ່ສຳເລັດ">${p2(mine.open)}</span>`:'',S.v==='staffD'&&S.id===me)}
@@ -1409,7 +1450,11 @@ function tsApply(){tsTables().forEach((t,n)=>{t.dataset.tsk=tsKey(n);tsSort(t,TS
 document.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('#view .tw thead th.sortable');if(!h||h.dataset.sort||e.target.closest('button,a,input,select'))return;const t=h.closest('table');if(!t||!t.dataset.tsk)return;
   const j=h.cellIndex,o=TSORT[t.dataset.tsk],st=o&&o.c===j?(o.dir==='asc'?{c:j,dir:'desc'}:null):{c:j,dir:'asc'};if(st){st.h=h.firstChild?h.firstChild.textContent.trim():'';TSORT[t.dataset.tsk]=st}else delete TSORT[t.dataset.tsk];if(t.closest('.sump')){if(st)TSORT.__sum=st;else delete TSORT.__sum}tsSort(t,st);
   if(S.v==='cfg'&&SFQ)sfFilter();if(S.v==='dash'&&SUMF.q)sumFilter();if(S.v==='cmteD'&&CMF.q)cmFilter()});
-function render(){rebuildTeams();side();V.innerHTML=ICN(({dash,staff,staffD,cmte,cmteD,cust,custs,ws,cfg,ann})[S.v]());{const bb=document.getElementById('backBtn');if(bb)bb.hidden=!NAVS.length}tsApply();if(S.v==='cfg'&&SFQ)sfFilter();if(S.v==='dash'&&SUMF.q)sumFilter();if(S.v==='cmteD'&&CMF.q)cmFilter();const h=V.querySelector('.head');if(h){let at=h;V.querySelectorAll('.head .ksec,.head .kgrid').forEach(e=>{at.after(e);at=e});tabs()}
+function divAuto(){if(!canBoth())return;const cu=DIVF?DIVF.cust:CUST;let d=null;
+  if(S.v==='cust'){const c=cu.find(x=>x.id===S.id);if(c)d=cDiv(c)}else if(S.v==='staffD'&&S.id!==me){const u=USER(S.id);if(u&&u.id!==ADMIN.id)d=u.div||'corp'}
+  if(d&&d!==DIVV)setDivV(d)}
+function render(){divAuto();if(DIVF&&DIVF.d!==viewDiv()){setTimeout(render,0);return}return withDiv(render0)}
+function render0(){rebuildTeams();withDiv(side,curDiv());V.innerHTML=ICN(({dash,staff,staffD,cmte,cmteD,cust,custs,ws,cfg,ann})[S.v]());{const bb=document.getElementById('backBtn');if(bb)bb.hidden=!NAVS.length}tsApply();if(S.v==='cfg'&&SFQ)sfFilter();if(S.v==='dash'&&SUMF.q)sumFilter();if(S.v==='cmteD'&&CMF.q)cmFilter();const h=V.querySelector('.head');if(h){let at=h;V.querySelectorAll('.head .ksec,.head .kgrid').forEach(e=>{at.after(e);at=e});tabs()}
   const key=S.v+'|'+(S.id||'');motion(V,key!==LASTV);LASTV=key}
 const exportBtn=()=>'<button class="btn" data-export>{{i:upload}}Export</button>'; // export: every user, all work
 
@@ -1965,13 +2010,13 @@ function cfg(only){if((cfgTab==='log'||cfgTab==='stab')&&!isAdmin())cfgTab='staf
   const lock=ad?'':`<div class="ro">{{i:lock}}ເບິ່ງໄດ້ຢ່າງດຽວ. ແກ້ໄຂໄດ້ສະເພາະ Admin.</div>`;
   let body='';
   if(tab==='cust'){
-    const SHM=shareMap(),SHP=pools(SHM),nNeed=LDS.filter(r=>r[3]===0&&r[4]&&realLD(r)&&!SHM.has(r)&&LDLINK[r[1]]!=='-'&&shCands(r).length).length,cid={},cby={};CUST.forEach(c=>{const k=nnC(c.n);if(!cby[k]||c.n===k)cby[k]=c});CUST.forEach(c=>{cby[c.n]=c});const cc=r=>cby[r[0]]||cby[nnC(r[0])]||{};LDS.forEach(r=>{const c=cc(r);if(c.id)cid[r[0]]=c.id});const dd=v=>v?fdy(v):'—';
+    const SHM=shareMap(),SHP=pools(SHM),nNeed=LDS.filter(r=>r[3]===0&&r[4]&&realLD(r)&&!SHM.has(r)&&LDLINK[r[1]]!=='-'&&shCands(r).length).length,cid={},cby={};CUST.forEach(c=>{const k=nnC(c.n);if(!cby[k]||c.n===k)cby[k]=c});CUST.forEach(c=>{cby[c.n]=c});const cc=r=>cby[r[0]]||cby[nnC(r[0])]||{};LDS.forEach(r=>{const c=cc(r);if(c.id)cid[r[0]]=c.id});const dd=v=>v?fdy(v):'—',DM=CUSTDV==='all'?divMaps(CUST):null,dT=r=>DM?divTag(ldDivOf(r,DM)):'';
     body=`<div class="kgrid kmini cmk" id="custk">${custKpi(LDS)}</div>
       <section class="panel cursum" id="cursum">${curInner(LDS,'')}</section>
-      <section class="panel"><div class="ph"><div class="row"><label class="cqw">${ic('search',15)}<input class="inp" id="cq" placeholder="ຄົ້ນຫາ" aria-label="ຄົ້ນຫາລູກຄ້າ ຫຼື LD"></label></div>
+      <section class="panel"><div class="ph"><div class="row"><label class="cqw">${ic('search',15)}<input class="inp" id="cq" placeholder="ຄົ້ນຫາ" aria-label="ຄົ້ນຫາລູກຄ້າ ຫຼື LD"></label>${canBoth()?`<div class="seg" role="group" aria-label="ສາຍງານ">${[['all','ລວມ'],['corp','Corporate'],['sme','SME']].map(([k,l])=>`<button class="${(CUSTDV||DIVV)===k?'on':''}" data-cdv="${k}">${l}</button>`).join('')}</div>`:''}</div>
       <div class="row">${isAdmin()&&nNeed?`<span class="pill p-warn" title="LD ວົງເງິນ 0 ທີ່ມີຍອດເຫຼືອ ແຕ່ລະບົບບອກບໍ່ໄດ້ວ່າຮ່ວມກັບ LD ໃດ">ລໍຖ້າເລືອກ LD ຫຼັກ ${nNeed}</span>`:''}<button class="btn gold" ${dis} data-ldsup="1">{{i:upload}}ອັບເດດຖານຂໍ້ມູນ (LDS)</button><input type="file" id="ldsfile" accept=".xlsx,.xls" hidden></div></div>
       <div class="tw"><table class="ldt"><thead><tr><th class="num">ລ/ດ</th><th class="subj">ລາຍຊື່ລູກຄ້າແບບກຸ່ມ</th><th class="subj">ລາຍຊື່ລູກຄ້າ</th><th>Grade</th><th>ບັນຊີ LD</th><th>ສະກຸນເງິນ</th><th class="num">ວົງເງິນອະນຸມັດ</th><th class="num">ຍອດເຫຼືອໜີ້</th><th>ປະເພດເງິນກູ້</th><th class="num">ດອກເບ້ຍ</th><th class="num">ໄລຍະເວລາ</th><th>ວັນທີເຊັນສັນຍາ</th><th>ໝົດກຳນົດສັນຍາ</th><th>ຫົວໜ້າຄະນະ</th><th>ຜູ້ປະສານງານ</th><th>ຜູ້ຮັບຜິດຊອບ</th><th>ແນວທາງການຕິດຕາມ</th></tr></thead><tbody>
-      ${LDS.map((r,x)=>{const c=cc(r);return `<tr ${x>=PG?'hidden ':''}data-m="1" data-crow="${esc([r[14],r[0],c.grade,r[1],r[2],r[3]!=null?fm(r[3]):'',r[4]!=null?fm(r[4]):'',r[5],r[6]!=null?(r[6]*100).toFixed(2)+'%':'',r[15],dd(r[7]),dd(r[8]),c.head?PN(c.head):'',c.coord?PN(c.coord):'',c.rm?RMT(c):''].join(' '))}"><td class="num note">${p2(x+1)}</td><td class="subj">${r[14]||'—'}</td><td class="subj">${cid[r[0]]?`<a style="cursor:pointer;color:var(--link)" data-go='{"v":"cust","id":"${cid[r[0]]}"}'>${r[0]}</a>`:r[0]}</td><td>${c.grade?`<span class="grd">${esc(c.grade)}</span>`:'—'}</td><td>${r[1]}</td><td>${r[2]}</td>
+      ${LDS.map((r,x)=>{const c=cc(r);return `<tr ${x>=PG?'hidden ':''}data-m="1" data-crow="${esc([r[14],r[0],c.grade,r[1],r[2],r[3]!=null?fm(r[3]):'',r[4]!=null?fm(r[4]):'',r[5],r[6]!=null?(r[6]*100).toFixed(2)+'%':'',r[15],dd(r[7]),dd(r[8]),c.head?PN(c.head):'',c.coord?PN(c.coord):'',c.rm?RMT(c):''].join(' '))}"><td class="num note">${p2(x+1)}</td><td class="subj">${r[14]||'—'}</td><td class="subj">${dT(r)}${cid[r[0]]?`<a style="cursor:pointer;color:var(--link)" data-go='{"v":"cust","id":"${cid[r[0]]}"}'>${r[0]}</a>`:r[0]}</td><td>${c.grade?`<span class="grd">${esc(c.grade)}</span>`:'—'}</td><td>${r[1]}</td><td>${r[2]}</td>
         <td class="num">${apCell(r,SHM,SHP,x)}</td><td class="num">${r[4]!=null?fm(r[4]):'—'}</td><td>${r[5]||'—'}</td><td class="num">${r[6]!=null?(r[6]*100).toFixed(2)+'%':'—'}</td><td class="num">${typeof r[15]==='number'?r[15]+' ເດືອນ':(r[15]||'—')}</td><td>${dd(r[7])}</td><td>${dd(r[8])}</td><td class="nw">${c.head?PN(c.head):'—'}</td><td class="nw">${c.coord?PN(c.coord):'—'}</td><td class="nw">${c.rm?RMT(c):(r[9]||'—')}</td><td class="nw">${planBtn(r[14]||r[0])}</td></tr>`}).join('')}</tbody></table></div><div class="pgmore" id="ldspg">${(PGN.lds=0,pgBar('lds',LDS.length))}</div></section>
      <section class="panel"><div class="ph"><h2>ປະຫວັດການຍ້າຍຜູ້ຮັບຜິດຊອບ</h2><span class="note">${MOVES.length} ລາຍການ</span></div>${MOVES.length?`<div class="tw"><table class="mvt"><thead><tr><th>ວັນທີ</th><th class="subj">ລູກຄ້າ</th><th>ຜູ້ຮັບຜິດຊອບເດີມ</th><th></th><th>ຜູ້ຮັບຜິດຊອບໃໝ່</th><th class="num">ວຽກຄ້າງຍ້າຍຕາມ</th><th>ໂດຍ</th></tr></thead><tbody>${MOVES.map((m,x)=>`<tr data-mv ${x>=MVPG?'hidden':''}><td class="nw note">${fd(m.d)}</td><td class="subj"><span class="mvc" title="${esc(m.c)}">${esc(m.c)}</span></td><td class="nw note">${SN(m.from)}</td><td class="mva">${ic('arrowr',14)}</td><td class="nw"><b>${SN(m.to)}</b></td><td class="num">${m.n?`<span class="pill p-info">${m.n}</span>`:'<span class="note">0</span>'}</td><td class="nw note">${SN(m.by)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="note" style="padding:14px">ຍັງບໍ່ມີການຍ້າຍ</div>'}<div class="pgmore" id="mvpg">${(PGN.mv=0,pgBar('mv',MOVES.length,MVPG))}</div></section>`;
   }else if(cfgTab==='stab'){body=stabView();
@@ -2084,14 +2129,17 @@ function staffModal(id){const u=id?USER(id):{n:'ທ່ານ ',role:undefined},c
   modal(`<div class="modal" role="dialog" aria-modal="true" aria-label="ພະນັກງານ"><div class="mh"><h2>${id?'ແກ້ໄຂພະນັກງານ':'{{i:plus}}ເພີ່ມພະນັກງານ'}</h2><button class="x" data-close aria-label="ປິດ">×</button></div><div class="mb">
    <label class="fld">ຊື່ ແລະ ນາມສະກຸນ (ມີ ທ່ານ / ທ່ານ ນ. ທາງໜ້າ)<input class="inp" id="sn" value="${u.n}"></label>
    <label class="fld">ສິດ<select id="srole"><option value="staff">ພະນັກງານ</option><option value="admin" ${u.role==='admin'?'selected':''}>Admin</option></select></label>
+   <label class="fld">ສາຍງານ<select id="sdiv">${['corp','sme'].map(d=>`<option value="${d}" ${(u.div||'corp')===d?'selected':''}>${DIVN[d]}</option>`).join('')}</select></label>
+   <label class="chk"><input type="checkbox" id="sboth" ${u.both?'checked':''}> ເບິ່ງໄດ້ທັງ Corporate ແລະ SME</label>
    ${id?'':'<div class="info">ລະບົບແທ້: ສ້າງບັນຊີເຂົ້າລະບົບ ແລະ ສົ່ງລະຫັດຜ່ານຊົ່ວຄາວໃຫ້ພະນັກງານ.</div>'}<div class="err" id="serr" hidden></div></div>
    <div class="mf">${id?`<button class="btn" style="margin-right:auto;color:var(--bad)" data-sdel="${id}">{{i:trash}}ລຶບພະນັກງານ</button>`:''}<button class="btn" data-close>ຍົກເລີກ</button><button class="btn pri" id="sSave" data-id="${id||''}">{{i:save}}ບັນທຶກ</button></div></div>`)}
 function staffSave(id){const n=document.getElementById('sn').value.trim(),err=document.getElementById('serr');if(!/^ທ່ານ\s+\S/.test(n)){err.textContent='ຊື່ຕ້ອງເລີ່ມດ້ວຍ "ທ່ານ" ຫຼື "ທ່ານ ນ."';err.hidden=false;return}
-  const role=document.getElementById('srole').value==='admin'?'admin':undefined;
+  const role=document.getElementById('srole').value==='admin'?'admin':(id&&USER(id).role!=='admin'?USER(id).role:undefined),div=document.getElementById('sdiv').value==='sme'?'sme':'corp',both=document.getElementById('sboth').checked;
+  if(id&&(USER(id).div||'corp')!==div&&(DIVF?DIVF.cust:CUST).some(c=>c.rm===id)){err.textContent='ປ່ຽນສາຍງານບໍ່ໄດ້: ຍັງຮັບຜິດຊອບລູກຄ້າຢູ່. ກະລຸນາຍ້າຍລູກຄ້າໃຫ້ຄົນອື່ນກ່ອນ.';err.hidden=false;return}
   audit(id?'ແກ້ໄຂພະນັກງານ':'ເພີ່ມພະນັກງານ',n,id?[USER(id).n!==n?`ຊື່: ${USER(id).n} → ${n}`:'',USER(id).role!==role?`ສິດ: ${role==='admin'?'Admin':'ພະນັກງານ'}`:''].filter(Boolean).join(' · '):(role==='admin'?'ສິດ Admin':'ສິດພະນັກງານ'));
-  if(id)Object.assign(USER(id),{n,role});else STAFF.push({id:'u'+Date.now().toString(36),n,role,team:TEAMS[0]});
+  if(id)Object.assign(USER(id),{n,role,div,both});else STAFF.push({id:'u'+Date.now().toString(36),n,role,div,both,team:TEAMS[0]});
   document.getElementById('me').innerHTML=STAFF.map(s=>`<option value="${s.id}" ${s.id===me?'selected':''}>${s.n}</option>`).join('')+`<option value="${ADMIN.id}" ${me===ADMIN.id?'selected':''}>Admin</option>`;closeM();render();toast('ບັນທຶກແລ້ວ')}
-function delStaff(id){const u=USER(id),cs=CUST.filter(c=>c.rm===id).length,ws=WS.filter(w=>w.m===id).length,err=document.getElementById('serr');
+function delStaff(id){const u=USER(id),cs=(DIVF?DIVF.cust:CUST).filter(c=>c.rm===id).length,ws=WS.filter(w=>w.m===id).length,err=document.getElementById('serr');
   if(id===me){err.textContent='ລຶບບັນຊີຂອງຕົນເອງບໍ່ໄດ້';err.hidden=false;return}
   if(cs){err.textContent=`ລຶບບໍ່ໄດ້: ຍັງຮັບຜິດຊອບລູກຄ້າ ${cs} ລາຍ. ກະລຸນາຍ້າຍລູກຄ້າໃຫ້ຄົນອື່ນກ່ອນ (ແຖບ ລູກຄ້າ).`;err.hidden=false;return}
   askConfirm(`ລຶບພະນັກງານ <b>${u.n}</b> ບໍ່?`,()=>{STAFF.splice(STAFF.indexOf(u),1);toBin("staff",u,u.n);audit("ລຶບພະນັກງານ",u.n);document.getElementById('me').innerHTML=STAFF.map(s=>`<option value="${s.id}" ${s.id===me?'selected':''}>${s.n}</option>`).join('')+`<option value="${ADMIN.id}" ${me===ADMIN.id?'selected':''}>Admin</option>`;closeM();render();toast('ລຶບແລ້ວ',undoBin())})}
@@ -2709,7 +2757,7 @@ function ldsPreview(nw,file){LDNEW=nw;LDFILE=file;const D=ldsDiff(nw),cap=50,mor
     ${sec('ວົງເງິນປ່ຽນ',D.lim.length,'<th class="subj">ລູກຄ້າ</th><th>LD</th><th>ສະກຸນ</th><th class="num">ເດີມ</th><th class="num">ໃໝ່</th>',D.lim.slice(0,cap).map(([o,r])=>`<tr><td class="subj">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="num">${fm(o[3]||0)}</td><td class="num">${fm(r[3]||0)}</td></tr>`).join('')+more(D.lim))}
     <div class="note">ນຳເຂົ້າສະເພາະຖັນທີ່ລະບົບໃຊ້ (ຊື່, LD, ສະກຸນເງິນ, ວົງເງິນ, ຍອດໜີ້, ສັນຍາ, ຜູ້ຮັບຜິດຊອບ, ຄະນະ). ເບີໂທ ແລະ ຜູ້ຕາງໜ້າ ບໍ່ນຳເຂົ້າ.</div></div>
    <div class="mf"><button class="btn" data-close>ຍົກເລີກ</button><button class="btn pri" data-ldsgo="1">{{i:check}}ຢືນຢັນອັບເດດ</button></div></div>`)}
-function ldsApply(){const nw=LDNEW;if(!nw)return;const D=ldsDiff(nw);
+function ldsApply(){if(DIVF)return void setTimeout(ldsApply,0);const nw=LDNEW;if(!nw)return;const D=ldsDiff(nw);
   D.newRM.forEach(n=>{let k=STAFF.length+100;while(STAFF.some(s=>s.id==='r'+k))k++;STAFF.push({id:'r'+k,n,team:TEAMS[0]})});
   const sid=n=>(STAFF.find(s=>s.n===n)||OLDSTAFF.find(s=>s.n===n)||{}).id;
   D.rm.forEach(x=>{const to=sid(x.to);MOVES.unshift({d:TODAY,by:me,c:x.c.n,from:x.from,to,n:x.n});x.c.rm=to});
@@ -2893,7 +2941,7 @@ function bkPreview(txt,src){let o;try{o=JSON.parse(txt)}catch(e){return toast('�
    <div class="mb"><div class="xbox"><b>{{i:alert}} ຂໍ້ມູນປັດຈຸບັນຈະຖືກແທນທີ່ດ້ວຍ Backup ນີ້</b><div class="note">ການປ່ຽນແປງທີ່ເກີດຂຶ້ນຫຼັງ ${esc(o.at)} ຈະຫາຍ. ລະບົບຈະສ້າງ Backup ຂອງຂໍ້ມູນປັດຈຸບັນໃຫ້ອັດຕະໂນມັດກ່ອນກູ້ຄືນ.</div></div>
     <div class="tw"><table><thead><tr><th>ຂໍ້ມູນ</th><th class="num">ປັດຈຸບັນ</th><th class="num">ໃນ Backup</th></tr></thead><tbody>${row('ວຽກ',cur.items.length,o.items.length)}${row('ລູກຄ້າ',cur.cust.length,o.cust.length)}${row('ບັນຊີ LD',cur.lds.length,o.lds.length)}${row('ພະນັກງານ',cur.staff.length,o.staff.length)}</tbody></table></div></div>
    <div class="mf"><button class="btn" data-close>ຍົກເລີກ</button><button class="btn pri" data-bkgo="1">{{i:check}}ຢືນຢັນກູ້ຄືນ</button></div></div>`)}
-function bkApply(){const o=BKPEND;if(!o)return;const safety=JSON.stringify(bkData());BKH.unshift({t:nowT(),by:me,k:'Backup ອັດຕະໂນມັດກ່ອນກູ້ຄືນ',kb:Math.round(safety.length/1024),c:bkCount(JSON.parse(safety))});
+function bkApply(){if(DIVF)return void setTimeout(bkApply,0);const o=BKPEND;if(!o)return;const safety=JSON.stringify(bkData());BKH.unshift({t:nowT(),by:me,k:'Backup ອັດຕະໂນມັດກ່ອນກູ້ຄືນ',kb:Math.round(safety.length/1024),c:bkCount(JSON.parse(safety))});
   ITEMS.length=0;o.items.forEach(x=>ITEMS.push(x));CUST.length=0;o.cust.forEach(x=>CUST.push(x));LDS.length=0;o.lds.forEach(x=>LDS.push(x));
   Object.keys(LDX).forEach(k=>delete LDX[k]);LDS.forEach(r=>LDX[r[1]]=r);
   o.staff.forEach(s=>{const u=USER(s.id);if(u)Object.assign(u,{team:s.team,role:s.role});else STAFF.push({...s})});
